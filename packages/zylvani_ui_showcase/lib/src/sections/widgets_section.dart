@@ -48,6 +48,21 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
   ];
   String _overlayResult = 'Trigger a drawer or modal to preview';
   int _interactiveCardClicks = 0;
+  List<String> _selectedRegions = const ['ap-southeast', 'us-west'];
+  String _contextMenuStatus = 'Right-click or long-press the card below';
+  String _inlineTitle = 'Warm Obsidian Release v0.11';
+  DateTimeRange? _selectedRange = DateTimeRange(
+    start: DateTime.now().subtract(const Duration(days: 6)),
+    end: DateTime.now(),
+  );
+  final Set<int> _v2TableSelected = {0};
+  static const List<({String name, String region, String status, String latency})>
+      _v2TableRows = [
+    (name: 'edge-gateway-01', region: 'ap-southeast', status: 'Healthy', latency: '14 ms'),
+    (name: 'build-worker-04', region: 'us-west', status: 'Healthy', latency: '28 ms'),
+    (name: 'media-transcode-02', region: 'eu-central', status: 'Degraded', latency: '92 ms'),
+    (name: 'vault-signer-01', region: 'ap-southeast', status: 'Healthy', latency: '9 ms'),
+  ];
 
   static const List<AppTreeNode<String>> _workbenchTree = [
     AppTreeNode<String>(
@@ -1336,6 +1351,319 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                     ghostLabel: 'Read Docs',
                     onGhost: () {},
                   ),
+                ),
+                const SizedBox(height: 24),
+                const AppDivider(
+                  label: 'Tier 1 Primitives (v0.11.0)',
+                  labelAlignment: AppDividerLabelAlignment.start,
+                ),
+                const SizedBox(height: 16),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wide = constraints.maxWidth >= 720;
+                    final comboboxCard = AppSurfaceCard(
+                      variant: AppSurfaceCardVariant.bento,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'AppCombobox (Multi-select)',
+                            style: type.label.copyWith(color: colors.textMuted),
+                          ),
+                          const SizedBox(height: 10),
+                          AppCombobox<String>(
+                            semanticsIdentifier: 'showcase-v011-combobox',
+                            multiSelect: true,
+                            selectedValues: _selectedRegions,
+                            placeholder: 'Select deployment regions…',
+                            searchHint: 'Filter regions…',
+                            items: const [
+                              AppComboboxItem(
+                                value: 'ap-southeast',
+                                label: 'ap-southeast',
+                                subtitle: 'Auckland / Sydney edge',
+                              ),
+                              AppComboboxItem(
+                                value: 'us-west',
+                                label: 'us-west',
+                                subtitle: 'Oregon compute cluster',
+                              ),
+                              AppComboboxItem(
+                                value: 'eu-central',
+                                label: 'eu-central',
+                                subtitle: 'Frankfurt sovereign node',
+                              ),
+                              AppComboboxItem(
+                                value: 'ap-northeast',
+                                label: 'ap-northeast',
+                                subtitle: 'Tokyo low-latency POP',
+                              ),
+                            ],
+                            onMultiChanged: (vals) =>
+                                setState(() => _selectedRegions = vals),
+                          ),
+                        ],
+                      ),
+                    );
+                    final inlineAndDateCard = AppSurfaceCard(
+                      variant: AppSurfaceCardVariant.bento,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'AppInlineEdit & AppDateRangePicker',
+                            style: type.label.copyWith(color: colors.textMuted),
+                          ),
+                          const SizedBox(height: 10),
+                          AppInlineEdit(
+                            semanticsIdentifier: 'showcase-v011-inline-edit',
+                            value: _inlineTitle,
+                            validator: (v) =>
+                                v.length < 3 ? 'Use at least 3 characters' : null,
+                            onSave: (next) {
+                              setState(() => _inlineTitle = next);
+                              showAppToast(
+                                context: context,
+                                title: 'Title updated',
+                                description: next,
+                                tone: AppToastTone.success,
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          AppDateRangePicker(
+                            semanticsIdentifier: 'showcase-v011-date-range',
+                            value: _selectedRange,
+                            onChanged: (r) => setState(() => _selectedRange = r),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (wide) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: comboboxCard),
+                          const SizedBox(width: 12),
+                          Expanded(child: inlineAndDateCard),
+                        ],
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        comboboxCard,
+                        const SizedBox(height: 12),
+                        inlineAndDateCard,
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wide = constraints.maxWidth >= 720;
+                    final contextMenuCard = AppContextMenu(
+                      semanticsIdentifier: 'showcase-v011-context-menu',
+                      items: [
+                        AppContextMenuItem(
+                          label: 'Duplicate workspace',
+                          icon: Icons.copy_all_rounded,
+                          shortcutKeys: const ['⌘', 'D'],
+                          onSelected: () => setState(
+                            () => _contextMenuStatus = 'Duplicated workspace',
+                          ),
+                        ),
+                        AppContextMenuItem(
+                          label: 'Inspect tokens',
+                          icon: Icons.code_rounded,
+                          shortcutKeys: const ['⌘', 'I'],
+                          onSelected: () => setState(
+                            () => _contextMenuStatus = 'Opened token inspector',
+                          ),
+                        ),
+                        const AppContextMenuDivider(label: 'Danger zone'),
+                        AppContextMenuItem(
+                          label: 'Archive release',
+                          icon: Icons.archive_outlined,
+                          destructive: true,
+                          onSelected: () => setState(
+                            () => _contextMenuStatus = 'Archived release',
+                          ),
+                        ),
+                      ],
+                      child: AppSurfaceCard(
+                        variant: AppSurfaceCardVariant.bento,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'AppContextMenu',
+                              style: type.label.copyWith(color: colors.textMuted),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              _contextMenuStatus,
+                              style: type.body.copyWith(color: colors.text),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Right-click or long-press anywhere inside this card.',
+                              style: type.caption.copyWith(
+                                color: colors.textSubtle,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                    final bottomSheetCard = AppSurfaceCard(
+                      variant: AppSurfaceCardVariant.bento,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'AppBottomSheet',
+                            style: type.label.copyWith(color: colors.textMuted),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Responsive modal sheet (560px centered on desktop, full-width on mobile).',
+                            style: type.caption.copyWith(
+                              color: colors.textMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          AppButton(
+                            semanticsIdentifier: 'showcase-v011-sheet-btn',
+                            label: 'Open Bottom Sheet',
+                            variant: AppButtonVariant.secondary,
+                            size: AppButtonSize.sm,
+                            onPressed: () => showAppBottomSheet<void>(
+                              context: context,
+                              title: 'Deployment summary',
+                              subtitle: 'Warm Obsidian v0.11.0 rollout',
+                              footer: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  AppButton(
+                                    label: 'Close',
+                                    variant: AppButtonVariant.ghost,
+                                    size: AppButtonSize.sm,
+                                    onPressed: () => Navigator.of(context).pop(),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  AppButton(
+                                    label: 'Confirm',
+                                    size: AppButtonSize.sm,
+                                    onPressed: () => Navigator.of(context).pop(),
+                                  ),
+                                ],
+                              ),
+                              builder: (sheetCtx) => Text(
+                                'All 192 tokens, 50 WCAG AA contrast pairs, and Tier 1 primitives are verified and ready.',
+                                style: type.body.copyWith(color: colors.textMuted),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (wide) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: contextMenuCard),
+                          const SizedBox(width: 12),
+                          Expanded(child: bottomSheetCard),
+                        ],
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        contextMenuCard,
+                        const SizedBox(height: 12),
+                        bottomSheetCard,
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+                AppErrorState(
+                  semanticsIdentifier: 'showcase-v011-error-state',
+                  framed: true,
+                  compact: true,
+                  title: 'Build stream disconnected',
+                  body:
+                      'The edge collector timed out while fetching the latest artifact manifest.',
+                  technicalDetails:
+                      'HTTP 504 Gateway Timeout\nendpoint: /v1/artifacts/manifest\nrequest_id: req_019b8c7d',
+                  onRetry: () => showAppToast(
+                    context: context,
+                    title: 'Retrying manifest sync',
+                    tone: AppToastTone.info,
+                  ),
+                  ghostLabel: 'View status',
+                  onGhost: () {},
+                ),
+                const SizedBox(height: 12),
+                ZylvaniDataTable<
+                  ({String name, String region, String status, String latency})
+                >(
+                  resizableColumns: true,
+                  searchable: true,
+                  filterHint: 'Filter nodes by name or region…',
+                  showWindowEnd: false,
+                  rows: _v2TableRows,
+                  selected: _v2TableSelected,
+                  onSelect: (index, checked) => setState(() {
+                    if (checked) {
+                      _v2TableSelected.add(index);
+                    } else {
+                      _v2TableSelected.remove(index);
+                    }
+                  }),
+                  onClearSelection: () =>
+                      setState(() => _v2TableSelected.clear()),
+                  rowFilter: (row, q) =>
+                      row.name.toLowerCase().contains(q) ||
+                      row.region.toLowerCase().contains(q) ||
+                      row.status.toLowerCase().contains(q),
+                  bulkActions: [
+                    AppButton(
+                      label: 'Restart',
+                      variant: AppButtonVariant.secondary,
+                      size: AppButtonSize.sm,
+                      onPressed: () => showAppToast(
+                        context: context,
+                        title: 'Restart queued for ${_v2TableSelected.length} node(s)',
+                        tone: AppToastTone.info,
+                      ),
+                    ),
+                  ],
+                  columns: [
+                    ZylvaniColumn(
+                      label: 'Node',
+                      priority: ZylvaniColumnPriority.primary,
+                      flex: 2,
+                      cell: (ctx, r) => Text(r.name),
+                    ),
+                    ZylvaniColumn(
+                      label: 'Region',
+                      cell: (ctx, r) => Text(r.region),
+                    ),
+                    ZylvaniColumn(
+                      label: 'Status',
+                      cell: (ctx, r) => Text(r.status),
+                    ),
+                    ZylvaniColumn(
+                      label: 'Latency',
+                      numeric: true,
+                      width: 96,
+                      cell: (ctx, r) => Text(r.latency),
+                    ),
+                  ],
                 ),
               ],
             ),

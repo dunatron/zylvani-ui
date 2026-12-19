@@ -7,6 +7,8 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../theme/zylvani_tokens.dart';
 import '../lists/list_copy.dart';
 import '../lists/list_density.dart';
+import '../buttons/keyboard_focus_ring.dart';
+import '../buttons/zylvani_interactive_surface.dart';
 import '../lists/list_window_end.dart';
 
 /// Which size classes keep a column.
@@ -97,6 +99,13 @@ class ZylvaniDataTable<T> extends StatelessWidget {
     this.rowSemanticsIdentifier,
     this.rowSelectionSemanticsIdentifier,
     this.rowSemanticsSummary,
+    this.resizableColumns = false,
+    this.searchable = false,
+    this.filterHint = 'Filter rows…',
+    this.rowFilter,
+    this.onFilterChanged,
+    this.bulkActions,
+    this.onClearSelection,
   });
 
   /// Paints [ListWindowEnd] after the last row. Off for lists that are
@@ -145,6 +154,28 @@ class ZylvaniDataTable<T> extends StatelessWidget {
   /// (`Select <summary>`). Defaults to `row <n>`.
   final String Function(T row)? rowSemanticsSummary;
 
+  /// Enables interactive drag handles on column headers to resize widths.
+  final bool resizableColumns;
+
+  /// Shows an inline Warm Obsidian filter/search bar above the table header.
+  final bool searchable;
+
+  /// Placeholder text for the inline filter bar when [searchable] is true.
+  final String filterHint;
+
+  /// Optional predicate used when [searchable] is true.
+  final bool Function(T row, String query)? rowFilter;
+
+  /// Notifies when the inline filter query changes.
+  final ValueChanged<String>? onFilterChanged;
+
+  /// Action widgets displayed in an animated floating bulk-selection bar when
+  /// [selected] is non-empty.
+  final List<Widget>? bulkActions;
+
+  /// Optional callback invoked when the user clears selection from the bulk bar.
+  final VoidCallback? onClearSelection;
+
   double get _rowMin => ZylvaniListDensity.rowHeightFor(dense: dense);
 
   double _rowHeight(BuildContext context) {
@@ -157,6 +188,21 @@ class ZylvaniDataTable<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (resizableColumns ||
+        searchable ||
+        (bulkActions != null && bulkActions!.isNotEmpty)) {
+      return _ZylvaniDataTableV2Shell<T>(table: this);
+    }
+    return _buildTableContent(context);
+  }
+
+  Widget _buildTableContent(
+    BuildContext context, {
+    List<int>? visibleRowIndices,
+    Map<ZylvaniColumn<T>, double>? widthOverrides,
+    void Function(ZylvaniColumn<T> col, double delta)? onResizeColumn,
+    Widget? headerTopBar,
+  }) {
     final c = context.tColors;
     final r = context.tRadii;
     final size =
@@ -167,15 +213,24 @@ class ZylvaniDataTable<T> extends StatelessWidget {
       for (var i = 0; i < 8; i++) {
         body.add(_SkeletonRow(height: _rowMin));
       }
-    } else if (rows.isEmpty && empty != null) {
-      body.add(Padding(padding: const EdgeInsets.all(24), child: empty));
     } else {
-      for (var i = 0; i < rows.length; i++) {
-        body.add(
-          size.isCompact
-              ? cardFor(context, i)
-              : rowFor(context, i, size.isMedium),
-        );
+      final indices =
+          visibleRowIndices ?? List<int>.generate(rows.length, (i) => i);
+      if (indices.isEmpty && empty != null) {
+        body.add(Padding(padding: const EdgeInsets.all(24), child: empty));
+      } else {
+        for (final i in indices) {
+          body.add(
+            size.isCompact
+                ? cardFor(context, i)
+                : rowFor(
+                    context,
+                    i,
+                    size.isMedium,
+                    widthOverrides: widthOverrides,
+                  ),
+          );
+        }
       }
     }
     if (rowError != null) body.add(errorRowFor(context));
@@ -189,7 +244,14 @@ class ZylvaniDataTable<T> extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!size.isCompact) headerFor(context, size.isMedium),
+          ?headerTopBar,
+          if (!size.isCompact)
+            headerFor(
+              context,
+              size.isMedium,
+              widthOverrides: widthOverrides,
+              onResizeColumn: onResizeColumn,
+            ),
           ...body,
         ],
       ),
@@ -208,7 +270,11 @@ class ZylvaniDataTable<T> extends StatelessWidget {
       if (!(medium && col.priority == ZylvaniColumnPriority.hideMedium)) col,
   ];
 
-  Widget _cellBox(ZylvaniColumn<T> col, Widget child) {
+  Widget _cellBox(
+    ZylvaniColumn<T> col,
+    Widget child, {
+    Map<ZylvaniColumn<T>, double>? widthOverrides,
+  }) {
     final right = col.numeric || col.priority == ZylvaniColumnPriority.key;
     if (col.numeric) {
       child = DefaultTextStyle.merge(
@@ -228,53 +294,78 @@ class ZylvaniDataTable<T> extends StatelessWidget {
         child: aligned,
       );
     }
-    if (col.width != null) {
+    final effectiveWidth = widthOverrides?[col] ?? col.width;
+    if (effectiveWidth != null) {
       // Clip so a long header (e.g. Environment) cannot paint past the
       // fixed width. Logs Environment is ZylvaniTableColumns.environment (112).
       return SizedBox(
-        width: col.width,
+        width: effectiveWidth,
         child: ClipRect(child: aligned),
       );
     }
     return Expanded(flex: col.flex, child: aligned);
   }
 
-  Widget headerFor(BuildContext context, bool medium) {
+  Widget headerFor(
+    BuildContext context,
+    bool medium, {
+    Map<ZylvaniColumn<T>, double>? widthOverrides,
+    void Function(ZylvaniColumn<T> col, double delta)? onResizeColumn,
+  }) {
     final c = context.tColors;
     final t = context.tText;
+    final visibleCols = _visible(medium);
     return RepaintBoundary(
       child: Container(
-      height: ZylvaniListDensity.headerHeight,
-      color: c.bgSurface,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          if (onSelect != null) const SizedBox(width: 32),
-          for (final col in _visible(medium))
-            _cellBox(
-              col,
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      col.label,
-                      overflow: TextOverflow.ellipsis,
-                      style: ZylvaniListDensity.header(t)
-                          .copyWith(color: c.fgMuted),
+        height: ZylvaniListDensity.headerHeight,
+        color: c.bgSurface,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            if (onSelect != null) const SizedBox(width: 32),
+            for (var idx = 0; idx < visibleCols.length; idx++)
+              _cellBox(
+                visibleCols[idx],
+                Row(
+                  children: [
+                    Expanded(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              visibleCols[idx].label,
+                              overflow: TextOverflow.ellipsis,
+                              style: ZylvaniListDensity.header(t)
+                                  .copyWith(color: c.fgMuted),
+                            ),
+                          ),
+                          ?visibleCols[idx].headerTrailing,
+                        ],
+                      ),
                     ),
-                  ),
-                  ?col.headerTrailing,
-                ],
+                    if (onResizeColumn != null && idx < visibleCols.length - 1)
+                      _ColumnResizeHandle(
+                        label: visibleCols[idx].label,
+                        onDelta: (delta) =>
+                            onResizeColumn(visibleCols[idx], delta),
+                      ),
+                  ],
+                ),
+                widthOverrides: widthOverrides,
               ),
-            ),
-        ],
+          ],
+        ),
       ),
-    ),
     );
   }
 
-  Widget rowFor(BuildContext context, int i, bool medium) {
+  Widget rowFor(
+    BuildContext context,
+    int i,
+    bool medium, {
+    Map<ZylvaniColumn<T>, double>? widthOverrides,
+  }) {
     final c = context.tColors;
     final t = context.tText;
     final row = rows[i];
@@ -304,7 +395,11 @@ class ZylvaniDataTable<T> extends StatelessWidget {
                 ),
               ),
             for (final col in _visible(medium))
-              _cellBox(col, col.cell(context, row)),
+              _cellBox(
+                col,
+                col.cell(context, row),
+                widthOverrides: widthOverrides,
+              ),
           ],
         ),
       ),
@@ -704,6 +799,280 @@ class _InteractiveTableRowState extends State<_InteractiveTableRow> {
             ),
           ),
           child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+
+class _ZylvaniDataTableV2Shell<T> extends StatefulWidget {
+  const _ZylvaniDataTableV2Shell({required this.table});
+
+  final ZylvaniDataTable<T> table;
+
+  @override
+  State<_ZylvaniDataTableV2Shell<T>> createState() =>
+      _ZylvaniDataTableV2ShellState<T>();
+}
+
+class _ZylvaniDataTableV2ShellState<T>
+    extends State<_ZylvaniDataTableV2Shell<T>> {
+  final TextEditingController _filterController = TextEditingController();
+  final FocusNode _filterFocusNode = FocusNode(debugLabel: 'DataTableFilter');
+  final Map<ZylvaniColumn<T>, double> _columnWidths = {};
+  String _query = '';
+
+  @override
+  void dispose() {
+    _filterController.dispose();
+    _filterFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _resizeColumn(ZylvaniColumn<T> col, double delta) {
+    final current = _columnWidths[col] ?? col.width ?? 160.0;
+    final next = (current + delta).clamp(72.0, 520.0);
+    setState(() => _columnWidths[col] = next);
+  }
+
+  List<int> _computeVisibleIndices() {
+    final t = widget.table;
+    final q = _query.trim().toLowerCase();
+    if (!t.searchable || q.isEmpty) {
+      return List<int>.generate(t.rows.length, (i) => i);
+    }
+    return [
+      for (var i = 0; i < t.rows.length; i++)
+        if (t.rowFilter != null
+            ? t.rowFilter!(t.rows[i], q)
+            : (t.rowSemanticsSummary?.call(t.rows[i]) ?? t.rows[i].toString())
+                .toLowerCase()
+                .contains(q))
+          i,
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.table;
+    final theme = ZylvaniTheme.of(context);
+    final colors = theme.colors;
+    final type = theme.typography;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration =
+        reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+
+    final visibleIndices = _computeVisibleIndices();
+    final hasBulkBar =
+        t.selected.isNotEmpty &&
+        t.bulkActions != null &&
+        t.bulkActions!.isNotEmpty;
+
+    Widget? searchBar;
+    if (t.searchable) {
+      searchBar = Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          border: Border(bottom: BorderSide(color: colors.borderSubtle)),
+        ),
+        child: KeyboardFocusRing(
+          radius: BorderRadius.circular(ZylvaniPrimitiveRadius.sm),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: colors.bg,
+              borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.sm),
+              border: Border.all(color: colors.border),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.search_rounded, size: 16, color: colors.textSubtle),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _filterController,
+                    focusNode: _filterFocusNode,
+                    style: type.body.copyWith(color: colors.text),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText: t.filterHint,
+                      hintStyle: type.body.copyWith(color: colors.textSubtle),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                    ),
+                    onChanged: (val) {
+                      setState(() => _query = val);
+                      t.onFilterChanged?.call(val);
+                    },
+                  ),
+                ),
+                if (_query.isNotEmpty)
+                  ZylvaniInteractiveSurface(
+                    onTap: () {
+                      _filterController.clear();
+                      setState(() => _query = '');
+                      t.onFilterChanged?.call('');
+                    },
+                    borderWidth: 0,
+                    borderRadius: BorderRadius.circular(
+                      ZylvaniPrimitiveRadius.pill,
+                    ),
+                    restingColor: Colors.transparent,
+                    hoverColor: colors.hoverOverlay,
+                    padding: const EdgeInsets.all(4),
+                    semanticLabel: 'Clear filter',
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 14,
+                      color: colors.textMuted,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        t._buildTableContent(
+          context,
+          visibleRowIndices: visibleIndices,
+          widthOverrides: t.resizableColumns ? _columnWidths : null,
+          onResizeColumn: t.resizableColumns ? _resizeColumn : null,
+          headerTopBar: searchBar,
+        ),
+        AnimatedSwitcher(
+          duration: duration,
+          switchInCurve: ZylvaniPrimitiveMotion.emphasizedCurve,
+          switchOutCurve: ZylvaniPrimitiveMotion.standardCurve,
+          child: hasBulkBar
+              ? Padding(
+                  key: const ValueKey('zylvani-table-bulk-bar'),
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Semantics(
+                    container: true,
+                    liveRegion: true,
+                    label: '${t.selected.length} selected',
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.raised,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.md,
+                        ),
+                        border: Border.all(color: colors.borderStrong),
+                        boxShadow: theme.elevation.e3,
+                      ),
+                      child: Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            '${t.selected.length} selected',
+                            style: type.label.copyWith(
+                              color: colors.text,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          ...t.bulkActions!,
+                          if (t.onClearSelection != null)
+                            ZylvaniInteractiveSurface(
+                              onTap: t.onClearSelection,
+                              borderWidth: 0,
+                              borderRadius: BorderRadius.circular(
+                                ZylvaniPrimitiveRadius.pill,
+                              ),
+                              restingColor: Colors.transparent,
+                              hoverColor: colors.muted,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              semanticLabel: 'Clear selection',
+                              child: Text(
+                                'Clear',
+                                style: type.caption.copyWith(
+                                  color: colors.textMuted,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(key: ValueKey('zylvani-table-no-bulk')),
+        ),
+      ],
+    );
+  }
+}
+
+class _ColumnResizeHandle extends StatefulWidget {
+  const _ColumnResizeHandle({required this.label, required this.onDelta});
+
+  final String label;
+  final ValueChanged<double> onDelta;
+
+  @override
+  State<_ColumnResizeHandle> createState() => _ColumnResizeHandleState();
+}
+
+class _ColumnResizeHandleState extends State<_ColumnResizeHandle> {
+  bool _hovered = false;
+  bool _dragging = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZylvaniTheme.of(context).colors;
+    final active = _hovered || _dragging;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration =
+        reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.instant;
+
+    return Semantics(
+      label: 'Resize ${widget.label} column',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.resizeColumn,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragStart: (_) => setState(() => _dragging = true),
+          onHorizontalDragUpdate: (details) =>
+              widget.onDelta(details.delta.dx),
+          onHorizontalDragEnd: (_) => setState(() => _dragging = false),
+          onHorizontalDragCancel: () => setState(() => _dragging = false),
+          child: SizedBox(
+            width: 12,
+            height: 24,
+            child: Center(
+              child: AnimatedContainer(
+                duration: duration,
+                width: active ? 2.5 : 1.0,
+                height: active ? 16 : 12,
+                decoration: BoxDecoration(
+                  color: active ? colors.accent : colors.borderSubtle,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

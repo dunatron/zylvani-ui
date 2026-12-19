@@ -1,0 +1,283 @@
+/* @zylvani/react — Warm Obsidian primitives consuming @zylvani/tokens CSS variables */
+
+.zv-root {
+  font-family: var(--z-font-sans, 'Inter', system-ui, sans-serif);
+  color: var(--fg-default);
+  background-color: var(--bg-canvas);
+}
+
+.zv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--z-space-2, 8px);
+  border-radius: var(--z-button-radius, 999px);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--z-duration-fast, 150ms) var(--ease-out),
+    border-color var(--z-duration-fast, 150ms) var(--ease-out),
+    color var(--z-duration-fast, 150ms) var(--ease-out),
+    transform var(--z-duration-instant, 80ms) var(--ease-out);
+}
+
+.zv-btn:focus-visible,
+.zv-seg-item:focus-visible,
+.zv-icon-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.zv-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.zv-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.zv-btn--sm {
+  height: var(--z-control-sm, 36px);
+  padding: 0 var(--z-space-3, 12px);
+  font-size: 13px;
+}
+
+.zv-btn--md {
+  height: var(--z-control-md, 40px);
+  padding: 0 var(--z-space-4, 16px);
+  font-size: 14px;
+}
+
+.zv-btn--lg {
+  height: var(--z-control-lg, 44px);
+  padding: 0 var(--z-space-5, 20px);
+  font-size: 15px;
+}
+
+.zv-btn--primary {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.zv-btn--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.zv-btn--secondary {
+  background: var(--bg-raised);
+  color: var(--fg-default);
+  border-color: var(--border-default);
+}
+
+.zv-btn--secondary:hover:not(:disabled) {
+  background: var(--bg-muted);
+  border-color: var(--border-strong);
+}
+
+.zv-btn--ghost {
+  background: transparent;
+  color: var(--fg-muted);
+}
+
+.zv-btn--ghost:hover:not(:disabled) {
+  background: var(--hover-overlay);
+  color: var(--fg-default);
+}
+
+.zv-btn--danger {
+  background: var(--error-bg);
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 35%, transparent);
+}
+
+.zv-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--z-radius-card, 24px);
+  padding: var(--z-space-5, 20px);
+}
+
+.zv-card--bento {
+  padding: var(--z-space-6, 24px);
+  box-shadow: var(--shadow-card);
+}
+
+.zv-card--raised {
+  background: var(--bg-raised);
+  border-color: var(--border-default);
+}
+
+.zv-pill,
+.zv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--z-radius-pill, 999px);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.zv-pill {
+  padding: 5px 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-raised);
+  color: var(--fg-default);
+}
+
+.zv-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.zv-badge {
+  padding: 4px 8px;
+  background: var(--bg-muted);
+  color: var(--fg-muted);
+}
+
+.zv-tone--success {
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+.zv-tone--warn {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.zv-tone--error {
+  color: var(--error);
+  background: var(--error-bg);
+}
+
+.zv-tone--info {
+  color: var(--info);
+  background: var(--info-bg);
+}
+
+.zv-segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--z-radius-pill, 999px);
+}
+
+.zv-seg-item {
+  border: none;
+  background: transparent;
+  color: var(--fg-muted);
+  border-radius: var(--z-radius-pill, 999px);
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--z-duration-fast, 150ms) var(--ease-out),
+    color var(--z-duration-fast, 150ms) var(--ease-out);
+}
+
+.zv-seg-item[aria-selected="true"] {
+  background: var(--bg-raised);
+  color: var(--fg-default);
+  box-shadow: var(--shadow-card);
+}
+
+.zv-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--z-space-4, 16px);
+  z-index: 1000;
+}
+
+.zv-modal {
+  width: 100%;
+  max-width: 520px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--z-radius-card, 24px);
+  box-shadow: var(--shadow-overlay);
+  overflow: hidden;
+}
+
+.zv-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--z-space-3, 12px);
+  padding: var(--z-space-5, 20px) var(--z-space-6, 24px) var(--z-space-4, 16px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.zv-modal-body {
+  padding: var(--z-space-5, 20px) var(--z-space-6, 24px);
+}
+
+.zv-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--z-space-2, 8px);
+  padding: var(--z-space-4, 16px) var(--z-space-6, 24px);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.zv-icon-btn {
+  border: none;
+  background: transparent;
+  color: var(--fg-muted);
+  border-radius: var(--z-radius-pill, 999px);
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.zv-icon-btn:hover {
+  background: var(--hover-overlay);
+  color: var(--fg-default);
+}
+
+.zv-toast-region {
+  position: fixed;
+  right: var(--z-space-5, 20px);
+  bottom: var(--z-space-5, 20px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--z-space-2, 8px);
+  z-index: 1100;
+  max-width: 360px;
+}
+
+.zv-toast {
+  background: var(--bg-raised);
+  color: var(--fg-default);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--z-radius-md, 12px);
+  padding: var(--z-space-3, 12px) var(--z-space-4, 16px);
+  box-shadow: var(--shadow-overlay);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--z-space-3, 12px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zv-btn,
+  .zv-seg-item {
+    transition: none;
+  }
+}

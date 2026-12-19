@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../foundation/app_icons.dart';
+import '../../src/theme/zylvani_theme.dart';
+import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
 import '../../theme/tokens/breakpoints.dart';
@@ -10,14 +12,12 @@ import '../buttons/app_button_variant.dart';
 import '../layout/v_gap.dart';
 import '../typography/app_text.dart';
 
-/// Left-aligned empty pattern for new work. Prefer over [EmptyState].
+/// Canonical Warm Obsidian empty state surface.
 ///
-/// Icon, title (no full stop), body (up to 3 lines within
-/// [ZylvaniMeasure.readingWidth]), and at most one primary or secondary
-/// plus one ghost [AppButton]. Actions use [AppButtonSize.md]; height is
-/// [ZylvaniSpacing.controlMd] from width 600, else [ZylvaniSpacing.hitTarget].
-/// Catalogue [forcedStates] are n/a — paint button states on the nested
-/// actions.
+/// Features an icon badge, headline, concise description (within
+/// [ZylvaniMeasure.readingWidth]), primary/secondary/ghost [AppButton]
+/// actions, optional [compact] density, [framed] surface card, and
+/// [centered] alignment.
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,
@@ -30,14 +30,14 @@ class AppEmptyState extends StatelessWidget {
     this.onSecondary,
     this.ghostLabel,
     this.onGhost,
+    this.compact = false,
+    this.framed = false,
+    this.centered = false,
     this.primaryActionSemanticsIdentifier,
     this.secondaryActionSemanticsIdentifier,
     this.ghostActionSemanticsIdentifier,
     this.semanticsIdentifier,
-  }) : assert(
-         primaryLabel == null || secondaryLabel == null,
-         'Use at most one of primary or secondary',
-       );
+  });
 
   final String title;
 
@@ -55,6 +55,10 @@ class AppEmptyState extends StatelessWidget {
   final String? ghostLabel;
   final VoidCallback? onGhost;
 
+  final bool compact;
+  final bool framed;
+  final bool centered;
+
   final String? primaryActionSemanticsIdentifier;
   final String? secondaryActionSemanticsIdentifier;
   final String? ghostActionSemanticsIdentifier;
@@ -66,9 +70,12 @@ class AppEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.zylvaniColors;
     final spacing = context.zylvaniSpacing;
+    final theme = ZylvaniTheme.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final desktop = width >= ZylvaniBreakpoints.navigationPhoneMax;
-    final actionHeight = desktop ? spacing.controlMd : spacing.hitTarget;
+    final actionHeight = compact
+        ? spacing.controlSm
+        : (desktop ? spacing.controlMd : spacing.hitTarget);
 
     final hasLeadingAction = primaryLabel != null || secondaryLabel != null;
     final actions = <Widget>[
@@ -76,7 +83,7 @@ class AppEmptyState extends StatelessWidget {
         AppButton(
           label: primaryLabel!,
           onPressed: onPrimary,
-          size: AppButtonSize.md,
+          size: compact ? AppButtonSize.sm : AppButtonSize.md,
           minHeight: actionHeight,
           semanticsIdentifier: primaryActionSemanticsIdentifier,
         ),
@@ -85,62 +92,101 @@ class AppEmptyState extends StatelessWidget {
           label: secondaryLabel!,
           onPressed: onSecondary,
           variant: AppButtonVariant.secondary,
-          size: AppButtonSize.md,
+          size: compact ? AppButtonSize.sm : AppButtonSize.md,
           minHeight: actionHeight,
           semanticsIdentifier: secondaryActionSemanticsIdentifier,
         ),
       if (ghostLabel != null)
-        // Ghost label (not box) aligns with body text: offset by md pad.
         Transform.translate(
-          offset: Offset(hasLeadingAction ? 0 : -spacing.s4, 0),
+          offset: Offset(
+            (hasLeadingAction || centered) ? 0 : -spacing.s4,
+            0,
+          ),
           child: AppButton(
             label: ghostLabel!,
             onPressed: onGhost,
             variant: AppButtonVariant.ghost,
-            size: AppButtonSize.md,
+            size: compact ? AppButtonSize.sm : AppButtonSize.md,
             minHeight: actionHeight,
             semanticsIdentifier: ghostActionSemanticsIdentifier,
           ),
         ),
     ];
 
-    final content = Padding(
-      padding: EdgeInsets.symmetric(vertical: spacing.s8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: ZylvaniSpace.xxl, color: colors.fgSubtle),
-          VGap.lg(),
-          AppText.title(title, textAlign: TextAlign.start),
-          VGap.sm(),
-          ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: ZylvaniMeasure.readingWidth,
-            ),
-            child: AppText.body(
-              body,
-              color: colors.fgMuted,
-              textAlign: TextAlign.start,
-              maxLines: 3,
-              overflow: TextOverflow.visible,
-            ),
+    final badgeSize = compact ? 38.0 : 48.0;
+    final iconSize = compact ? 18.0 : 22.0;
+
+    Widget content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment:
+          centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: badgeSize,
+          height: badgeSize,
+          decoration: BoxDecoration(
+            color: theme.colors.raised,
+            borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.md),
+            border: Border.all(color: theme.colors.border),
           ),
-          if (actions.isNotEmpty) ...[
-            VGap.lg(),
-            Wrap(
-              spacing: spacing.s2,
-              runSpacing: spacing.s2,
-              alignment: WrapAlignment.start,
-              children: actions,
-            ),
-          ],
+          child: Icon(icon, size: iconSize, color: colors.fgMuted),
+        ),
+        compact ? VGap.md() : VGap.lg(),
+        Semantics(
+          header: true,
+          child: AppText.title(
+            title,
+            textAlign: centered ? TextAlign.center : TextAlign.start,
+          ),
+        ),
+        VGap.sm(),
+        ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: ZylvaniMeasure.readingWidth,
+          ),
+          child: AppText.body(
+            body,
+            color: colors.fgMuted,
+            textAlign: centered ? TextAlign.center : TextAlign.start,
+            maxLines: compact ? 2 : 3,
+            overflow: TextOverflow.visible,
+          ),
+        ),
+        if (actions.isNotEmpty) ...[
+          compact ? VGap.md() : VGap.lg(),
+          Wrap(
+            spacing: spacing.s2,
+            runSpacing: spacing.s2,
+            alignment: centered ? WrapAlignment.center : WrapAlignment.start,
+            children: actions,
+          ),
         ],
-      ),
+      ],
     );
-    if (semanticsIdentifier == null) return content;
+
+    if (framed) {
+      content = Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(compact ? spacing.s4 : spacing.s6),
+        decoration: BoxDecoration(
+          color: theme.colors.surface,
+          borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
+          border: Border.all(color: theme.colors.borderSubtle),
+        ),
+        child: content,
+      );
+    } else {
+      content = Padding(
+        padding: EdgeInsets.symmetric(
+          vertical: compact ? spacing.s4 : spacing.s8,
+        ),
+        child: content,
+      );
+    }
+
     return Semantics(
       container: true,
+      explicitChildNodes: true,
       identifier: semanticsIdentifier,
       child: content,
     );

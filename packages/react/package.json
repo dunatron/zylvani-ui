@@ -1,0 +1,27 @@
+{
+  "name": "@zylvani/react",
+  "version": "0.11.0",
+  "private": true,
+  "type": "module",
+  "description": "Warm Obsidian React primitives consuming @zylvani/tokens CSS custom properties.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./styles.css": "./src/styles/zylvani-react.css"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}
