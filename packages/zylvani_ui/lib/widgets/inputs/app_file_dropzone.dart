@@ -284,24 +284,10 @@ class _UploadedFileRow extends StatelessWidget {
                 ),
                 if (onRemove != null) ...[
                   const SizedBox(width: 8),
-                  ZylvaniTestSemantics(
-                    identifier: 'remove-file-${file.id}',
-                    label: 'Remove ${file.name}',
-                    button: true,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.pill,
-                      ),
-                      onTap: onRemove,
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 16,
-                          color: colors.textMuted,
-                        ),
-                      ),
-                    ),
+                  _DropzoneIconButton(
+                    semanticsIdentifier: 'remove-file-${file.id}',
+                    semanticLabel: 'Remove ${file.name}',
+                    onTap: onRemove!,
                   ),
                 ],
               ],
@@ -319,6 +305,82 @@ class _UploadedFileRow extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DropzoneIconButton extends StatefulWidget {
+  const _DropzoneIconButton({
+    required this.onTap,
+    required this.semanticsIdentifier,
+    required this.semanticLabel,
+  });
+
+  final VoidCallback onTap;
+  final String semanticsIdentifier;
+  final String semanticLabel;
+
+  @override
+  State<_DropzoneIconButton> createState() => _DropzoneIconButtonState();
+}
+
+class _DropzoneIconButtonState extends State<_DropzoneIconButton> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZylvaniTheme.of(context).colors;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
+
+    return ZylvaniTestSemantics(
+      identifier: widget.semanticsIdentifier,
+      label: widget.semanticLabel,
+      button: true,
+      child: Focus(
+        onFocusChange: (f) => setState(() => _focused = f),
+        child: Actions(
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                widget.onTap();
+                return null;
+              },
+            ),
+          },
+          child: KeyboardFocusRing(
+            radius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+            focused: _focused,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() => _hovered = false),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap,
+                child: AnimatedContainer(
+                  duration: duration,
+                  curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: _hovered ? colors.hoverOverlay : Colors.transparent,
+                    borderRadius: BorderRadius.circular(
+                      ZylvaniPrimitiveRadius.pill,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.close_rounded,
+                    size: 16,
+                    color: _hovered ? colors.text : colors.textMuted,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

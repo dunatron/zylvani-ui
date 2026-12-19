@@ -213,6 +213,7 @@ class _KeyValueRowState extends State<_KeyValueRow> {
                     icon: _revealed
                         ? Icons.visibility_off_outlined
                         : Icons.visibility_outlined,
+                    minWidth: 74,
                     semanticsIdentifier: widget.item.semanticsIdentifier != null
                         ? '${widget.item.semanticsIdentifier}-reveal'
                         : null,
@@ -227,6 +228,7 @@ class _KeyValueRowState extends State<_KeyValueRow> {
                         ? Icons.check_rounded
                         : Icons.content_copy_rounded,
                     highlighted: _copied,
+                    minWidth: 76,
                     semanticsIdentifier: widget.item.semanticsIdentifier != null
                         ? '${widget.item.semanticsIdentifier}-copy'
                         : null,
@@ -268,6 +270,7 @@ class _MiniActionPill extends StatefulWidget {
     required this.icon,
     required this.onTap,
     this.highlighted = false,
+    this.minWidth,
     this.semanticsIdentifier,
   });
 
@@ -275,6 +278,7 @@ class _MiniActionPill extends StatefulWidget {
   final IconData icon;
   final VoidCallback onTap;
   final bool highlighted;
+  final double? minWidth;
   final String? semanticsIdentifier;
 
   @override
@@ -329,6 +333,10 @@ class _MiniActionPillState extends State<_MiniActionPill> {
             child: AnimatedContainer(
               duration: duration,
               curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+              constraints: widget.minWidth != null
+                  ? BoxConstraints(minWidth: widget.minWidth!)
+                  : null,
+              alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: bg,
@@ -336,6 +344,8 @@ class _MiniActionPillState extends State<_MiniActionPill> {
               ),
               child: AnimatedSwitcher(
                 duration: duration,
+                switchInCurve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                switchOutCurve: ZylvaniPrimitiveMotion.emphasizedCurve,
                 child: Row(
                   key: ValueKey(widget.label),
                   mainAxisSize: MainAxisSize.min,

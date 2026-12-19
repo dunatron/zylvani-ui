@@ -598,23 +598,32 @@ class _AppSplitPaneState extends State<AppSplitPane>
     final colors = theme.colors;
 
     if (slotExtent <= 0.5) {
-      return const SizedBox.shrink();
+      return KeyedSubtree(
+        key: ValueKey('split-pane-$index'),
+        child: const SizedBox.shrink(),
+      );
     }
 
     if (widget._legacyTwoPane) {
-      return SizedBox(
-        width: isHorizontal ? slotExtent : null,
-        height: isHorizontal ? null : slotExtent,
-        child: item.child,
+      return KeyedSubtree(
+        key: ValueKey('split-pane-$index'),
+        child: SizedBox(
+          width: isHorizontal ? slotExtent : null,
+          height: isHorizontal ? null : slotExtent,
+          child: item.child,
+        ),
       );
     }
 
     final minContent = _defaultMinContentExtent(index);
     if (slotExtent >= minContent - 0.5) {
-      return SizedBox(
-        width: isHorizontal ? slotExtent : null,
-        height: isHorizontal ? null : slotExtent,
-        child: item.child,
+      return KeyedSubtree(
+        key: ValueKey('split-pane-$index'),
+        child: SizedBox(
+          width: isHorizontal ? slotExtent : null,
+          height: isHorizontal ? null : slotExtent,
+          child: item.child,
+        ),
       );
     }
 
@@ -653,10 +662,12 @@ class _AppSplitPaneState extends State<AppSplitPane>
             ],
           );
 
-    return SizedBox(
-      width: isHorizontal ? slotExtent : null,
-      height: isHorizontal ? null : slotExtent,
-      child: ClipRect(
+    return KeyedSubtree(
+      key: ValueKey('split-pane-$index'),
+      child: SizedBox(
+        width: isHorizontal ? slotExtent : null,
+        height: isHorizontal ? null : slotExtent,
+        child: ClipRect(
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -688,6 +699,7 @@ class _AppSplitPaneState extends State<AppSplitPane>
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -766,7 +778,15 @@ class _AppSplitPaneState extends State<AppSplitPane>
       ),
     );
 
+    // Always keep Tooltip inside GestureDetector with an invariant tree
+    // structure so transitioning from collapsed (0px) to open (>0px) on the
+    // first drag pixel never unmounts or remounts the GestureDetector.
+    final tooltipMessage = (collapsedTitle != null && !dragging)
+        ? 'Drag or double-click to reveal $collapsedTitle'
+        : '';
+
     final interactive = GestureDetector(
+      key: ValueKey('split-divider-gesture-$dividerIndex'),
       behavior: HitTestBehavior.opaque,
       onDoubleTap: () => _handleDoubleTapDivider(dividerIndex),
       onHorizontalDragStart: isHorizontal
@@ -779,7 +799,10 @@ class _AppSplitPaneState extends State<AppSplitPane>
           ? (_) => _handleDragEnd(dividerIndex, availableExtent)
           : null,
       onHorizontalDragCancel: isHorizontal
-          ? () => setState(() => _draggingDivider = null)
+          ? () {
+              _preDragFractions = null;
+              setState(() => _draggingDivider = null);
+            }
           : null,
       onVerticalDragStart: !isHorizontal
           ? (_) => _handleDragStart(dividerIndex)
@@ -791,9 +814,15 @@ class _AppSplitPaneState extends State<AppSplitPane>
           ? (_) => _handleDragEnd(dividerIndex, availableExtent)
           : null,
       onVerticalDragCancel: !isHorizontal
-          ? () => setState(() => _draggingDivider = null)
+          ? () {
+              _preDragFractions = null;
+              setState(() => _draggingDivider = null);
+            }
           : null,
-      child: grip,
+      child: Tooltip(
+        message: tooltipMessage,
+        child: grip,
+      ),
     );
 
     final mouseRegion = MouseRegion(
@@ -806,20 +835,18 @@ class _AppSplitPaneState extends State<AppSplitPane>
           setState(() => _hoveredDivider = null);
         }
       },
-      child: collapsedTitle != null
-          ? Tooltip(
-              message: 'Drag or double-click to reveal $collapsedTitle',
-              child: interactive,
-            )
-          : interactive,
+      child: interactive,
     );
 
-    return ZylvaniTestSemantics(
-      identifier: dividerId,
-      label: collapsedTitle != null
-          ? 'Reveal $collapsedTitle divider'
-          : 'Resize divider',
-      child: mouseRegion,
+    return KeyedSubtree(
+      key: ValueKey('split-divider-$dividerIndex'),
+      child: ZylvaniTestSemantics(
+        identifier: dividerId,
+        label: collapsedTitle != null
+            ? 'Reveal $collapsedTitle divider'
+            : 'Resize divider',
+        child: mouseRegion,
+      ),
     );
   }
 

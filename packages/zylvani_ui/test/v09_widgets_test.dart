@@ -145,6 +145,124 @@ void main() {
       },
     );
 
+    testWidgets(
+      'continuous single-gesture drag from collapsed left pane never drops drag',
+      (tester) async {
+        final controller = AppSplitPaneController();
+        const availableWidth = 900.0 - 28.0; // 2 dividers * 14px
+
+        await tester.pumpWidget(
+          _wrap(
+            SizedBox(
+              width: 900,
+              height: 400,
+              child: AppSplitPane.multi(
+                controller: controller,
+                semanticsIdentifier: 'drag-left-collapsed',
+                initialFractions: const [0.25, 0.50, 0.25],
+                panes: const [
+                  AppSplitPaneItem(
+                    title: 'Explorer',
+                    minContentExtent: 200,
+                    child: Text('Left Pane'),
+                  ),
+                  AppSplitPaneItem(
+                    title: 'Editor',
+                    minContentExtent: 220,
+                    child: Text('Center Pane'),
+                  ),
+                  AppSplitPaneItem(
+                    title: 'Inspector',
+                    minContentExtent: 200,
+                    child: Text('Right Pane'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        // Fully collapse the left pane to 0.0.
+        controller.collapse(0, animate: false);
+        await tester.pumpAndSettle();
+        expect(controller.isCollapsed(0), isTrue);
+
+        // Start ONE continuous pointer gesture on divider 0 and drag 300px right.
+        final divider0 = find.byKey(const ValueKey('split-divider-gesture-0'));
+        expect(divider0, findsOneWidget);
+        final gesture = await tester.startGesture(tester.getCenter(divider0));
+        await tester.pump();
+        for (var i = 0; i < 12; i++) {
+          await gesture.moveBy(const Offset(25, 0));
+          await tester.pump();
+        }
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        expect(controller.isCollapsed(0), isFalse);
+        expect(controller.fractions[0] * availableWidth, greaterThan(200.0));
+      },
+    );
+
+    testWidgets(
+      'continuous single-gesture drag from collapsed right pane never drops drag',
+      (tester) async {
+        final controller = AppSplitPaneController();
+        const availableWidth = 900.0 - 28.0;
+
+        await tester.pumpWidget(
+          _wrap(
+            SizedBox(
+              width: 900,
+              height: 400,
+              child: AppSplitPane.multi(
+                controller: controller,
+                semanticsIdentifier: 'drag-right-collapsed',
+                initialFractions: const [0.25, 0.50, 0.25],
+                panes: const [
+                  AppSplitPaneItem(
+                    title: 'Explorer',
+                    minContentExtent: 200,
+                    child: Text('Left Pane'),
+                  ),
+                  AppSplitPaneItem(
+                    title: 'Editor',
+                    minContentExtent: 220,
+                    child: Text('Center Pane'),
+                  ),
+                  AppSplitPaneItem(
+                    title: 'Inspector',
+                    minContentExtent: 200,
+                    child: Text('Right Pane'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        // Fully collapse the right pane to 0.0.
+        controller.collapse(2, animate: false);
+        await tester.pumpAndSettle();
+        expect(controller.isCollapsed(2), isTrue);
+
+        // Start ONE continuous pointer gesture on divider 1 and drag 300px left.
+        final divider1 = find.byKey(const ValueKey('split-divider-gesture-1'));
+        expect(divider1, findsOneWidget);
+        final gesture = await tester.startGesture(tester.getCenter(divider1));
+        await tester.pump();
+        for (var i = 0; i < 12; i++) {
+          await gesture.moveBy(const Offset(-25, 0));
+          await tester.pump();
+        }
+        await gesture.up();
+        await tester.pumpAndSettle();
+
+        expect(controller.isCollapsed(2), isFalse);
+        expect(controller.fractions[2] * availableWidth, greaterThan(200.0));
+      },
+    );
+
     testWidgets('backwards-compatible two-pane AppSplitPane resizes via drag', (
       tester,
     ) async {
@@ -445,11 +563,14 @@ void main() {
     );
 
     expect(find.text('ws_01j9…x4m2'), findsOneWidget);
+    final widthBefore = tester.getSize(find.byType(AppCopyChip)).width;
     await tester.tap(find.text('ws_01j9…x4m2'));
     await tester.pump();
 
     expect(copiedText, 'ws_01j9z8x4m2');
     expect(find.text('Copied'), findsOneWidget);
+    final widthAfter = tester.getSize(find.byType(AppCopyChip)).width;
+    expect(widthAfter, closeTo(widthBefore, 0.5));
 
     await tester.pump(const Duration(milliseconds: 250));
     await tester.pumpAndSettle();

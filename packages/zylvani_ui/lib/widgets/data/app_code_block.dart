@@ -170,6 +170,8 @@ class _AppCodeBlockState extends State<AppCodeBlock> {
                             child: AnimatedContainer(
                               duration: duration,
                               curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                              constraints: const BoxConstraints(minWidth: 78),
+                              alignment: Alignment.center,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 11,
                                 vertical: 5,
@@ -182,6 +184,10 @@ class _AppCodeBlockState extends State<AppCodeBlock> {
                               ),
                               child: AnimatedSwitcher(
                                 duration: duration,
+                                switchInCurve:
+                                    ZylvaniPrimitiveMotion.emphasizedCurve,
+                                switchOutCurve:
+                                    ZylvaniPrimitiveMotion.emphasizedCurve,
                                 child: Row(
                                   key: ValueKey(_copied),
                                   mainAxisSize: MainAxisSize.min,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../buttons/keyboard_focus_ring.dart';
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
@@ -288,6 +289,8 @@ class AppMetricCard extends StatefulWidget {
 class _AppMetricCardState extends State<AppMetricCard> {
   double? _hoveredValue;
   bool _hovered = false;
+  bool _focused = false;
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -318,32 +321,24 @@ class _AppMetricCardState extends State<AppMetricCard> {
       _ => Icons.trending_flat_rounded,
     };
 
-    return ZylvaniTestSemantics(
-      identifier: widget.semanticsIdentifier,
-      label: '${widget.label}: $displayValue',
-      container: true,
-      explicitChildNodes: true,
-      child: MouseRegion(
-        cursor: widget.onTap != null
-            ? SystemMouseCursors.click
-            : MouseCursor.defer,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: duration,
-            curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: _hovered && widget.onTap != null
-                  ? colors.raised
-                  : colors.surface,
-              borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
-              border: Border.all(
-                color: isDark ? Colors.transparent : colors.borderSubtle,
-              ),
-            ),
+    final interactive = widget.onTap != null;
+    final cardBg = interactive
+        ? (_pressed
+              ? colors.hoverOverlay
+              : (_hovered ? colors.raised : colors.surface))
+        : colors.surface;
+
+    Widget card = AnimatedContainer(
+      duration: duration,
+      curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
+        border: Border.all(
+          color: isDark ? Colors.transparent : colors.borderSubtle,
+        ),
+      ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -437,9 +432,50 @@ class _AppMetricCardState extends State<AppMetricCard> {
                 ],
               ],
             ),
+          );
+
+    if (interactive) {
+      card = Focus(
+        onFocusChange: (f) => setState(() => _focused = f),
+        child: Actions(
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                widget.onTap?.call();
+                return null;
+              },
+            ),
+          },
+          child: KeyboardFocusRing(
+            radius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
+            focused: _focused,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() {
+                _hovered = false;
+                _pressed = false;
+              }),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap,
+                onTapDown: (_) => setState(() => _pressed = true),
+                onTapUp: (_) => setState(() => _pressed = false),
+                onTapCancel: () => setState(() => _pressed = false),
+                child: card,
+              ),
+            ),
           ),
         ),
-      ),
+      );
+    }
+
+    return ZylvaniTestSemantics(
+      identifier: widget.semanticsIdentifier,
+      label: '${widget.label}: $displayValue',
+      container: true,
+      explicitChildNodes: true,
+      child: card,
     );
   }
 }

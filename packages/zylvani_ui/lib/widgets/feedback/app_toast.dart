@@ -137,29 +137,88 @@ class AppToast extends StatelessWidget {
                 ],
                 if (onDismiss != null) ...[
                   const SizedBox(width: 4),
-                  ZylvaniTestSemantics(
-                    identifier: semanticsIdentifier != null
+                  _ToastDismissButton(
+                    semanticsIdentifier: semanticsIdentifier != null
                         ? '$semanticsIdentifier-dismiss'
                         : 'app-toast-dismiss',
-                    label: 'Dismiss notification',
-                    button: true,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.pill,
-                      ),
-                      onTap: onDismiss,
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 16,
-                          color: colors.textMuted,
-                        ),
-                      ),
-                    ),
+                    onTap: onDismiss!,
                   ),
                 ],
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ToastDismissButton extends StatefulWidget {
+  const _ToastDismissButton({
+    required this.onTap,
+    required this.semanticsIdentifier,
+  });
+
+  final VoidCallback onTap;
+  final String semanticsIdentifier;
+
+  @override
+  State<_ToastDismissButton> createState() => _ToastDismissButtonState();
+}
+
+class _ToastDismissButtonState extends State<_ToastDismissButton> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZylvaniTheme.of(context).colors;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
+
+    return ZylvaniTestSemantics(
+      identifier: widget.semanticsIdentifier,
+      label: 'Dismiss notification',
+      button: true,
+      child: Focus(
+        onFocusChange: (f) => setState(() => _focused = f),
+        child: Actions(
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                widget.onTap();
+                return null;
+              },
+            ),
+          },
+          child: KeyboardFocusRing(
+            radius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+            focused: _focused,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              onEnter: (_) => setState(() => _hovered = true),
+              onExit: (_) => setState(() => _hovered = false),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap,
+                child: AnimatedContainer(
+                  duration: duration,
+                  curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: _hovered ? colors.hoverOverlay : Colors.transparent,
+                    borderRadius: BorderRadius.circular(
+                      ZylvaniPrimitiveRadius.pill,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.close_rounded,
+                    size: 16,
+                    color: _hovered ? colors.text : colors.textMuted,
+                  ),
+                ),
+              ),
             ),
           ),
         ),

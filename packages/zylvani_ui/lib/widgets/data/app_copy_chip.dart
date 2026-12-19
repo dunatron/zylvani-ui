@@ -141,36 +141,73 @@ class _AppCopyChipState extends State<AppCopyChip> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  AnimatedSwitcher(
-                    duration: duration,
-                    switchInCurve: ZylvaniPrimitiveMotion.emphasizedCurve,
-                    switchOutCurve: ZylvaniPrimitiveMotion.emphasizedCurve,
-                    child: _copied
-                        ? Row(
-                            key: const ValueKey('copied'),
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.check_rounded,
-                                size: 13,
-                                color: colors.success,
+                  Builder(
+                    builder: (context) {
+                      final captionStyle = theme.typography.caption.copyWith(
+                        fontWeight: FontWeight.w500,
+                      );
+                      final tp = TextPainter(
+                        text: TextSpan(text: 'Copied', style: captionStyle),
+                        textDirection: Directionality.of(context),
+                        textScaler: MediaQuery.textScalerOf(context),
+                      )..layout();
+                      final slotWidth = tp.width + 13 + 4;
+                      return SizedBox(
+                        width: slotWidth,
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child:
+                      AnimatedSwitcher(
+                        duration: duration,
+                        switchInCurve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                        switchOutCurve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                        child: _copied
+                            ? Row(
+                                key: const ValueKey('copied'),
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.check_rounded,
+                                    size: 13,
+                                    color: colors.success,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    'Copied',
+                                    style: theme.typography.caption.copyWith(
+                                      color: colors.success,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Row(
+                                key: const ValueKey('copy'),
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.content_copy_rounded,
+                                    size: 13,
+                                    color: _hovered
+                                        ? colors.text
+                                        : colors.textSubtle,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Copy',
+                                    style: theme.typography.caption.copyWith(
+                                      color: _hovered
+                                          ? colors.text
+                                          : colors.textSubtle,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 3),
-                              Text(
-                                'Copied',
-                                style: theme.typography.caption.copyWith(
-                                  color: colors.success,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          )
-                        : Icon(
-                            Icons.content_copy_rounded,
-                            key: const ValueKey('copy'),
-                            size: 13,
-                            color: _hovered ? colors.text : colors.textSubtle,
-                          ),
+                        ),
+                      ),
+                      );
+                    },
                   ),
                 ],
               ),

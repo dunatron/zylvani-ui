@@ -298,15 +298,10 @@ class _AppCommandPaletteState extends State<AppCommandPalette> {
                             ),
                           ),
                           if (_query.isNotEmpty)
-                            GestureDetector(
-                              onTap: () => _controller.clear(),
-                              child: Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: Icon(
-                                  Icons.close_rounded,
-                                  size: 16,
-                                  color: colors.textMuted,
-                                ),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: _PaletteClearButton(
+                                onTap: () => _controller.clear(),
                               ),
                             ),
                           const AppKbd('Esc'),
@@ -436,6 +431,51 @@ class _AppCommandPaletteState extends State<AppCommandPalette> {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PaletteClearButton extends StatefulWidget {
+  const _PaletteClearButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  State<_PaletteClearButton> createState() => _PaletteClearButtonState();
+}
+
+class _PaletteClearButtonState extends State<_PaletteClearButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ZylvaniTheme.of(context).colors;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: duration,
+          curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: _hovered ? colors.hoverOverlay : Colors.transparent,
+            borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+          ),
+          child: Icon(
+            Icons.close_rounded,
+            size: 15,
+            color: _hovered ? colors.text : colors.textMuted,
           ),
         ),
       ),
