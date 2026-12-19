@@ -55,14 +55,20 @@ void main() {
       }
     });
 
-    test('Dark accentInk is clean neutral dark (replaces legacy #1F0612)', () {
+    test('Warm Obsidian semantic roles and pill defaults match v0.5.0', () {
+      expect(ZylvaniSemanticColors.monoDark.bg, const Color(0xFF131211));
+      expect(ZylvaniSemanticColors.monoDark.surface, const Color(0xFF181716));
+      expect(ZylvaniSemanticColors.monoDark.raised, const Color(0xFF201F1D));
       expect(ZylvaniSemanticColors.monoDark.accent, const Color(0xFFFFFFFF));
-      expect(ZylvaniSemanticColors.monoDark.accentInk, const Color(0xFF000000));
-      expect(ZylvaniSemanticColors.monoLight.accent, const Color(0xFF09090B));
+      expect(ZylvaniSemanticColors.monoDark.accentInk, const Color(0xFF201F1D));
+      expect(ZylvaniSemanticColors.monoLight.accent, const Color(0xFF131211));
       expect(
         ZylvaniSemanticColors.monoLight.accentInk,
         const Color(0xFFFFFFFF),
       );
+      expect(ZylvaniComponentTokens.buttonRadius, 999.0);
+      expect(ZylvaniComponentTokens.cardRadius, 24.0);
+      expect(ZylvaniComponentTokens.modalRadius, 28.0);
     });
 
     test('tokens/zylvani.tokens.json resolves all aliases & artifacts exist', () {
@@ -97,7 +103,8 @@ void main() {
       );
       expect(css.existsSync(), isTrue);
       expect(dart.existsSync(), isTrue);
-      expect(css.readAsStringSync(), contains('--accent-ink: #000000;'));
+      expect(css.readAsStringSync(), contains('--accent-ink: #201f1d;'));
+      expect(css.readAsStringSync(), contains('--z-button-radius: 999px;'));
     });
   });
 }

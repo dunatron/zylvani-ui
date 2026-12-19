@@ -214,7 +214,7 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.bgMuted,
-            borderRadius: radii.mdAll,
+            borderRadius: radii.fullAll,
             border: Border.all(color: colors.border),
           ),
           child: Padding(
@@ -315,7 +315,7 @@ class _Segment<T> extends StatelessWidget {
         onTap: onTap,
         onFocus: stop ? node.requestFocus : null,
         child: KeyboardFocusRing(
-          radius: radii.smAll,
+          radius: radii.fullAll,
           forced: forcedFocus,
           child: Focus(
             key: ValueKey('segment-${option.label}'),
@@ -359,11 +359,11 @@ class _Segment<T> extends StatelessWidget {
             },
             child: Material(
               color: materialColor,
-              borderRadius: radii.smAll,
+              borderRadius: radii.fullAll,
               child: InkWell(
                 onTap: onTap,
                 canRequestFocus: false,
-                borderRadius: radii.smAll,
+                borderRadius: radii.fullAll,
                 child: ZylvaniHitArea(
                   min: minHeight,
                   child: AnimatedContainer(

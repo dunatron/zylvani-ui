@@ -26,25 +26,26 @@ abstract final class ZylvaniPrimitiveColors {
   static const Color green700 = Color(0xFF007956);
   static const Color green950 = Color(0xFF042419);
   static const Color neutral0 = Color(0xFFFFFFFF);
-  static const Color neutral100 = Color(0xFFEFEFF1);
-  static const Color neutral1000 = Color(0xFF000000);
-  static const Color neutral150 = Color(0xFFE4E4E7);
-  static const Color neutral200 = Color(0xFFD4D4D8);
-  static const Color neutral300 = Color(0xFFA1A1AA);
-  static const Color neutral400 = Color(0xFFA1A1AA);
-  static const Color neutral450 = Color(0xFF8B8B96);
-  static const Color neutral50 = Color(0xFFF7F7F8);
-  static const Color neutral500 = Color(0xFF71717A);
-  static const Color neutral550 = Color(0xFF63636E);
-  static const Color neutral600 = Color(0xFF52525B);
-  static const Color neutral700 = Color(0xFF3A3A44);
-  static const Color neutral75 = Color(0xFFF5F5F7);
-  static const Color neutral750 = Color(0xFF27272A);
-  static const Color neutral800 = Color(0xFF26262C);
-  static const Color neutral850 = Color(0xFF1C1C21);
-  static const Color neutral875 = Color(0xFF141417);
-  static const Color neutral900 = Color(0xFF0C0C0E);
-  static const Color neutral950 = Color(0xFF09090B);
+  static const Color neutral100 = Color(0xFFEFEEEC);
+  static const Color neutral1000 = Color(0xFF0B0A0A);
+  static const Color neutral150 = Color(0xFFEAE8E5);
+  static const Color neutral175 = Color(0xFFE6E4E1);
+  static const Color neutral200 = Color(0xFFE5E3E0);
+  static const Color neutral300 = Color(0xFFC9C6C1);
+  static const Color neutral400 = Color(0xFF9E9E9E);
+  static const Color neutral450 = Color(0xFF8E8B87);
+  static const Color neutral50 = Color(0xFFF7F6F5);
+  static const Color neutral500 = Color(0xFF767370);
+  static const Color neutral550 = Color(0xFF6E6B68);
+  static const Color neutral600 = Color(0xFF5C5A57);
+  static const Color neutral700 = Color(0xFF3C3936);
+  static const Color neutral75 = Color(0xFFFCFCFC);
+  static const Color neutral750 = Color(0xFF2D2B29);
+  static const Color neutral800 = Color(0xFF2B2927);
+  static const Color neutral850 = Color(0xFF282624);
+  static const Color neutral875 = Color(0xFF201F1D);
+  static const Color neutral900 = Color(0xFF181716);
+  static const Color neutral950 = Color(0xFF131211);
   static const Color red400 = Color(0xFFFF6568);
   static const Color red50 = Color(0xFFFFF1F2);
   static const Color red700 = Color(0xFFC81E27);
@@ -76,11 +77,13 @@ abstract final class ZylvaniPrimitiveSpace {
 abstract final class ZylvaniPrimitiveRadius {
   static const double none = 0.0;
   static const double xs = 4.0;
-  static const double sm = 6.0;
-  static const double md = 8.0;
-  static const double lg = 10.0;
-  static const double xl = 12.0;
-  static const double xxl = 14.0;
+  static const double sm = 8.0;
+  static const double md = 12.0;
+  static const double lg = 16.0;
+  static const double xl = 20.0;
+  static const double card = 24.0;
+  static const double panel = 28.0;
+  static const double xxl = 28.0;
   static const double pill = 999.0;
 }
 
@@ -88,9 +91,9 @@ abstract final class ZylvaniPrimitiveRadius {
 abstract final class ZylvaniPrimitiveMotion {
   static const Duration instant = Duration(milliseconds: 80);
   static const Duration fast = Duration(milliseconds: 150);
-  static const Duration normal = Duration(milliseconds: 220);
+  static const Duration normal = Duration(milliseconds: 200);
   static const Duration slow = Duration(milliseconds: 320);
-  static const Cubic standardCurve = Cubic(0.22, 1, 0.36, 1);
+  static const Cubic standardCurve = Cubic(0.4, 0, 0.2, 1);
   static const Cubic emphasizedCurve = Cubic(0.2, 0, 0, 1);
 }
 
@@ -118,9 +121,12 @@ class ZylvaniSemanticColors {
     required this.bg,
     required this.border,
     required this.borderStrong,
+    required this.borderSubtle,
     required this.error,
     required this.errorBg,
     required this.focusRing,
+    required this.focusRingAlpha,
+    required this.hoverOverlay,
     required this.info,
     required this.infoBg,
     required this.link,
@@ -128,6 +134,7 @@ class ZylvaniSemanticColors {
     required this.primary,
     required this.primaryInk,
     required this.raised,
+    required this.ringInteractive,
     required this.scrim,
     required this.statusInk,
     required this.success,
@@ -146,9 +153,12 @@ class ZylvaniSemanticColors {
   final Color bg;
   final Color border;
   final Color borderStrong;
+  final Color borderSubtle;
   final Color error;
   final Color errorBg;
   final Color focusRing;
+  final Color focusRingAlpha;
+  final Color hoverOverlay;
   final Color info;
   final Color infoBg;
   final Color link;
@@ -156,6 +166,7 @@ class ZylvaniSemanticColors {
   final Color primary;
   final Color primaryInk;
   final Color raised;
+  final Color ringInteractive;
   final Color scrim;
   final Color statusInk;
   final Color success;
@@ -169,58 +180,66 @@ class ZylvaniSemanticColors {
 
   static const ZylvaniSemanticColors monoDark = ZylvaniSemanticColors(
     accent: Color(0xFFFFFFFF),
-    accentHover: Color(0xFFE4E4E7),
-    accentInk: Color(0xFF000000),
-    bg: Color(0xFF000000),
-    border: Color(0xFF26262C),
-    borderStrong: Color(0xFF3A3A44),
+    accentHover: Color(0xFFEAE8E5),
+    accentInk: Color(0xFF201F1D),
+    bg: Color(0xFF131211),
+    border: Color(0xFF2B2927),
+    borderStrong: Color(0xFF3C3936),
+    borderSubtle: Color(0x0FFFFFFF),
     error: Color(0xFFFF6568),
     errorBg: Color(0xFF2A0D10),
     focusRing: Color(0xFFFFFFFF),
+    focusRingAlpha: Color(0x4DFFFFFF),
+    hoverOverlay: Color(0x0DFFFFFF),
     info: Color(0xFF7CC4FA),
     infoBg: Color(0xFF0B1A2B),
     link: Color(0xFFFFFFFF),
-    muted: Color(0xFF1C1C21),
+    muted: Color(0xFF282624),
     primary: Color(0xFFFFFFFF),
-    primaryInk: Color(0xFF000000),
-    raised: Color(0xFF141417),
-    scrim: Color(0xFF000000),
-    statusInk: Color(0xFF000000),
+    primaryInk: Color(0xFF201F1D),
+    raised: Color(0xFF201F1D),
+    ringInteractive: Color(0x1FFFFFFF),
+    scrim: Color(0xFF0B0A0A),
+    statusInk: Color(0xFF0B0A0A),
     success: Color(0xFF00D294),
     successBg: Color(0xFF042419),
-    surface: Color(0xFF0C0C0E),
-    text: Color(0xFFF5F5F7),
-    textMuted: Color(0xFFA1A1AA),
-    textSubtle: Color(0xFF8B8B96),
+    surface: Color(0xFF181716),
+    text: Color(0xFFFFFFFF),
+    textMuted: Color(0xFF9E9E9E),
+    textSubtle: Color(0xFF8E8B87),
     warn: Color(0xFFF9B826),
     warnBg: Color(0xFF261A04),
   );
 
   static const ZylvaniSemanticColors monoLight = ZylvaniSemanticColors(
-    accent: Color(0xFF09090B),
-    accentHover: Color(0xFF27272A),
+    accent: Color(0xFF131211),
+    accentHover: Color(0xFF2D2B29),
     accentInk: Color(0xFFFFFFFF),
     bg: Color(0xFFFFFFFF),
-    border: Color(0xFFD4D4D8),
-    borderStrong: Color(0xFFA1A1AA),
+    border: Color(0xFFE5E3E0),
+    borderStrong: Color(0xFFC9C6C1),
+    borderSubtle: Color(0x12131211),
     error: Color(0xFFC81E27),
     errorBg: Color(0xFFFFF1F2),
-    focusRing: Color(0xFF09090B),
+    focusRing: Color(0xFF131211),
+    focusRingAlpha: Color(0x4D131211),
+    hoverOverlay: Color(0x0A131211),
     info: Color(0xFF0B5CAD),
     infoBg: Color(0xFFEFF6FF),
-    link: Color(0xFF09090B),
-    muted: Color(0xFFE4E4E7),
-    primary: Color(0xFF09090B),
+    link: Color(0xFF131211),
+    muted: Color(0xFFE6E4E1),
+    primary: Color(0xFF131211),
     primaryInk: Color(0xFFFFFFFF),
-    raised: Color(0xFFEFEFF1),
-    scrim: Color(0xFF09090B),
+    raised: Color(0xFFEFEEEC),
+    ringInteractive: Color(0x24131211),
+    scrim: Color(0xFF131211),
     statusInk: Color(0xFFFFFFFF),
     success: Color(0xFF007956),
     successBg: Color(0xFFECFDF5),
-    surface: Color(0xFFF7F7F8),
-    text: Color(0xFF09090B),
-    textMuted: Color(0xFF52525B),
-    textSubtle: Color(0xFF63636E),
+    surface: Color(0xFFF7F6F5),
+    text: Color(0xFF131211),
+    textMuted: Color(0xFF5C5A57),
+    textSubtle: Color(0xFF6E6B68),
     warn: Color(0xFF9A5200),
     warnBg: Color(0xFFFFFBEB),
   );
@@ -232,9 +251,12 @@ class ZylvaniSemanticColors {
     Color? bg,
     Color? border,
     Color? borderStrong,
+    Color? borderSubtle,
     Color? error,
     Color? errorBg,
     Color? focusRing,
+    Color? focusRingAlpha,
+    Color? hoverOverlay,
     Color? info,
     Color? infoBg,
     Color? link,
@@ -242,6 +264,7 @@ class ZylvaniSemanticColors {
     Color? primary,
     Color? primaryInk,
     Color? raised,
+    Color? ringInteractive,
     Color? scrim,
     Color? statusInk,
     Color? success,
@@ -259,9 +282,12 @@ class ZylvaniSemanticColors {
     bg: bg ?? this.bg,
     border: border ?? this.border,
     borderStrong: borderStrong ?? this.borderStrong,
+    borderSubtle: borderSubtle ?? this.borderSubtle,
     error: error ?? this.error,
     errorBg: errorBg ?? this.errorBg,
     focusRing: focusRing ?? this.focusRing,
+    focusRingAlpha: focusRingAlpha ?? this.focusRingAlpha,
+    hoverOverlay: hoverOverlay ?? this.hoverOverlay,
     info: info ?? this.info,
     infoBg: infoBg ?? this.infoBg,
     link: link ?? this.link,
@@ -269,6 +295,7 @@ class ZylvaniSemanticColors {
     primary: primary ?? this.primary,
     primaryInk: primaryInk ?? this.primaryInk,
     raised: raised ?? this.raised,
+    ringInteractive: ringInteractive ?? this.ringInteractive,
     scrim: scrim ?? this.scrim,
     statusInk: statusInk ?? this.statusInk,
     success: success ?? this.success,
@@ -288,9 +315,12 @@ class ZylvaniSemanticColors {
     bg: Color.lerp(a.bg, b.bg, t) ?? b.bg,
     border: Color.lerp(a.border, b.border, t) ?? b.border,
     borderStrong: Color.lerp(a.borderStrong, b.borderStrong, t) ?? b.borderStrong,
+    borderSubtle: Color.lerp(a.borderSubtle, b.borderSubtle, t) ?? b.borderSubtle,
     error: Color.lerp(a.error, b.error, t) ?? b.error,
     errorBg: Color.lerp(a.errorBg, b.errorBg, t) ?? b.errorBg,
     focusRing: Color.lerp(a.focusRing, b.focusRing, t) ?? b.focusRing,
+    focusRingAlpha: Color.lerp(a.focusRingAlpha, b.focusRingAlpha, t) ?? b.focusRingAlpha,
+    hoverOverlay: Color.lerp(a.hoverOverlay, b.hoverOverlay, t) ?? b.hoverOverlay,
     info: Color.lerp(a.info, b.info, t) ?? b.info,
     infoBg: Color.lerp(a.infoBg, b.infoBg, t) ?? b.infoBg,
     link: Color.lerp(a.link, b.link, t) ?? b.link,
@@ -298,6 +328,7 @@ class ZylvaniSemanticColors {
     primary: Color.lerp(a.primary, b.primary, t) ?? b.primary,
     primaryInk: Color.lerp(a.primaryInk, b.primaryInk, t) ?? b.primaryInk,
     raised: Color.lerp(a.raised, b.raised, t) ?? b.raised,
+    ringInteractive: Color.lerp(a.ringInteractive, b.ringInteractive, t) ?? b.ringInteractive,
     scrim: Color.lerp(a.scrim, b.scrim, t) ?? b.scrim,
     statusInk: Color.lerp(a.statusInk, b.statusInk, t) ?? b.statusInk,
     success: Color.lerp(a.success, b.success, t) ?? b.success,
@@ -320,9 +351,12 @@ class ZylvaniSemanticColors {
           bg == other.bg &&
           border == other.border &&
           borderStrong == other.borderStrong &&
+          borderSubtle == other.borderSubtle &&
           error == other.error &&
           errorBg == other.errorBg &&
           focusRing == other.focusRing &&
+          focusRingAlpha == other.focusRingAlpha &&
+          hoverOverlay == other.hoverOverlay &&
           info == other.info &&
           infoBg == other.infoBg &&
           link == other.link &&
@@ -330,6 +364,7 @@ class ZylvaniSemanticColors {
           primary == other.primary &&
           primaryInk == other.primaryInk &&
           raised == other.raised &&
+          ringInteractive == other.ringInteractive &&
           scrim == other.scrim &&
           statusInk == other.statusInk &&
           success == other.success &&
@@ -342,13 +377,13 @@ class ZylvaniSemanticColors {
           warnBg == other.warnBg;
 
   @override
-  int get hashCode => Object.hashAll([accent, accentHover, accentInk, bg, border, borderStrong, error, errorBg, focusRing, info, infoBg, link, muted, primary, primaryInk, raised, scrim, statusInk, success, successBg, surface, text, textMuted, textSubtle, warn, warnBg]);
+  int get hashCode => Object.hashAll([accent, accentHover, accentInk, bg, border, borderStrong, borderSubtle, error, errorBg, focusRing, focusRingAlpha, hoverOverlay, info, infoBg, link, muted, primary, primaryInk, raised, ringInteractive, scrim, statusInk, success, successBg, surface, text, textMuted, textSubtle, warn, warnBg]);
 }
 
 /// Tier 2 semantic layout dimensions.
 abstract final class ZylvaniLayoutTokens {
-  static const double controlHeightSm = 28.0;
-  static const double controlHeightMd = 36.0;
+  static const double controlHeightSm = 36.0;
+  static const double controlHeightMd = 40.0;
   static const double controlHeightLg = 44.0;
   static const double gutterCompact = 16.0;
   static const double gutterStandard = 24.0;
@@ -361,29 +396,29 @@ abstract final class ZylvaniLayoutTokens {
 abstract final class ZylvaniComponentTokens {
   static const double buttonGap = 8.0;
   static const double buttonHeightLg = 44.0;
-  static const double buttonHeightMd = 36.0;
-  static const double buttonHeightSm = 28.0;
-  static const double buttonPaddingX = 16.0;
-  static const double buttonRadius = 8.0;
+  static const double buttonHeightMd = 40.0;
+  static const double buttonHeightSm = 36.0;
+  static const double buttonPaddingX = 20.0;
+  static const double buttonRadius = 999.0;
   static const double cardBorderWidth = 1.0;
   static const double cardPadding = 20.0;
-  static const double cardRadius = 12.0;
+  static const double cardRadius = 24.0;
   static const double chipGap = 4.0;
-  static const double chipHeight = 28.0;
+  static const double chipHeight = 36.0;
   static const double chipPaddingX = 12.0;
   static const double chipRadius = 999.0;
   static const double drawerMaxWidth = 560.0;
   static const double drawerPadding = 24.0;
   static const double drawerWidth = 420.0;
   static const double inputBorderWidth = 1.0;
-  static const double inputHeight = 36.0;
+  static const double inputHeight = 40.0;
   static const double inputPaddingX = 12.0;
-  static const double inputRadius = 8.0;
+  static const double inputRadius = 12.0;
   static const double modalMaxWidth = 560.0;
   static const double modalMinWidth = 360.0;
   static const double modalPadding = 24.0;
-  static const double modalRadius = 14.0;
-  static const double sidebarItemHeight = 36.0;
+  static const double modalRadius = 28.0;
+  static const double sidebarItemHeight = 40.0;
   static const double sidebarRailWidth = 64.0;
   static const double sidebarWidth = 240.0;
   static const double sliverHeaderHeight = 64.0;

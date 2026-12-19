@@ -44,17 +44,18 @@ void main() {
       expect(config.accent, ZylvaniAccent.monochrome);
 
       final dark = ZylvaniThemeData.monoDark();
-      expect(dark.colors.bg, const Color(0xFF000000));
+      expect(dark.colors.bg, const Color(0xFF131211));
       expect(dark.colors.primary, const Color(0xFFFFFFFF));
-      expect(dark.colors.primaryInk, const Color(0xFF000000));
+      expect(dark.colors.primaryInk, const Color(0xFF201F1D));
       expect(dark.colors.accent, const Color(0xFFFFFFFF));
-      expect(dark.colors.accentInk, const Color(0xFF000000));
+      expect(dark.colors.accentInk, const Color(0xFF201F1D));
+      expect(dark.button.radius, 999.0);
 
       final light = ZylvaniThemeData.monoLight();
       expect(light.colors.bg, const Color(0xFFFFFFFF));
-      expect(light.colors.primary, const Color(0xFF09090B));
+      expect(light.colors.primary, const Color(0xFF131211));
       expect(light.colors.primaryInk, const Color(0xFFFFFFFF));
-      expect(light.colors.accent, const Color(0xFF09090B));
+      expect(light.colors.accent, const Color(0xFF131211));
       expect(light.colors.accentInk, const Color(0xFFFFFFFF));
     });
   });

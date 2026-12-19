@@ -85,21 +85,21 @@ class _AppIconButtonState extends State<AppIconButton> {
     if (!enabled) {
       fill = widget.outlined ? colors.bgMuted : Colors.transparent;
     } else if (pressed) {
-      fill = Color.alphaBlend(sem.text.withValues(alpha: zTheme.brightness == Brightness.dark ? 0.12 : 0.08), colors.stateHover);
+      fill = Color.alphaBlend(sem.hoverOverlay, sem.raised);
     } else if (hovered) {
-      fill = widget.outlined ? sem.raised : colors.stateHover;
+      fill = sem.hoverOverlay;
     } else {
-      fill = widget.outlined ? colors.bgSurface : Colors.transparent;
+      fill = Colors.transparent;
     }
 
     final Color? borderColor = widget.outlined
         ? (!enabled
             ? colors.border
             : pressed
-                ? sem.accent
+                ? sem.focusRingAlpha
                 : hovered
                     ? sem.borderStrong
-                    : colors.border)
+                    : sem.ringInteractive)
         : null;
 
     final visualBox = AnimatedScale(

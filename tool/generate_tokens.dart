@@ -13,6 +13,7 @@ const _cssOutPath = 'packages/web/zylvani-tokens.css';
 
 final _aliasPattern = RegExp(r'^\{([a-zA-Z0-9_.-]+)\}$');
 final _hexPattern = RegExp(r'^#([0-9A-Fa-f]{6})$');
+final _rgbaPattern = RegExp(r'^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9.]+)\s*\)$');
 final _pxPattern = RegExp(r'^([0-9]+(?:\.[0-9]+)?)px$');
 final _msPattern = RegExp(r'^([0-9]+)ms$');
 
@@ -211,9 +212,26 @@ double _relativeLuminance(String hex) {
 double _linearize(double c) =>
     c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
 
-String _dartColor(String hex) {
-  final m = _hexPattern.firstMatch(hex)!;
-  return 'Color(0xFF${m.group(1)!.toUpperCase()})';
+String _dartColor(String color) {
+  final m = _hexPattern.firstMatch(color);
+  if (m != null) {
+    return 'Color(0xFF${m.group(1)!.toUpperCase()})';
+  }
+  final rgba = _rgbaPattern.firstMatch(color);
+  if (rgba != null) {
+    final r = int.parse(rgba.group(1)!).clamp(0, 255);
+    final g = int.parse(rgba.group(2)!).clamp(0, 255);
+    final b = int.parse(rgba.group(3)!).clamp(0, 255);
+    final a = (double.parse(rgba.group(4)!) * 255.0).round().clamp(0, 255);
+    final hex =
+        a.toRadixString(16).padLeft(2, '0') +
+        r.toRadixString(16).padLeft(2, '0') +
+        g.toRadixString(16).padLeft(2, '0') +
+        b.toRadixString(16).padLeft(2, '0');
+    return 'Color(0x${hex.toUpperCase()})';
+  }
+  stderr.writeln('ERROR: Unsupported color format: $color');
+  exit(1);
 }
 
 double _px(String dim) {
@@ -285,7 +303,7 @@ String _emitDart(Map<String, dynamic> r, Set<String> semanticRoles) {
     ..writeln()
     ..writeln('/// Tier 1 primitive corner radius scale (px).')
     ..writeln('abstract final class ZylvaniPrimitiveRadius {');
-  for (final name in ['none', 'xs', 'sm', 'md', 'lg', 'xl', 'xxl', 'pill']) {
+  for (final name in ['none', 'xs', 'sm', 'md', 'lg', 'xl', 'card', 'panel', 'xxl', 'pill']) {
     b.writeln('  static const double $name = ${_fmtDouble(_px(r['primitive.radius.$name'] as String))};');
   }
   b
@@ -420,13 +438,17 @@ String _emitCss(Map<String, dynamic> r) {
   --z-radius-md: ${d('primitive.radius.md')};
   --z-radius-lg: ${d('primitive.radius.lg')};
   --z-radius-xl: ${d('primitive.radius.xl')};
+  --z-radius-card: ${d('primitive.radius.card')};
+  --z-radius-panel: ${d('primitive.radius.panel')};
   --z-radius-xxl: ${d('primitive.radius.xxl')};
   --z-radius-pill: ${d('primitive.radius.pill')};
+  --z-button-radius: ${d('component.button.radius')};
 
   /* Compatibility aliases for zylvani-site */
   --r-pill: var(--z-radius-pill);
-  --r-card: var(--z-radius-xl);
-  --r-panel: var(--z-radius-xxl);
+  --r-button: var(--z-button-radius);
+  --r-card: var(--z-radius-card);
+  --r-panel: var(--z-radius-panel);
   --r-input: var(--z-radius-md);
 
   /* Spacing */
@@ -469,6 +491,10 @@ String _emitCss(Map<String, dynamic> r) {
   --bg-muted: ${c('semantic.dark.muted')};
   --border-default: ${c('semantic.dark.border')};
   --border-strong: ${c('semantic.dark.borderStrong')};
+  --border-subtle: ${c('semantic.dark.borderSubtle')};
+  --ring-interactive: ${c('semantic.dark.ringInteractive')};
+  --hover-overlay: ${c('semantic.dark.hoverOverlay')};
+  --focus-ring-alpha: ${c('semantic.dark.focusRingAlpha')};
   --fg-default: ${c('semantic.dark.text')};
   --fg-muted: ${c('semantic.dark.textMuted')};
   --fg-subtle: ${c('semantic.dark.textSubtle')};
@@ -501,6 +527,10 @@ String _emitCss(Map<String, dynamic> r) {
   --bg-muted: ${c('semantic.light.muted')};
   --border-default: ${c('semantic.light.border')};
   --border-strong: ${c('semantic.light.borderStrong')};
+  --border-subtle: ${c('semantic.light.borderSubtle')};
+  --ring-interactive: ${c('semantic.light.ringInteractive')};
+  --hover-overlay: ${c('semantic.light.hoverOverlay')};
+  --focus-ring-alpha: ${c('semantic.light.focusRingAlpha')};
   --fg-default: ${c('semantic.light.text')};
   --fg-muted: ${c('semantic.light.textMuted')};
   --fg-subtle: ${c('semantic.light.textSubtle')};

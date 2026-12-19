@@ -273,7 +273,6 @@ class AppDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final zTheme = ZylvaniTheme.of(context);
-    final colors = context.zylvaniColors;
     final spacing = context.zylvaniSpacing;
     final radii = context.zylvaniRadii;
     final isDark = zTheme.brightness == Brightness.dark;
@@ -286,13 +285,13 @@ class AppDialog extends StatelessWidget {
     );
 
     return Dialog(
-      backgroundColor: colors.bgSurface,
+      backgroundColor: zTheme.modal.backgroundColor,
       insetPadding: insetPadding,
       clipBehavior: Clip.antiAlias,
       semanticsRole: SemanticsRole.none,
       shape: RoundedRectangleBorder(
-        borderRadius: radii.lgAll,
-        side: BorderSide(color: colors.border),
+        borderRadius: BorderRadius.circular(zTheme.modal.radius),
+        side: BorderSide(color: zTheme.modal.borderColor),
       ),
       child: DecoratedBox(
         position: DecorationPosition.foreground,

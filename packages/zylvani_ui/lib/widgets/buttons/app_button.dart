@@ -275,20 +275,20 @@ class _ButtonFaceState extends State<_ButtonFace> {
             ? colors.bgMuted
             : pressed
                 ? Color.alphaBlend(
-                    sem.accent.withValues(alpha: isDark ? 0.10 : 0.08),
+                    sem.hoverOverlay,
                     sem.raised,
                   )
                 : hovered
-                    ? sem.raised
-                    : colors.bgSurface,
+                    ? sem.hoverOverlay
+                    : Colors.transparent,
         disabled ? colors.fgDisabled : colors.fg,
         disabled
             ? colors.border
             : pressed
-                ? sem.accent
+                ? sem.focusRingAlpha
                 : hovered
-                    ? sem.textMuted
-                    : colors.borderStrong,
+                    ? sem.borderStrong
+                    : sem.ringInteractive,
       ),
       AppButtonVariant.ghost => (
         disabled
@@ -357,13 +357,13 @@ class _ButtonFaceState extends State<_ButtonFace> {
         ? EdgeInsets.zero
         : switch (widget.size) {
             AppButtonSize.sm => EdgeInsets.symmetric(
-              horizontal: (densityPadX * 0.75).roundToDouble(),
+              horizontal: math.max(16.0, (densityPadX * 0.8).roundToDouble()),
             ),
             AppButtonSize.md || AppButtonSize.compact => EdgeInsets.symmetric(
-              horizontal: widget.label.isEmpty ? spacing.s2 : densityPadX,
+              horizontal: widget.label.isEmpty ? spacing.s2 : math.max(20.0, densityPadX),
             ),
             AppButtonSize.lg => EdgeInsets.symmetric(
-              horizontal: (densityPadX * 1.35).roundToDouble(),
+              horizontal: math.max(24.0, (densityPadX * 1.2).roundToDouble()),
             ),
           };
 
@@ -374,7 +374,7 @@ class _ButtonFaceState extends State<_ButtonFace> {
         AppButtonSize.lg => typography.title,
       },
       color: fg,
-    );
+    ).copyWith(fontWeight: FontWeight.w500, letterSpacing: -0.2);
 
     final iconSize = switch (widget.size) {
       AppButtonSize.sm => 14.0,

@@ -30,7 +30,6 @@ class ZylvaniButtonTheme {
     ZylvaniThemeConfig config,
   ) {
     final d = _densityScale(config.density);
-    final r = config.radiusScale.factor;
     return ZylvaniButtonTheme(
       backgroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
@@ -57,9 +56,11 @@ class ZylvaniButtonTheme {
         if (states.contains(WidgetState.disabled)) {
           return colors.border;
         }
-        return colors.borderStrong;
+        return colors.ringInteractive;
       }),
-      radius: ZylvaniComponentTokens.buttonRadius * r,
+      radius: config.radiusScale == ZylvaniRadiusScale.sharp
+          ? ZylvaniPrimitiveRadius.sm
+          : ZylvaniComponentTokens.buttonRadius,
       heightSm: (ZylvaniComponentTokens.buttonHeightSm * d).roundToDouble(),
       heightMd: (ZylvaniComponentTokens.buttonHeightMd * d).roundToDouble(),
       heightLg: (ZylvaniComponentTokens.buttonHeightLg * d).roundToDouble(),
@@ -167,7 +168,7 @@ class ZylvaniCardTheme {
     final d = _densityScale(config.density);
     final r = config.radiusScale.factor;
     final bg = switch (config.surfaceStyle) {
-      ZylvaniSurfaceStyle.flat => colors.bg,
+      ZylvaniSurfaceStyle.flat => colors.surface,
       ZylvaniSurfaceStyle.bordered => colors.surface,
       ZylvaniSurfaceStyle.elevated => colors.raised,
     };
@@ -241,7 +242,7 @@ class ZylvaniInputTheme {
     final r = config.radiusScale.factor;
     return ZylvaniInputTheme(
       fillColor: colors.surface,
-      borderColor: colors.borderStrong,
+      borderColor: colors.border,
       focusedBorderColor: colors.focusRing,
       errorBorderColor: colors.error,
       radius: ZylvaniComponentTokens.inputRadius * r,

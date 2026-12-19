@@ -279,24 +279,29 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
             EdgeInsets.symmetric(horizontal: button.paddingX),
           ),
           shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(button.radius),
-            ),
+            button.radius >= 900
+                ? const StadiumBorder()
+                : RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(button.radius),
+                  ),
           ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
           foregroundColor: WidgetStatePropertyAll(colors.text),
+          overlayColor: WidgetStatePropertyAll(colors.hoverOverlay),
           minimumSize: WidgetStatePropertyAll(Size(0, button.heightMd)),
           padding: WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: button.paddingX),
           ),
-          side: WidgetStatePropertyAll(BorderSide(color: colors.borderStrong)),
+          side: WidgetStatePropertyAll(BorderSide(color: colors.ringInteractive)),
           shape: WidgetStatePropertyAll(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(button.radius),
-            ),
+            button.radius >= 900
+                ? const StadiumBorder()
+                : RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(button.radius),
+                  ),
           ),
         ),
       ),
