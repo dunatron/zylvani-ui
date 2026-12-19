@@ -20,6 +20,90 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
   bool _otpShowError = false;
   double _rating = 4.0;
   double _splitRatio = 0.42;
+  final AppSplitPaneController _multiSplitController = AppSplitPaneController(
+    initialFractions: const [0.24, 0.50, 0.26],
+  );
+  List<double> _multiSplitFractions = const [0.24, 0.50, 0.26];
+  String _selectedTreeId = 'app_split_pane';
+  String _filterSearch = '';
+  List<AppFilterChipItem> _activeFilters = const [
+    AppFilterChipItem(
+      id: 'env',
+      label: 'Env',
+      value: 'Production',
+      icon: Icons.cloud_outlined,
+    ),
+    AppFilterChipItem(
+      id: 'region',
+      label: 'Region',
+      value: 'ap-southeast',
+      icon: Icons.public_rounded,
+    ),
+    AppFilterChipItem(
+      id: 'status',
+      label: 'Status',
+      value: 'Operational',
+      icon: Icons.check_circle_outline_rounded,
+    ),
+  ];
+  String _overlayResult = 'Trigger a drawer or modal to preview';
+  int _interactiveCardClicks = 0;
+
+  static const List<AppTreeNode<String>> _workbenchTree = [
+    AppTreeNode<String>(
+      id: 'packages',
+      label: 'packages',
+      icon: Icons.folder_outlined,
+      children: [
+        AppTreeNode<String>(
+          id: 'zylvani_ui',
+          label: 'zylvani_ui',
+          icon: Icons.widgets_outlined,
+          badge: 'v0.9',
+          children: [
+            AppTreeNode<String>(
+              id: 'app_split_pane',
+              label: 'app_split_pane.dart',
+              icon: Icons.vertical_split_rounded,
+              data: 'Multi-pane workbench with slide-over-top physics below minContentExtent.',
+            ),
+            AppTreeNode<String>(
+              id: 'app_tree_view',
+              label: 'app_tree_view.dart',
+              icon: Icons.account_tree_outlined,
+              data: 'Collapsible workspace tree with indent hairlines and keyboard navigation.',
+            ),
+            AppTreeNode<String>(
+              id: 'app_segmented_bar',
+              label: 'app_segmented_bar.dart',
+              icon: Icons.bar_chart_rounded,
+              data: 'Proportional breakdown bar with animated widths and tabular legend.',
+            ),
+          ],
+        ),
+        AppTreeNode<String>(
+          id: 'tokens',
+          label: 'tokens',
+          icon: Icons.palette_outlined,
+          badge: '192',
+          children: [
+            AppTreeNode<String>(
+              id: 'warm_obsidian',
+              label: 'warm_obsidian.json',
+              icon: Icons.data_object_rounded,
+              data: 'W3C DTCG semantic tokens for Mono Dark and Mono Light.',
+            ),
+          ],
+        ),
+      ],
+    ),
+  ];
+
+  @override
+  void dispose() {
+    _multiSplitController.dispose();
+    super.dispose();
+  }
   Set<String> _formatToggles = {'bold', 'code'};
   Set<String> _viewToggle = {'split'};
   int _uploadCounter = 3;
@@ -612,96 +696,645 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
           ),
         ),
 
-        // 6. Resizable Split Pane
+        // 6. Multi-Pane Slide-Over-Top Workbench (v0.9.0)
         ZylvaniSliverSection(
-          title: 'Resizable Split Pane',
+          title: 'Multi-Pane Slide-Over-Top Workbench',
           sticky: false,
           sliver: SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Drag any divider all the way across — panes stop resizing at minContentExtent and slide cleanly under their neighbor (${(_multiSplitFractions[0] * 100).round()}% · ${(_multiSplitFractions[1] * 100).round()}% · ${(_multiSplitFractions[2] * 100).round()}%)',
+                      style: type.caption.copyWith(
+                        color: colors.textMuted,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        AppButton(
+                          label: _multiSplitController.isCollapsed(0)
+                              ? 'Expand Left'
+                              : 'Collapse Left',
+                          variant: AppButtonVariant.secondary,
+                          size: AppButtonSize.sm,
+                          semanticsIdentifier: 'showcase-split-toggle-left',
+                          onPressed: () {
+                            _multiSplitController.toggle(0);
+                            setState(() {});
+                          },
+                        ),
+                        AppButton(
+                          label: _multiSplitController.isCollapsed(2)
+                              ? 'Expand Right'
+                              : 'Collapse Right',
+                          variant: AppButtonVariant.secondary,
+                          size: AppButtonSize.sm,
+                          semanticsIdentifier: 'showcase-split-toggle-right',
+                          onPressed: () {
+                            _multiSplitController.toggle(2);
+                            setState(() {});
+                          },
+                        ),
+                        AppButton(
+                          label: 'Reset',
+                          variant: AppButtonVariant.ghost,
+                          size: AppButtonSize.sm,
+                          semanticsIdentifier: 'showcase-split-reset',
+                          onPressed: () {
+                            _multiSplitController.reset();
+                            setState(() {});
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 300,
+                  child: AppSplitPane.multi(
+                    semanticsIdentifier: 'showcase-multi-split-pane',
+                    controller: _multiSplitController,
+                    onFractionsChanged: (f) =>
+                        setState(() => _multiSplitFractions = f),
+                    panes: [
+                      AppSplitPaneItem(
+                        id: 'explorer',
+                        title: 'Explorer',
+                        icon: Icons.folder_outlined,
+                        initialFraction: 0.24,
+                        minContentExtent: 190,
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(6, 2, 6, 8),
+                                child: Text(
+                                  'EXPLORER',
+                                  style: type.caption.copyWith(
+                                    color: colors.textSubtle,
+                                    letterSpacing: 0.8,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: SingleChildScrollView(
+                                  child: AppTreeView<String>(
+                                    semanticsIdentifier: 'showcase-tree-view',
+                                    nodes: _workbenchTree,
+                                    selectedId: _selectedTreeId,
+                                    initialExpandedIds: const {
+                                      'packages',
+                                      'zylvani_ui',
+                                      'tokens',
+                                    },
+                                    onSelected: (node) => setState(
+                                      () => _selectedTreeId = node.id,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      AppSplitPaneItem(
+                        id: 'editor',
+                        title: 'Editor / Spec',
+                        icon: Icons.code_rounded,
+                        initialFraction: 0.50,
+                        minContentExtent: 260,
+                        child: Padding(
+                          padding: const EdgeInsets.all(18),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.description_outlined,
+                                    size: 16,
+                                    color: colors.accent,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      '$_selectedTreeId.dart',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: type.monoSm.copyWith(
+                                        color: colors.text,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                  const AppStatusPill(
+                                    tone: AppStatusTone.operational,
+                                    label: 'Synced',
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                'Slide-Over-Top Physics',
+                                style: type.label.copyWith(
+                                  color: colors.text,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Drag either divider past a pane\'s minContentExtent (190px / 260px / 210px). Instead of crushing the inner layout, the pane locks its content width and the neighboring pane slides smoothly over top with a progressive occlusion scrim and cast edge shadow. Drag all the way to collapse to 0px, or double-click any divider to toggle.',
+                                style: type.caption.copyWith(
+                                  color: colors.textMuted,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      AppSplitPaneItem(
+                        id: 'inspector',
+                        title: 'Inspector',
+                        icon: Icons.tune_rounded,
+                        initialFraction: 0.26,
+                        minContentExtent: 210,
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'INSPECTOR',
+                                style: type.caption.copyWith(
+                                  color: colors.textSubtle,
+                                  letterSpacing: 0.8,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              AppKeyValueList(
+                                semanticsIdentifier: 'showcase-split-inspector',
+                                items: [
+                                  AppKeyValueItem(
+                                    label: 'Selected',
+                                    value: _selectedTreeId,
+                                    monospace: true,
+                                  ),
+                                  const AppKeyValueItem(
+                                    label: 'Min Width',
+                                    value: '210 px',
+                                    monospace: true,
+                                  ),
+                                  const AppKeyValueItem(
+                                    label: 'Snap',
+                                    value: '28 px',
+                                    monospace: true,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
                 Text(
-                  'Drag the hairline divider handle — current ratio: ${(_splitRatio * 100).round()}% / ${((1 - _splitRatio) * 100).round()}%',
+                  'Classic 2-pane split (backwards-compatible) — ${(_splitRatio * 100).round()}% / ${((1 - _splitRatio) * 100).round()}%',
                   style: type.caption.copyWith(
-                    color: colors.textMuted,
+                    color: colors.textSubtle,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 SizedBox(
-                  height: 220,
+                  height: 110,
                   child: AppSplitPane(
                     semanticsIdentifier: 'showcase-split-pane',
                     initialRatio: _splitRatio,
                     onRatioChanged: (r) => setState(() => _splitRatio = r),
                     left: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Explorer',
-                            style: type.label.copyWith(
-                              color: colors.text,
-                              fontWeight: FontWeight.w500,
+                      padding: const EdgeInsets.all(14),
+                      child: Text(
+                        'Left Pane (bounded 20%–80%)',
+                        style: type.caption.copyWith(color: colors.textMuted),
+                      ),
+                    ),
+                    right: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Text(
+                        'Right Pane (double-click divider to reset)',
+                        style: type.caption.copyWith(color: colors.textMuted),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // 7. Side Drawer, Modal Dialogs & Tooltips (v0.9.0)
+        ZylvaniSliverSection(
+          title: 'Drawers, Modals & Tooltips',
+          sticky: false,
+          sliver: SliverToBoxAdapter(
+            child: _SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      AppButton(
+                        label: 'Open Side Drawer',
+                        icon: Icons.dock_rounded,
+                        variant: AppButtonVariant.primary,
+                        semanticsIdentifier: 'showcase-open-side-drawer',
+                        onPressed: () async {
+                          await showAppSideDrawer<void>(
+                            context: context,
+                            title: 'Workspace Inspector',
+                            subtitle: 'Slide-in Warm Obsidian inspector panel',
+                            semanticsIdentifier: 'showcase-side-drawer',
+                            body: const Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                AppStatusPill(tone: AppStatusTone.operational),
+                                SizedBox(height: 16),
+                                AppKeyValueList(
+                                  items: [
+                                    AppKeyValueItem(
+                                      label: 'Environment',
+                                      value: 'production',
+                                      monospace: true,
+                                    ),
+                                    AppKeyValueItem(
+                                      label: 'Release',
+                                      value: 'v0.9.0',
+                                      monospace: true,
+                                    ),
+                                    AppKeyValueItem(
+                                      label: 'Region',
+                                      value: 'ap-southeast-2',
+                                      monospace: true,
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          for (final item in const [
-                            'app_command_palette.dart',
-                            'app_sparkline.dart',
-                            'app_split_pane.dart',
-                            'app_toast.dart',
-                          ])
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: Row(
+                            footer: Builder(
+                              builder: (ctx) => Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  Icon(
-                                    Icons.description_outlined,
-                                    size: 14,
-                                    color: colors.textSubtle,
+                                  AppButton(
+                                    label: 'Close',
+                                    variant: AppButtonVariant.ghost,
+                                    onPressed: () => Navigator.of(ctx).pop(),
                                   ),
                                   const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      item,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: type.monoSm.copyWith(
-                                        color: colors.textMuted,
-                                      ),
-                                    ),
+                                  AppButton(
+                                    label: 'Apply Changes',
+                                    variant: AppButtonVariant.primary,
+                                    onPressed: () => Navigator.of(ctx).pop(),
                                   ),
                                 ],
                               ),
                             ),
-                        ],
+                          );
+                          if (mounted) {
+                            setState(
+                              () => _overlayResult = 'Closed Side Drawer',
+                            );
+                          }
+                        },
                       ),
+                      AppButton(
+                        label: 'Open Modal Dialog',
+                        icon: Icons.crop_square_rounded,
+                        variant: AppButtonVariant.secondary,
+                        semanticsIdentifier: 'showcase-open-modal',
+                        onPressed: () async {
+                          await showAppModalDialog<void>(
+                            context: context,
+                            title: 'Publish Design Tokens',
+                            subtitle: 'Compile 192 W3C DTCG tokens for all targets.',
+                            icon: Icons.rocket_launch_outlined,
+                            semanticsIdentifier: 'showcase-modal-dialog',
+                            body: Text(
+                              'This generates Dart and CSS outputs and validates all 50 WCAG AA contrast pairs before tagging.',
+                              style: type.body.copyWith(color: colors.textMuted),
+                            ),
+                            actions: [
+                              Builder(
+                                builder: (ctx) => AppButton(
+                                  label: 'Cancel',
+                                  variant: AppButtonVariant.ghost,
+                                  onPressed: () => Navigator.of(ctx).pop(),
+                                ),
+                              ),
+                              Builder(
+                                builder: (ctx) => AppButton(
+                                  label: 'Publish',
+                                  variant: AppButtonVariant.primary,
+                                  onPressed: () => Navigator.of(ctx).pop(),
+                                ),
+                              ),
+                            ],
+                          );
+                          if (mounted) {
+                            setState(
+                              () => _overlayResult = 'Closed Modal Dialog',
+                            );
+                          }
+                        },
+                      ),
+                      AppButton(
+                        label: 'Destructive Confirm',
+                        icon: Icons.delete_outline_rounded,
+                        variant: AppButtonVariant.danger,
+                        semanticsIdentifier: 'showcase-open-confirm',
+                        onPressed: () async {
+                          final confirmed = await showAppConfirmDialog(
+                            context: context,
+                            title: 'Revoke Signing Key?',
+                            message:
+                                'Active sessions using this signing key will be invalidated immediately. This action cannot be undone.',
+                            confirmLabel: 'Revoke Key',
+                            destructive: true,
+                            semanticsIdentifier: 'showcase-confirm-dialog',
+                          );
+                          if (mounted) {
+                            setState(
+                              () => _overlayResult = confirmed == true
+                                  ? 'Confirmed destructive action'
+                                  : 'Cancelled destructive action',
+                            );
+                          }
+                        },
+                      ),
+                      AppTooltip(
+                        message: 'Quick Command Palette',
+                        shortcutKeys: const ['⌘', 'K'],
+                        semanticsIdentifier: 'showcase-tooltip-cmd',
+                        child: AppButton(
+                          label: 'Hover for Tooltip',
+                          variant: AppButtonVariant.ghost,
+                          onPressed: () {},
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    _overlayResult,
+                    style: type.caption.copyWith(color: colors.textSubtle),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        // 8. Filter Bar, Status Pills, Copy Chips & Proportional Breakdown (v0.9.0)
+        ZylvaniSliverSection(
+          title: 'Filter Bar, Status Pills, Copy Chips & Breakdown Bar',
+          sticky: false,
+          sliver: SliverToBoxAdapter(
+            child: _SectionCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppFilterBar(
+                    semanticsIdentifier: 'showcase-filter-bar',
+                    searchQuery: _filterSearch,
+                    searchPlaceholder: 'Filter deployments...',
+                    onSearchChanged: (q) => setState(() => _filterSearch = q),
+                    triggers: [
+                      AppButton(
+                        label: 'Add Filter',
+                        icon: Icons.add_rounded,
+                        variant: AppButtonVariant.secondary,
+                        size: AppButtonSize.sm,
+                        onPressed: () {
+                          final id = 'tag-${_activeFilters.length + 1}';
+                          setState(() {
+                            _activeFilters = [
+                              ..._activeFilters,
+                              AppFilterChipItem(
+                                id: id,
+                                label: 'Tier',
+                                value: 'Edge #${_activeFilters.length + 1}',
+                              ),
+                            ];
+                          });
+                        },
+                      ),
+                    ],
+                    activeFilters: _activeFilters,
+                    onRemoveFilter: (chip) => setState(
+                      () => _activeFilters = _activeFilters
+                          .where((c) => c.id != chip.id)
+                          .toList(),
                     ),
-                    right: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
+                    onClearAll: () => setState(() {
+                      _activeFilters = const [];
+                      _filterSearch = '';
+                    }),
+                  ),
+                  const SizedBox(height: 20),
+                  const AppDivider(label: 'LIVE STATUS PILLS'),
+                  const SizedBox(height: 14),
+                  const Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      AppStatusPill(tone: AppStatusTone.operational),
+                      AppStatusPill(tone: AppStatusTone.building),
+                      AppStatusPill(tone: AppStatusTone.degraded),
+                      AppStatusPill(tone: AppStatusTone.paused),
+                      AppStatusPill(tone: AppStatusTone.offline),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  const AppDivider(label: 'INLINE COPY CHIPS'),
+                  const SizedBox(height: 14),
+                  const Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      AppCopyChip(
+                        value: 'ws_01j9z8x4m2k7p5',
+                        displayLabel: 'ws_01j9…k7p5',
+                        prefixIcon: Icons.key_rounded,
+                        semanticsIdentifier: 'showcase-copy-chip-id',
+                      ),
+                      AppCopyChip(
+                        value: 'https://desk.zylvani.com/design-system',
+                        displayLabel: 'desk.zylvani.com/design-system',
+                        prefixIcon: Icons.link_rounded,
+                        semanticsIdentifier: 'showcase-copy-chip-url',
+                      ),
+                      AppCopyChip(
+                        value: 'sha256:9f84a2c1e07b',
+                        prefixIcon: Icons.fingerprint_rounded,
+                        semanticsIdentifier: 'showcase-copy-chip-sha',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  const AppDivider(label: 'PROPORTIONAL BREAKDOWN BAR'),
+                  const SizedBox(height: 14),
+                  const AppSegmentedBar(
+                    semanticsIdentifier: 'showcase-segmented-bar',
+                    segments: [
+                      AppSegmentedBarSegment(
+                        label: 'Edge Compute',
+                        value: 44,
+                        formattedValue: '44%',
+                      ),
+                      AppSegmentedBarSegment(
+                        label: 'Vector Index',
+                        value: 26,
+                        formattedValue: '26%',
+                      ),
+                      AppSegmentedBarSegment(
+                        label: 'Object Storage',
+                        value: 19,
+                        formattedValue: '19%',
+                      ),
+                      AppSegmentedBarSegment(
+                        label: 'Telemetry',
+                        value: 11,
+                        formattedValue: '11%',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        // 9. Surface Cards, Dividers & Empty States (v0.9.0)
+        ZylvaniSliverSection(
+          title: 'Surface Cards, Dividers & Empty States',
+          sticky: false,
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wide = constraints.maxWidth >= 760;
+                    final cards = [
+                      AppSurfaceCard(
+                        variant: AppSurfaceCardVariant.bento,
+                        semanticsIdentifier: 'showcase-card-bento',
+                        header: Text(
+                          'Bento Surface',
+                          style: type.label.copyWith(color: colors.text),
+                        ),
+                        child: Text(
+                          'Borderless Warm Obsidian card resting cleanly on the canvas background.',
+                          style: type.caption.copyWith(color: colors.textMuted),
+                        ),
+                      ),
+                      AppSurfaceCard(
+                        variant: AppSurfaceCardVariant.elevated,
+                        semanticsIdentifier: 'showcase-card-elevated',
+                        header: Text(
+                          'Elevated Surface',
+                          style: type.label.copyWith(color: colors.text),
+                        ),
+                        child: Text(
+                          'Floating raised frame for inspector details and focal content.',
+                          style: type.caption.copyWith(color: colors.textMuted),
+                        ),
+                      ),
+                      AppSurfaceCard(
+                        variant: AppSurfaceCardVariant.outlined,
+                        semanticsIdentifier: 'showcase-card-interactive',
+                        onTap: () =>
+                            setState(() => _interactiveCardClicks++),
+                        header: Text(
+                          'Interactive Card',
+                          style: type.label.copyWith(color: colors.text),
+                        ),
+                        footer: Text(
+                          'Clicked $_interactiveCardClicks times',
+                          style: type.caption.copyWith(
+                            color: colors.textSubtle,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        child: Text(
+                          'Hover and click for smooth 180ms tonal elevation with :focus-visible.',
+                          style: type.caption.copyWith(color: colors.textMuted),
+                        ),
+                      ),
+                    ];
+                    if (wide) {
+                      return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Inspector Preview',
-                            style: type.label.copyWith(
-                              color: colors.text,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Resize either side freely between 20% and 80%. The center handle widens and highlights with 180ms emphasized easing on hover and drag.',
-                            style: type.caption.copyWith(
-                              color: colors.textMuted,
-                              height: 1.5,
-                            ),
-                          ),
+                          for (var i = 0; i < cards.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 14),
+                            Expanded(child: cards[i]),
+                          ],
                         ],
-                      ),
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < cards.length; i++) ...[
+                          if (i > 0) const SizedBox(height: 12),
+                          cards[i],
+                        ],
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                const AppDivider(
+                  label: 'Today',
+                  labelAlignment: AppDividerLabelAlignment.start,
+                ),
+                const SizedBox(height: 16),
+                AppSurfaceCard(
+                  variant: AppSurfaceCardVariant.bento,
+                  child: AppEmptyState(
+                    semanticsIdentifier: 'showcase-empty-state',
+                    title: 'No pipelines configured yet',
+                    body:
+                        'Connect a repository or import a Warm Obsidian template to start streaming build telemetry.',
+                    primaryLabel: 'Create Pipeline',
+                    onPrimary: () => showAppToast(
+                      context: context,
+                      title: 'Pipeline wizard launched',
+                      tone: AppToastTone.info,
                     ),
+                    ghostLabel: 'Read Docs',
+                    onGhost: () {},
                   ),
                 ),
               ],

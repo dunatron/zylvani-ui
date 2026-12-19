@@ -7,3 +7,4 @@ export 'tag_chip.dart';
 export 'tone_glyph.dart';
 export 'ui_severity_dot_label.dart';
 export 'app_avatar.dart';
+export 'app_status_pill.dart';

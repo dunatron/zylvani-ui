@@ -10,3 +10,4 @@ export 'filter_sheet.dart';
 export 'filter_token_chip.dart';
 export 'filter_toolbar.dart';
 export 'multi_filter_chip_group.dart';
+export 'app_filter_bar.dart';

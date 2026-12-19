@@ -9,3 +9,4 @@ export 'zylvani_stepper.dart';
 export 'app_stepper.dart';
 export 'app_sparkline.dart';
 export 'app_activity_timeline.dart';
+export 'app_segmented_bar.dart';
