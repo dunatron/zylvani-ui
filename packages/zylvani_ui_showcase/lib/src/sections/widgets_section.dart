@@ -2399,12 +2399,11 @@ Shipped **Tier 2** product widgets with *Warm Obsidian* parity:
             ],
           ),
         ),
-
+        const SizedBox(height: 24),
+        const TelemetryShowcaseCard(),
             ],
           ),
         ),
-        const SizedBox(height: 24),
-        const TelemetryShowcaseCard(),
       ],
     );
   }
