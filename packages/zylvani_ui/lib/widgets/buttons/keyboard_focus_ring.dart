@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 
+import '../../foundation/zylvani_focus_visibility.dart';
 import '../../theme/zylvani_tokens.dart';
 
-/// 2px ring with a 2px gap, drawn only in keyboard (traditional) highlight
-/// mode, never for pointer or touch focus (v2.2 states).
+/// 2px ring with a 2px gap, drawn only when focused via keyboard navigation
+/// (`:focus-visible` semantics via [ZylvaniFocusVisibility]), never after
+/// pointer or touch clicks.
 ///
-/// Pass [forced] to paint the ring in catalogues without a real Focus
-/// highlight (for example StyleGuideButtons Focus column).
+/// Pass [forced] to paint the ring deterministically in catalogues or tests
+/// without real keyboard focus. Pass [focused] when an ancestor
+/// [FocusableActionDetector] already tracks focus state.
 class KeyboardFocusRing extends StatefulWidget {
   const KeyboardFocusRing({
     super.key,
     required this.radius,
     required this.child,
     this.forced = false,
+    this.focused,
   });
 
   final BorderRadius radius;
@@ -20,6 +24,11 @@ class KeyboardFocusRing extends StatefulWidget {
 
   /// When true, paint the ring regardless of Focus / highlight mode.
   final bool forced;
+
+  /// Optional external focus flag (for widgets using [FocusableActionDetector]).
+  /// Still gated by [ZylvaniFocusVisibility.showFocusRing] so pointer clicks
+  /// never paint a focus outline.
+  final bool? focused;
 
   @override
   State<KeyboardFocusRing> createState() => _KeyboardFocusRingState();
@@ -29,21 +38,33 @@ class _KeyboardFocusRingState extends State<KeyboardFocusRing> {
   bool _focused = false;
 
   @override
+  void initState() {
+    super.initState();
+    ZylvaniFocusVisibility.ensureInitialized();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final keyboard =
-        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
-    final show = widget.forced || (_focused && keyboard);
     final color = context.zylvaniColors.focusRing;
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      onFocusChange: (v) => setState(() => _focused = v),
-      child: CustomPaint(
-        foregroundPainter: show
-            ? FocusRingPainter(widget.radius, color: color)
-            : null,
-        child: widget.child,
-      ),
+    return ValueListenableBuilder<bool>(
+      valueListenable: ZylvaniFocusVisibility.showFocusRing,
+      builder: (context, keyboardNav, _) {
+        final isFocused = widget.focused ?? _focused;
+        final show = widget.forced || (isFocused && keyboardNav);
+        return Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onFocusChange: (v) {
+            if (_focused != v) setState(() => _focused = v);
+          },
+          child: CustomPaint(
+            foregroundPainter: show
+                ? FocusRingPainter(widget.radius, color: color)
+                : null,
+            child: widget.child,
+          ),
+        );
+      },
     );
   }
 }

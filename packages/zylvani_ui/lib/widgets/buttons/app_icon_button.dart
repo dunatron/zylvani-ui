@@ -68,8 +68,7 @@ class _AppIconButtonState extends State<AppIconButton> {
         enabled && (_hovered || forced.contains(WidgetState.hovered));
     final pressed =
         enabled && (_pressed || forced.contains(WidgetState.pressed));
-    final showFocus =
-        forced.contains(WidgetState.focused) || (_focused && enabled);
+    final forcedFocus = forced.contains(WidgetState.focused);
 
     final fg = widget.color ??
         (!enabled
@@ -133,7 +132,7 @@ class _AppIconButtonState extends State<AppIconButton> {
       onShowHoverHighlight: (v) {
         if (_hovered != v) setState(() => _hovered = v);
       },
-      onShowFocusHighlight: (v) {
+      onFocusChange: (v) {
         if (_focused != v) setState(() => _focused = v);
       },
       mouseCursor:
@@ -162,7 +161,8 @@ class _AppIconButtonState extends State<AppIconButton> {
           child: Center(
             child: KeyboardFocusRing(
               radius: radius,
-              forced: showFocus,
+              forced: forcedFocus,
+              focused: _focused && enabled,
               child: visualBox,
             ),
           ),

@@ -53,10 +53,10 @@ class _AppSelectableChipState extends State<AppSelectableChip> {
 
     // Borderless tonal fills: zero stroke, zero width change on toggle.
     final restingBg = colors.text.withValues(alpha: isDark ? 0.04 : 0.04);
-    final hoverBg = colors.text.withValues(alpha: isDark ? 0.09 : 0.07);
-    final pressedBg = colors.text.withValues(alpha: isDark ? 0.14 : 0.11);
+    final hoverBg = colors.text.withValues(alpha: isDark ? 0.07 : 0.06);
+    final pressedBg = colors.text.withValues(alpha: isDark ? 0.12 : 0.10);
     final selectedBg = Color.alphaBlend(
-      colors.text.withValues(alpha: isDark ? 0.14 : 0.10),
+      colors.text.withValues(alpha: isDark ? 0.12 : 0.10),
       colors.surface,
     );
 

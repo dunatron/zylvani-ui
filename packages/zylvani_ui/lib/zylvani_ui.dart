@@ -21,6 +21,7 @@ export 'foundation/mfa_copy.dart';
 export 'foundation/ui_health_status.dart';
 export 'foundation/ui_severity.dart';
 export 'foundation/usd_format.dart';
+export 'foundation/zylvani_focus_visibility.dart';
 export 'foundation/zylvani_layout_size.dart';
 export 'foundation/zylvani_semantics.dart';
 

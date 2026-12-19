@@ -251,8 +251,7 @@ class _ButtonFaceState extends State<_ButtonFace> {
         enabled && (_hovered || widget.forced.contains(WidgetState.hovered));
     final pressed =
         enabled && (_pressed || widget.forced.contains(WidgetState.pressed));
-    final showFocus =
-        widget.forced.contains(WidgetState.focused) || (_focused && enabled);
+    final forcedFocus = widget.forced.contains(WidgetState.focused);
 
     // Distinct resting -> hover -> pressed -> disabled surface & border tones
     // for every variant.
@@ -511,7 +510,7 @@ class _ButtonFaceState extends State<_ButtonFace> {
       onShowHoverHighlight: (v) {
         if (_hovered != v) setState(() => _hovered = v);
       },
-      onShowFocusHighlight: (v) {
+      onFocusChange: (v) {
         if (_focused != v) setState(() => _focused = v);
       },
       mouseCursor: enabled
@@ -539,7 +538,8 @@ class _ButtonFaceState extends State<_ButtonFace> {
         onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
         child: KeyboardFocusRing(
           radius: radius,
-          forced: showFocus,
+          forced: forcedFocus,
+          focused: _focused && enabled,
           child: faceSurface,
         ),
       ),

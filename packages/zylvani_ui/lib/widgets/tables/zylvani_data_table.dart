@@ -645,19 +645,23 @@ class _InteractiveTableRowState extends State<_InteractiveTableRow> {
     final zTheme = ZylvaniTheme.of(context);
     final sem = zTheme.colors;
     final c = context.tColors;
+    final isDark = zTheme.brightness == Brightness.dark;
     final interactive = widget.onTap != null;
-    final duration = context.zylvaniDuration(zTheme.motion.fast);
+    final duration = context.zylvaniDuration(const Duration(milliseconds: 180));
 
     final Color bg;
     if (_pressed && interactive) {
       bg = Color.alphaBlend(
-        sem.accent.withValues(alpha: zTheme.brightness == Brightness.dark ? 0.12 : 0.08),
-        sem.raised,
+        sem.text.withValues(alpha: isDark ? 0.08 : 0.06),
+        widget.baseColor,
       );
     } else if (widget.selected) {
       bg = _hovered ? Color.alphaBlend(c.stateHover, c.stateSelected) : c.stateSelected;
-    } else if (_hovered && interactive) {
-      bg = sem.raised;
+    } else if (_hovered) {
+      bg = Color.alphaBlend(
+        sem.text.withValues(alpha: isDark ? 0.04 : 0.03),
+        widget.baseColor,
+      );
     } else {
       bg = widget.baseColor;
     }

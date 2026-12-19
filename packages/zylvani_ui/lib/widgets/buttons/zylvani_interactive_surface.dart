@@ -233,7 +233,7 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       onShowHoverHighlight: _setHovered,
-      onShowFocusHighlight: (v) {
+      onFocusChange: (v) {
         if (_focused != v) setState(() => _focused = v);
       },
       mouseCursor: enabled
@@ -259,7 +259,8 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
         onTapCancel: enabled ? () => _setPressed(false) : null,
         child: KeyboardFocusRing(
           radius: radius,
-          forced: showForcedFocus || (_focused && enabled),
+          forced: showForcedFocus,
+          focused: _focused && enabled,
           child: content,
         ),
       ),

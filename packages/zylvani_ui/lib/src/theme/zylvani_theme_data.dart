@@ -197,7 +197,7 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       splashFactory: NoSplash.splashFactory,
       highlightColor: legacyColors.statePressed,
       hoverColor: legacyColors.stateHover,
-      focusColor: colors.focusRing.withValues(alpha: 0.16),
+      focusColor: Colors.transparent,
       textTheme: TextTheme(
         displayLarge: typography.display,
         headlineMedium: typography.headline,
@@ -242,6 +242,7 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: input.fillColor,
+        hoverColor: colors.text.withValues(alpha: isDark ? 0.03 : 0.02),
         isDense: config.density == ZylvaniDensity.compact,
         contentPadding: EdgeInsets.symmetric(
           horizontal: input.paddingX,
@@ -273,6 +274,16 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
           animationDuration: const Duration(milliseconds: 180),
+          splashFactory: NoSplash.splashFactory,
+          overlayColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed)) {
+              return colors.accentInk.withValues(alpha: 0.12);
+            }
+            if (states.contains(WidgetState.hovered)) {
+              return colors.accentInk.withValues(alpha: 0.06);
+            }
+            return Colors.transparent;
+          }),
           backgroundColor: button.backgroundColor,
           foregroundColor: button.foregroundColor,
           minimumSize: WidgetStatePropertyAll(Size(0, button.heightMd)),
@@ -291,8 +302,15 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
           animationDuration: const Duration(milliseconds: 180),
+          splashFactory: NoSplash.splashFactory,
           foregroundColor: WidgetStatePropertyAll(colors.text),
-          overlayColor: WidgetStatePropertyAll(colors.hoverOverlay),
+          overlayColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed) ||
+                states.contains(WidgetState.hovered)) {
+              return colors.hoverOverlay;
+            }
+            return Colors.transparent;
+          }),
           minimumSize: WidgetStatePropertyAll(Size(0, button.heightMd)),
           padding: WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: button.paddingX),
@@ -310,16 +328,30 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       textButtonTheme: TextButtonThemeData(
         style: ButtonStyle(
           animationDuration: const Duration(milliseconds: 180),
+          splashFactory: NoSplash.splashFactory,
           foregroundColor: WidgetStatePropertyAll(colors.text),
-          overlayColor: WidgetStatePropertyAll(colors.hoverOverlay),
+          overlayColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed) ||
+                states.contains(WidgetState.hovered)) {
+              return colors.hoverOverlay;
+            }
+            return Colors.transparent;
+          }),
           shape: const WidgetStatePropertyAll(StadiumBorder()),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: ButtonStyle(
           animationDuration: const Duration(milliseconds: 180),
+          splashFactory: NoSplash.splashFactory,
           foregroundColor: WidgetStatePropertyAll(colors.textMuted),
-          overlayColor: WidgetStatePropertyAll(colors.hoverOverlay),
+          overlayColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.pressed) ||
+                states.contains(WidgetState.hovered)) {
+              return colors.hoverOverlay;
+            }
+            return Colors.transparent;
+          }),
         ),
       ),
       switchTheme: SwitchThemeData(
@@ -337,7 +369,12 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
           if (states.contains(WidgetState.selected)) return Colors.transparent;
           return colors.borderStrong;
         }),
-        overlayColor: WidgetStatePropertyAll(colors.hoverOverlay),
+        overlayColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.hovered)) {
+            return colors.text.withValues(alpha: isDark ? 0.06 : 0.05);
+          }
+          return Colors.transparent;
+        }),
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
@@ -347,7 +384,12 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
         }),
         checkColor: WidgetStatePropertyAll(colors.accentInk),
         side: BorderSide(color: colors.borderStrong, width: 1.5),
-        overlayColor: WidgetStatePropertyAll(colors.hoverOverlay),
+        overlayColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.hovered)) {
+            return colors.text.withValues(alpha: isDark ? 0.06 : 0.05);
+          }
+          return Colors.transparent;
+        }),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
       chipTheme: ChipThemeData(

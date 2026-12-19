@@ -158,29 +158,31 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                                             onTap: () =>
                                                 setState(() => _section = s),
                                             borderRadius:
-                                                BorderRadius.circular(radii.sm),
+                                                BorderRadius.circular(radii.full),
+                                            borderWidth: 0,
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal: 10,
+                                              horizontal: 12,
                                               vertical: 6,
                                             ),
                                             restingColor: Colors.transparent,
-                                            hoverColor: colors.raised,
-                                            selectedColor: colors.accent,
-                                            restingBorderColor:
-                                                Colors.transparent,
-                                            hoverBorderColor: colors.border,
-                                            selectedBorderColor: colors.accent,
-                                            pressScale: 0.97,
+                                            hoverColor: colors.text.withValues(
+                                              alpha: theme.isDark ? 0.06 : 0.05,
+                                            ),
+                                            selectedColor: Color.alphaBlend(
+                                              colors.text.withValues(
+                                                alpha: theme.isDark ? 0.12 : 0.09,
+                                              ),
+                                              colors.surface,
+                                            ),
+                                            pressScale: 0.98,
                                             child: AnimatedDefaultTextStyle(
                                               duration: tabDuration,
-                                              curve: Curves.easeOutCubic,
+                                              curve: ZylvaniPrimitiveMotion.emphasizedCurve,
                                               style: type.caption.copyWith(
                                                 color: _section == s
-                                                    ? colors.accentInk
+                                                    ? colors.text
                                                     : colors.textMuted,
-                                                fontWeight: _section == s
-                                                    ? FontWeight.w600
-                                                    : FontWeight.w500,
+                                                fontWeight: FontWeight.w500,
                                               ),
                                               child: Text(s.label),
                                             ),

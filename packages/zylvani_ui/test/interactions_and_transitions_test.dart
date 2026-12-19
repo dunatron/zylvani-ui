@@ -545,4 +545,185 @@ void main() {
       },
     );
   });
+  group('Pointer vs keyboard :focus-visible semantics (v0.6.1)', () {
+    bool hasPaintedFocusRing(WidgetTester tester, Finder scope) {
+      final paints = tester.widgetList<CustomPaint>(
+        find.descendant(of: scope, matching: find.byType(CustomPaint)),
+      );
+      return paints.any((cp) => cp.foregroundPainter is FocusRingPainter);
+    }
+
+    testWidgets(
+      'Pointer click on AppSegmentedControl does NOT paint a focus ring; Tab DOES and pointer clears it',
+      (tester) async {
+        ZylvaniFocusVisibility.resetForTesting(showFocusRing: false);
+        var selected = 'All';
+
+        await tester.pumpWidget(
+          _wrap(
+            StatefulBuilder(
+              builder: (context, setState) => AppSegmentedControl<String>(
+                selected: selected,
+                options: const [
+                  AppSegmentedOption(value: 'All', label: 'All'),
+                  AppSegmentedOption(value: 'Slivers', label: 'Slivers'),
+                  AppSegmentedOption(value: 'Controls', label: 'Controls'),
+                ],
+                onChanged: (v) => setState(() => selected = v),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final controlFinder = find.byType(AppSegmentedControl<String>);
+
+        // Pointer click selects and focuses the segment, but MUST NOT paint a focus ring.
+        await tester.tap(find.text('Slivers'));
+        await tester.pumpAndSettle();
+        expect(selected, 'Slivers');
+        expect(ZylvaniFocusVisibility.showFocusRing.value, isFalse);
+        expect(hasPaintedFocusRing(tester, controlFinder), isFalse);
+
+        // Pressing Tab/Arrow enables keyboard focus-visible mode and paints the ring.
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        expect(selected, 'Controls');
+        expect(ZylvaniFocusVisibility.showFocusRing.value, isTrue);
+        expect(hasPaintedFocusRing(tester, controlFinder), isTrue);
+
+        // Subsequent pointer click immediately clears the focus ring.
+        await tester.tap(find.text('All'));
+        await tester.pumpAndSettle();
+        expect(selected, 'All');
+        expect(ZylvaniFocusVisibility.showFocusRing.value, isFalse);
+        expect(hasPaintedFocusRing(tester, controlFinder), isFalse);
+      },
+    );
+
+    testWidgets(
+      'Pointer click on AppSelectableChip and ZylvaniInteractiveSurface never paints a focus ring; Tab shows it',
+      (tester) async {
+        ZylvaniFocusVisibility.resetForTesting(showFocusRing: false);
+        var chipSelected = false;
+        final surfaceNode = FocusNode();
+        addTearDown(surfaceNode.dispose);
+
+        await tester.pumpWidget(
+          _wrap(
+            StatefulBuilder(
+              builder: (context, setState) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppSelectableChip(
+                    label: const Text('Mono'),
+                    selected: chipSelected,
+                    onSelected: (v) => setState(() => chipSelected = v),
+                  ),
+                  const SizedBox(height: 12),
+                  ZylvaniInteractiveSurface(
+                    focusNode: surfaceNode,
+                    onTap: () {},
+                    child: const Text('Card Surface'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final chipFinder = find.byType(AppSelectableChip);
+        final surfaceFinder = find.ancestor(
+          of: find.text('Card Surface'),
+          matching: find.byType(ZylvaniInteractiveSurface),
+        );
+
+        // Clicking chip with pointer does not paint focus ring.
+        await tester.tap(find.text('Mono'));
+        await tester.pumpAndSettle();
+        expect(chipSelected, isTrue);
+        expect(hasPaintedFocusRing(tester, chipFinder), isFalse);
+
+        // Focusing surface via pointer does not paint focus ring.
+        await tester.tap(find.text('Card Surface'));
+        surfaceNode.requestFocus();
+        await tester.pumpAndSettle();
+        expect(surfaceNode.hasFocus, isTrue);
+        expect(hasPaintedFocusRing(tester, surfaceFinder), isFalse);
+
+        // Pressing Tab enables focus-visible mode -> focused surface paints focus ring.
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.tab);
+        surfaceNode.requestFocus();
+        await tester.pumpAndSettle();
+        expect(ZylvaniFocusVisibility.showFocusRing.value, isTrue);
+        expect(hasPaintedFocusRing(tester, surfaceFinder), isTrue);
+
+        // Pointer down clears focus ring immediately.
+        final gesture = await tester.startGesture(const Offset(5, 5));
+        await tester.pumpAndSettle();
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(ZylvaniFocusVisibility.showFocusRing.value, isFalse);
+        expect(hasPaintedFocusRing(tester, surfaceFinder), isFalse);
+      },
+    );
+
+    testWidgets(
+      'Hovering an active AppSegmentedControl tab does not stack a conflicting hover fill',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            AppSegmentedControl<String>(
+              selected: 'All',
+              options: const [
+                AppSegmentedOption(value: 'All', label: 'All'),
+                AppSegmentedOption(value: 'Slivers', label: 'Slivers'),
+              ],
+              onChanged: (_) {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final pointer = await tester.createGesture(
+          kind: PointerDeviceKind.mouse,
+        );
+        await pointer.addPointer(location: Offset.zero);
+        await tester.pump();
+
+        // Hover over active "All" segment -> segment's own AnimatedContainer stays transparent.
+        await pointer.moveTo(tester.getCenter(find.text('All')));
+        await tester.pumpAndSettle();
+        final activeContainer = tester.widget<AnimatedContainer>(
+          find.ancestor(
+            of: find.text('All'),
+            matching: find.byType(AnimatedContainer),
+          ).first,
+        );
+        expect(
+          (activeContainer.decoration as BoxDecoration).color,
+          Colors.transparent,
+        );
+
+        // Hover over inactive "Slivers" segment -> paints translucent hover fill.
+        await pointer.moveTo(tester.getCenter(find.text('Slivers')));
+        await tester.pumpAndSettle();
+        final inactiveContainer = tester.widget<AnimatedContainer>(
+          find.ancestor(
+            of: find.text('Slivers'),
+            matching: find.byType(AnimatedContainer),
+          ).first,
+        );
+        expect(
+          (inactiveContainer.decoration as BoxDecoration).color,
+          isNot(Colors.transparent),
+        );
+
+        await pointer.removePointer();
+      },
+    );
+  });
 }

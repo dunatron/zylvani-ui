@@ -237,7 +237,7 @@ class _ZylvaniSliverSectionState extends State<ZylvaniSliverSection>
             onShowHoverHighlight: (v) {
               if (_hovered != v) setState(() => _hovered = v);
             },
-            onShowFocusHighlight: (v) {
+            onFocusChange: (v) {
               if (_focused != v) setState(() => _focused = v);
             },
             mouseCursor: SystemMouseCursors.click,
@@ -261,7 +261,7 @@ class _ZylvaniSliverSectionState extends State<ZylvaniSliverSection>
               onTapCancel: () => setState(() => _pressed = false),
               child: KeyboardFocusRing(
                 radius: BorderRadius.circular(radii.sm),
-                forced: _focused,
+                focused: _focused,
                 child: headerRow,
               ),
             ),

@@ -88,6 +88,7 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
 
   double? _pillLeft;
   double? _pillWidth;
+  BoxConstraints? _lastConstraints;
   bool _measureScheduled = false;
 
   @override
@@ -298,6 +299,10 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
           child: SizeChangedLayoutNotifier(
             child: LayoutBuilder(
               builder: (context, constraints) {
+                if (_lastConstraints != constraints) {
+                  _lastConstraints = constraints;
+                  _scheduleMeasure();
+                }
                 final bounded =
                     widget.expanded && constraints.maxWidth.isFinite;
                 return Stack(
@@ -385,6 +390,7 @@ class _Segment<T> extends StatefulWidget {
 
 class _SegmentState<T> extends State<_Segment<T>> {
   bool _hovered = false;
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -422,6 +428,8 @@ class _SegmentState<T> extends State<_Segment<T>> {
 
     final duration =
         reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+    final pressDuration =
+        reducedMotion ? Duration.zero : const Duration(milliseconds: 100);
 
     // Recreate the semantics node when tab-stop status changes so Flutter
     // web does not leave a stale tabindex=0 on a now-unfocusable segment.
@@ -492,14 +500,26 @@ class _SegmentState<T> extends State<_Segment<T>> {
                 if (!_hovered) setState(() => _hovered = true);
               },
               onExit: (_) {
-                if (_hovered) setState(() => _hovered = false);
+                if (_hovered || _pressed) {
+                  setState(() {
+                    _hovered = false;
+                    _pressed = false;
+                  });
+                }
               },
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onTap,
+                onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
+                onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
+                onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
                 child: ZylvaniHitArea(
                   min: widget.minHeight,
-                  child: AnimatedContainer(
+                  child: AnimatedScale(
+                    scale: (_pressed && !reducedMotion) ? 0.98 : 1.0,
+                    duration: pressDuration,
+                    curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                    child: AnimatedContainer(
                     duration: duration,
                     curve: ZylvaniPrimitiveMotion.emphasizedCurve,
                     constraints: BoxConstraints(minHeight: widget.minHeight ?? 0),
@@ -547,6 +567,7 @@ class _SegmentState<T> extends State<_Segment<T>> {
                         ],
                       ],
                     ),
+                  ),
                   ),
                 ),
               ),
