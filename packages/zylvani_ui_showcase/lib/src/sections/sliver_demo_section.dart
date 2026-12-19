@@ -192,18 +192,28 @@ class _SliverDemoShowcaseSectionState extends State<SliverDemoShowcaseSection> {
         searchHint: 'Filter primitives…',
         onSearchChanged: (value) => setState(() => _query = value),
         filters: [
-          for (final cat in _categories)
-            AppSelectableChip(
-              key: ValueKey('sliver-filter-$cat'),
-              label: Text(cat),
-              selected: _selectedCategory == cat,
-              onSelected: (_) => setState(() => _selectedCategory = cat),
-            ),
+          AppSegmentedControl<String>(
+            key: const ValueKey('sliver-category-segmented'),
+            label: 'Filter primitives by category',
+            semanticsIdentifier: 'showcase-sliver-category-tabs',
+            selected: _selectedCategory,
+            options: [
+              for (final cat in _categories)
+                AppSegmentedOption<String>(value: cat, label: cat),
+            ],
+            onChanged: (cat) => setState(() => _selectedCategory = cat),
+          ),
         ],
         trailing: [
-          Text(
-            '${items.length} of ${_demoItems.length}',
-            style: type.caption.copyWith(color: colors.textMuted),
+          AnimatedSwitcher(
+            duration: context.zylvaniDuration(
+              const Duration(milliseconds: 180),
+            ),
+            child: Text(
+              '${items.length} of ${_demoItems.length}',
+              key: ValueKey('sliver-count-${items.length}'),
+              style: type.caption.copyWith(color: colors.textMuted),
+            ),
           ),
         ],
       ),

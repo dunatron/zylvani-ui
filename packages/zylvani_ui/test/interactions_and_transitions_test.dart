@@ -343,4 +343,206 @@ void main() {
       expect(find.text('Polished Dialog'), findsNothing);
     });
   });
+
+  group('v0.6.0 motion, sliding pill, and zero-shift chips', () {
+    testWidgets(
+      'AppSelectableChip preserves exact width and visible high-contrast label when toggled',
+      (tester) async {
+        var selected = false;
+        late StateSetter setStateFn;
+        await tester.pumpWidget(
+          _wrap(
+            StatefulBuilder(
+              builder: (context, setState) {
+                setStateFn = setState;
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AppSelectableChip(
+                      key: const ValueKey('chip-mono'),
+                      label: const Text('Mono'),
+                      selected: selected,
+                      onSelected: (v) => setState(() => selected = v),
+                    ),
+                    const SizedBox(width: 8),
+                    AppSelectableChip(
+                      key: const ValueKey('chip-neighbor'),
+                      label: const Text('WCAG AA'),
+                      selected: false,
+                      onSelected: (_) {},
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final chipFinder = find.byKey(const ValueKey('chip-mono'));
+        final neighborFinder = find.byKey(const ValueKey('chip-neighbor'));
+        final initialWidth = tester.getSize(chipFinder).width;
+        final initialNeighborLeft = tester.getTopLeft(neighborFinder).dx;
+
+        // Toggle selected on
+        setStateFn(() => selected = true);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Mono'), findsOneWidget);
+        expect(tester.getSize(chipFinder).width, closeTo(initialWidth, 0.01));
+        expect(
+          tester.getTopLeft(neighborFinder).dx,
+          closeTo(initialNeighborLeft, 0.01),
+        );
+
+        // Verify borderless AnimatedContainer & visible high-contrast text
+        final container = tester.widget<AnimatedContainer>(
+          find.descendant(
+            of: chipFinder,
+            matching: find.byType(AnimatedContainer),
+          ),
+        );
+        final dec = container.decoration as BoxDecoration;
+        expect(dec.border, isNull);
+        expect(container.duration, const Duration(milliseconds: 180));
+
+        final textStyleWidget = tester.widget<AnimatedDefaultTextStyle>(
+          find.descendant(
+            of: chipFinder,
+            matching: find.byType(AnimatedDefaultTextStyle),
+          ),
+        );
+        final bg = dec.color!;
+        final fg = textStyleWidget.style.color!;
+        // Foreground text must be distinctly different from background fill
+        expect(fg, isNot(equals(bg)));
+      },
+    );
+
+    testWidgets(
+      'AppSegmentedControl slides borderless pill cleanly across variable-width tabs',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        try {
+          var current = 'All';
+          await tester.pumpWidget(
+            _wrap(
+              StatefulBuilder(
+                builder: (context, setState) => AppSegmentedControl<String>(
+                  label: 'Category filter',
+                  semanticsIdentifier: 'filter-tabs',
+                  selected: current,
+                  options: const [
+                    AppSegmentedOption(value: 'All', label: 'All'),
+                    AppSegmentedOption(value: 'Slivers', label: 'Slivers'),
+                    AppSegmentedOption(value: 'Overlays', label: 'Overlays'),
+                    AppSegmentedOption(value: 'Controls', label: 'Controls'),
+                  ],
+                  onChanged: (v) => setState(() => current = v),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final pillFinder = find.byKey(AppSegmentedControl.slidingPillKey);
+          expect(pillFinder, findsOneWidget);
+          final pillInitial = tester.widget<AnimatedPositioned>(pillFinder);
+          expect(pillInitial.duration, const Duration(milliseconds: 220));
+          final leftAll = pillInitial.left!;
+          final widthAll = pillInitial.width!;
+
+          // Switch to 'Overlays' (wider label further right)
+          await tester.tap(find.text('Overlays'));
+          await tester.pumpAndSettle();
+
+          final pillMoved = tester.widget<AnimatedPositioned>(pillFinder);
+          expect(pillMoved.left!, greaterThan(leftAll));
+          expect(pillMoved.width!, greaterThan(widthAll));
+
+          // Verify zero borders on the sliding pill
+          final pillDecor = tester.widget<DecoratedBox>(
+            find.descendant(
+              of: pillFinder,
+              matching: find.byType(DecoratedBox),
+            ),
+          );
+          final boxDec = pillDecor.decoration as BoxDecoration;
+          expect(boxDec.border, isNull);
+          expect(boxDec.boxShadow, isNull);
+        } finally {
+          handle.dispose();
+        }
+      },
+    );
+
+    testWidgets(
+      'ZylvaniInteractiveSurface animates at 180ms and honors disableAnimations',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            ZylvaniInteractiveSurface(
+              onTap: () {},
+              borderWidth: 0,
+              child: const Text('Motion Check'),
+            ),
+          ),
+        );
+        final animated = tester.widget<AnimatedContainer>(
+          find.byType(AnimatedContainer),
+        );
+        expect(animated.duration, const Duration(milliseconds: 180));
+        expect((animated.decoration as BoxDecoration).border, isNull);
+
+        await tester.pumpWidget(
+          _wrap(
+            ZylvaniInteractiveSurface(
+              onTap: () {},
+              borderWidth: 0,
+              child: const Text('Motion Check'),
+            ),
+            disableAnimations: true,
+          ),
+        );
+        final reduced = tester.widget<AnimatedContainer>(
+          find.byType(AnimatedContainer),
+        );
+        expect(reduced.duration, Duration.zero);
+      },
+    );
+
+    testWidgets(
+      'Material FilterChip under monoDark theme keeps readable contrast and zero width shift',
+      (tester) async {
+        var selected = false;
+        await tester.pumpWidget(
+          _wrap(
+            StatefulBuilder(
+              builder: (context, setState) => FilterChip(
+                label: const Text('DTCG'),
+                selected: selected,
+                onSelected: (v) => setState(() => selected = v),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final beforeWidth = tester.getSize(find.byType(FilterChip)).width;
+
+        await tester.tap(find.text('DTCG'));
+        await tester.pumpAndSettle();
+        final afterWidth = tester.getSize(find.byType(FilterChip)).width;
+        expect(afterWidth, closeTo(beforeWidth, 0.01));
+
+        final chipTheme = Theme.of(
+          tester.element(find.byType(FilterChip)),
+        ).chipTheme;
+        expect(chipTheme.showCheckmark, isFalse);
+        expect(
+          chipTheme.secondaryLabelStyle?.color,
+          isNot(equals(chipTheme.selectedColor)),
+        );
+      },
+    );
+  });
 }

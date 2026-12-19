@@ -7,6 +7,7 @@ import '../../foundation/app_icons.dart';
 import '../../foundation/zylvani_layout_size.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_theme_data.dart';
+import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
@@ -421,11 +422,15 @@ class _ButtonFaceState extends State<_ButtonFace> {
           Flexible(
             child: ExcludeSemantics(
               excluding: widget.spoken.isNotEmpty,
-              child: Text(
-                widget.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: AnimatedDefaultTextStyle(
+                duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 180),
+                curve: ZylvaniPrimitiveMotion.emphasizedCurve,
                 style: textStyle,
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ),
@@ -460,16 +465,16 @@ class _ButtonFaceState extends State<_ButtonFace> {
     final radius = widget.square
         ? BorderRadius.zero
         : BorderRadius.circular(zTheme.button.radius);
-    final duration = reducedMotion ? Duration.zero : zTheme.motion.fast;
+    final duration = reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
     final scale = (pressed && !reducedMotion && !widget.square) ? 0.985 : 1.0;
 
     final faceSurface = AnimatedScale(
       scale: scale,
       duration: duration,
-      curve: Curves.easeOutCubic,
+      curve: ZylvaniPrimitiveMotion.emphasizedCurve,
       child: AnimatedContainer(
         duration: duration,
-        curve: Curves.easeOutCubic,
+        curve: ZylvaniPrimitiveMotion.emphasizedCurve,
         constraints: BoxConstraints(
           minHeight: widget.minHeight,
           minWidth: widget.iconOnly ? widget.minHeight : 0,

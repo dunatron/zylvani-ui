@@ -199,7 +199,10 @@ class _ControlsDataShowcaseSectionState
                     runSpacing: 8,
                     children: [
                       for (final tag in ['Mono', 'Slivers', 'DTCG', 'WCAG AA'])
-                        FilterChip(
+                        AppSelectableChip(
+                          key: ValueKey('controls-chip-$tag'),
+                          semanticsIdentifier:
+                              'showcase-chip-${tag.toLowerCase().replaceAll(' ', '-')}',
                           label: Text(tag),
                           selected: _selectedChips.contains(tag),
                           onSelected: (sel) => setState(() {

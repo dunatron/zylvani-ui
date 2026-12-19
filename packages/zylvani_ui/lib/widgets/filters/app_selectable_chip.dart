@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../src/theme/zylvani_theme.dart';
+import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/zylvani_interactive_surface.dart';
 
-/// Single-select chip with distinct resting, hover, pressed, selected,
-/// focus-visible, and disabled states driven by [ZylvaniChipTheme].
-class AppSelectableChip extends StatelessWidget {
+/// Borderless tonal pill chip with smooth 180ms resting, hover, pressed,
+/// selected, focus-visible, and disabled states and zero horizontal layout
+/// shift on selection.
+class AppSelectableChip extends StatefulWidget {
   const AppSelectableChip({
     super.key,
     required this.label,
@@ -28,55 +30,84 @@ class AppSelectableChip extends StatelessWidget {
   final String? semanticsLabel;
 
   @override
+  State<AppSelectableChip> createState() => _AppSelectableChipState();
+}
+
+class _AppSelectableChipState extends State<AppSelectableChip> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final chip = theme.chip;
     final typography = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final forced = forcedStates ?? const <WidgetState>{};
-    final isDisabled = !enabled || forced.contains(WidgetState.disabled);
-    final isSelected = selected || forced.contains(WidgetState.selected);
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final forced = widget.forcedStates ?? const <WidgetState>{};
 
+    final isDisabled = !widget.enabled || forced.contains(WidgetState.disabled);
+    final isSelected = widget.selected || forced.contains(WidgetState.selected);
+    final isHovered =
+        !isDisabled && (_hovered || forced.contains(WidgetState.hovered));
+
+    // Borderless tonal fills: zero stroke, zero width change on toggle.
+    final restingBg = colors.text.withValues(alpha: isDark ? 0.04 : 0.04);
+    final hoverBg = colors.text.withValues(alpha: isDark ? 0.09 : 0.07);
+    final pressedBg = colors.text.withValues(alpha: isDark ? 0.14 : 0.11);
     final selectedBg = Color.alphaBlend(
-      colors.accent.withValues(alpha: isDark ? 0.16 : 0.10),
-      colors.raised,
+      colors.text.withValues(alpha: isDark ? 0.14 : 0.10),
+      colors.surface,
     );
 
+    final Color textColor;
+    if (isDisabled) {
+      textColor = colors.textSubtle;
+    } else if (isSelected) {
+      textColor = colors.text;
+    } else if (isHovered) {
+      textColor = colors.text.withValues(alpha: 0.90);
+    } else {
+      textColor = colors.textMuted;
+    }
+
+    final duration =
+        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+
     return ZylvaniInteractiveSurface(
-      enabled: enabled,
-      selected: selected,
-      forcedStates: forcedStates,
-      semanticsIdentifier: semanticsIdentifier,
-      semanticLabel: semanticsLabel,
-      onTap: enabled ? () => onSelected(!selected) : null,
+      enabled: widget.enabled,
+      selected: widget.selected,
+      forcedStates: widget.forcedStates,
+      semanticsIdentifier: widget.semanticsIdentifier,
+      semanticLabel: widget.semanticsLabel,
+      onHoverChanged: (v) {
+        if (_hovered != v) setState(() => _hovered = v);
+      },
+      onTap: widget.enabled ? () => widget.onSelected(!widget.selected) : null,
       borderRadius: BorderRadius.circular(chip.radius),
+      borderWidth: 0,
+      duration: duration,
+      curve: ZylvaniPrimitiveMotion.emphasizedCurve,
       padding: EdgeInsets.symmetric(
         horizontal: chip.paddingX,
-        vertical: ((chip.height - 16) / 2).clamp(4.0, 10.0),
+        vertical: ((chip.height - 16) / 2).clamp(5.0, 10.0),
       ),
-      restingColor: Colors.transparent,
-      hoverColor: colors.hoverOverlay,
-      pressedColor: Color.alphaBlend(
-        colors.hoverOverlay,
-        colors.raised,
-      ),
+      restingColor: restingBg,
+      hoverColor: hoverBg,
+      pressedColor: pressedBg,
       selectedColor: selectedBg,
       disabledColor: colors.muted,
-      restingBorderColor: colors.ringInteractive,
-      hoverBorderColor: colors.borderStrong,
-      pressedBorderColor: colors.accent,
-      selectedBorderColor: colors.accent,
-      disabledBorderColor: colors.border,
       pressScale: 0.97,
-      child: DefaultTextStyle(
+      // Constant FontWeight.w500 across selected/unselected guarantees zero
+      // horizontal width jitter when toggling chips in a row.
+      child: AnimatedDefaultTextStyle(
+        duration: duration,
+        curve: ZylvaniPrimitiveMotion.emphasizedCurve,
         style: typography.labelSm.copyWith(
-          color: isDisabled
-              ? colors.textSubtle
-              : (isSelected ? colors.text : colors.textMuted),
-          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+          color: textColor,
+          fontWeight: FontWeight.w500,
         ),
-        child: label,
+        child: widget.label,
       ),
     );
   }

@@ -3,12 +3,11 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../theme/extensions/zylvani_colors.dart';
+import '../../src/theme/zylvani_theme.dart';
+import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
-import '../../theme/extensions/zylvani_typography.dart';
 import '../../theme/tokens/measure.dart';
-import '../../theme/tokens/motion.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../layout/zylvani_hit_area.dart';
 import '../layout/zylvani_layout.dart';
@@ -31,10 +30,11 @@ class AppSegmentedOption<T> {
   final bool enabled;
 }
 
-/// Segmented control for two or more related choices.
+/// Borderless sliding-pill segmented control for two or more related choices.
 ///
-/// Segments share the width when the parent is bounded. In a row that
-/// shrink-wraps, each segment sizes to its label.
+/// Features a smooth sliding tonal pill behind the active segment, subtle
+/// translucent hover fills on inactive segments, zero borders/shadows, and
+/// constant typography weight so segments never shift horizontally.
 ///
 /// One tab stop for the group (the selected segment, or the first enabled
 /// if none is selected). Arrow keys, Home, and End move the choice.
@@ -75,17 +75,26 @@ class AppSegmentedControl<T> extends StatefulWidget {
   /// Playwright walk id on the selected segment (kebab-case).
   final String? semanticsIdentifier;
 
+  static const slidingPillKey = ValueKey('zylvani-segmented-sliding-pill');
+
   @override
   State<AppSegmentedControl<T>> createState() => _AppSegmentedControlState<T>();
 }
 
 class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
+  final GlobalKey _trackKey = GlobalKey();
   late List<FocusNode> _nodes;
+  late List<GlobalKey> _segmentKeys;
+
+  double? _pillLeft;
+  double? _pillWidth;
+  bool _measureScheduled = false;
 
   @override
   void initState() {
     super.initState();
-    _syncNodes();
+    _syncNodesAndKeys();
+    _scheduleMeasure();
   }
 
   @override
@@ -93,8 +102,26 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
     super.didUpdateWidget(old);
     if (old.options.length != widget.options.length) {
       _disposeNodes();
-      _syncNodes();
+      _syncNodesAndKeys();
+      _pillLeft = null;
+      _pillWidth = null;
+      _scheduleMeasure();
+    } else if (old.selected != widget.selected ||
+        old.expanded != widget.expanded ||
+        old.minHeight != widget.minHeight ||
+        _labelsChanged(old.options, widget.options)) {
+      _scheduleMeasure();
     }
+  }
+
+  bool _labelsChanged(
+    List<AppSegmentedOption<T>> a,
+    List<AppSegmentedOption<T>> b,
+  ) {
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].label != b[i].label || a[i].count != b[i].count) return true;
+    }
+    return false;
   }
 
   @override
@@ -103,16 +130,53 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
     super.dispose();
   }
 
-  void _syncNodes() {
+  void _syncNodesAndKeys() {
     _nodes = [
       for (var i = 0; i < widget.options.length; i++)
         FocusNode(debugLabel: 'segment-$i'),
+    ];
+    _segmentKeys = [
+      for (var i = 0; i < widget.options.length; i++) GlobalKey(),
     ];
   }
 
   void _disposeNodes() {
     for (final node in _nodes) {
       node.dispose();
+    }
+  }
+
+  void _scheduleMeasure() {
+    if (_measureScheduled) return;
+    _measureScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _measureScheduled = false;
+      if (!mounted) return;
+      _measureSelectedPill();
+    });
+  }
+
+  void _measureSelectedPill() {
+    final idx = _selectedIndex;
+    if (idx < 0 || idx >= _segmentKeys.length) return;
+    final trackBox = _trackKey.currentContext?.findRenderObject() as RenderBox?;
+    final segBox =
+        _segmentKeys[idx].currentContext?.findRenderObject() as RenderBox?;
+    if (trackBox == null ||
+        segBox == null ||
+        !trackBox.attached ||
+        !segBox.attached ||
+        !segBox.hasSize) {
+      return;
+    }
+    final offset = segBox.localToGlobal(Offset.zero, ancestor: trackBox);
+    final left = offset.dx;
+    final width = segBox.size.width;
+    if (_pillLeft != left || _pillWidth != width) {
+      setState(() {
+        _pillLeft = left;
+        _pillWidth = width;
+      });
     }
   }
 
@@ -128,8 +192,6 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
     final option = widget.options[index];
     if (!option.enabled || widget.onChanged == null) return;
     if (option.value != widget.selected) widget.onChanged!(option.value);
-    // canRequestFocus is only true on the tab-stop segment, so wait for
-    // that to rebuild before moving focus (arrows / Home / End).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && index < _nodes.length) _nodes[index].requestFocus();
     });
@@ -159,9 +221,13 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.zylvaniColors;
+    final theme = ZylvaniTheme.of(context);
+    final colors = theme.colors;
     final radii = context.zylvaniRadii;
     final spacing = context.zylvaniSpacing;
+    final isDark = theme.brightness == Brightness.dark;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+
     final selected = _selectedIndex;
     final forced = widget.forcedStates ?? const <WidgetState>{};
     final disabled =
@@ -176,12 +242,20 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
     final segmentMinHeight =
         widget.minHeight ?? (phone ? ZylvaniMeasure.hitTarget : null);
 
+    // Tonal sliding pill fill: crisp warm lift with zero border or shadow.
+    final activePillColor = Color.alphaBlend(
+      colors.text.withValues(alpha: isDark ? 0.12 : 0.09),
+      colors.bg,
+    );
+    final hasMeasuredPill = _pillLeft != null && _pillWidth != null;
+
     Widget segment(int index, {required bool expand}) {
       final option = widget.options[index];
       final isSelected =
           option.value == widget.selected ||
           (forceSelected && index == selected);
       final child = _Segment<T>(
+        key: _segmentKeys[index],
         option: option,
         selected: isSelected,
         stop: index == selected,
@@ -195,11 +269,16 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
         minHeight: segmentMinHeight,
         forcedHover: forceHover && isSelected,
         forcedFocus: forceFocus && isSelected,
+        paintFallbackSelectedFill: !hasMeasuredPill && isSelected,
+        activePillColor: activePillColor,
         semanticsIdentifier: isSelected ? widget.semanticsIdentifier : null,
       );
       if (!expand) return child;
       return Expanded(child: child);
     }
+
+    final slideDuration =
+        reducedMotion ? Duration.zero : const Duration(milliseconds: 220);
 
     return Semantics(
       container: true,
@@ -211,23 +290,46 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
         alignment: Alignment.center,
         widthFactor: 1,
         heightFactor: 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.bgMuted,
-            borderRadius: radii.fullAll,
-            border: Border.all(color: colors.border),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(2),
+        child: NotificationListener<SizeChangedLayoutNotification>(
+          onNotification: (_) {
+            _scheduleMeasure();
+            return false;
+          },
+          child: SizeChangedLayoutNotifier(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final bounded =
                     widget.expanded && constraints.maxWidth.isFinite;
-                return Row(
-                  mainAxisSize: bounded ? MainAxisSize.max : MainAxisSize.min,
+                return Stack(
+                  key: _trackKey,
+                  clipBehavior: Clip.none,
                   children: [
-                    for (var i = 0; i < widget.options.length; i++)
-                      segment(i, expand: bounded),
+                    if (hasMeasuredPill)
+                      AnimatedPositioned(
+                        key: AppSegmentedControl.slidingPillKey,
+                        duration: slideDuration,
+                        curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                        left: _pillLeft,
+                        width: _pillWidth,
+                        top: 0,
+                        bottom: 0,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: activePillColor,
+                              borderRadius: radii.fullAll,
+                            ),
+                          ),
+                        ),
+                      ),
+                    Row(
+                      mainAxisSize:
+                          bounded ? MainAxisSize.max : MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < widget.options.length; i++)
+                          segment(i, expand: bounded),
+                      ],
+                    ),
                   ],
                 );
               },
@@ -239,8 +341,9 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
   }
 }
 
-class _Segment<T> extends StatelessWidget {
+class _Segment<T> extends StatefulWidget {
   const _Segment({
+    super.key,
     required this.option,
     required this.selected,
     required this.stop,
@@ -252,6 +355,8 @@ class _Segment<T> extends StatelessWidget {
     required this.radii,
     required this.spacing,
     required this.minHeight,
+    required this.paintFallbackSelectedFill,
+    required this.activePillColor,
     this.forcedHover = false,
     this.forcedFocus = false,
     this.semanticsIdentifier,
@@ -268,60 +373,82 @@ class _Segment<T> extends StatelessWidget {
   final ZylvaniRadii radii;
   final ZylvaniSpacing spacing;
   final double? minHeight;
+  final bool paintFallbackSelectedFill;
+  final Color activePillColor;
   final bool forcedHover;
   final bool forcedFocus;
   final String? semanticsIdentifier;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.zylvaniColors;
-    final typography = context.zylvaniTypography;
-    final fg = onTap == null
-        ? colors.fgDisabled
-        : selected
-        ? colors.fg
-        : colors.fgMuted;
+  State<_Segment<T>> createState() => _SegmentState<T>();
+}
 
-    final spoken = option.count == null
-        ? option.label
-        : '${option.label}, ${option.count}';
-    // Hover fill on Material color — never foregroundDecoration.
-    final Color materialColor;
-    if (forcedHover) {
-      materialColor = selected
-          ? Color.alphaBlend(colors.stateHover, colors.bgSurface)
-          : colors.stateHover;
-    } else if (selected) {
-      materialColor = colors.bgSurface;
+class _SegmentState<T> extends State<_Segment<T>> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ZylvaniTheme.of(context);
+    final colors = theme.colors;
+    final typography = theme.typography;
+    final isDark = theme.brightness == Brightness.dark;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final enabled = widget.onTap != null;
+    final hovered = enabled && (_hovered || widget.forcedHover);
+
+    final Color fg;
+    if (!enabled) {
+      fg = colors.textSubtle;
+    } else if (widget.selected) {
+      fg = colors.text;
+    } else if (hovered) {
+      fg = colors.text.withValues(alpha: 0.88);
     } else {
-      materialColor = Colors.transparent;
+      fg = colors.textMuted;
     }
+
+    final spoken = widget.option.count == null
+        ? widget.option.label
+        : '${widget.option.label}, ${widget.option.count}';
+
+    final Color bg;
+    if (widget.paintFallbackSelectedFill) {
+      bg = widget.activePillColor;
+    } else if (!widget.selected && hovered) {
+      bg = colors.text.withValues(alpha: isDark ? 0.06 : 0.05);
+    } else {
+      bg = Colors.transparent;
+    }
+
+    final duration =
+        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+
     // Recreate the semantics node when tab-stop status changes so Flutter
     // web does not leave a stale tabindex=0 on a now-unfocusable segment.
     return ListenableBuilder(
-      listenable: node,
+      listenable: widget.node,
       builder: (context, _) => Semantics(
-        key: ValueKey('segment-semantics-${option.label}-$stop'),
+        key: ValueKey('segment-semantics-${widget.option.label}-${widget.stop}'),
         inMutuallyExclusiveGroup: true,
-        checked: selected,
-        enabled: onTap != null,
+        checked: widget.selected,
+        enabled: enabled,
         button: true,
-        selected: selected,
-        focusable: stop,
-        focused: stop ? node.hasFocus : null,
+        selected: widget.selected,
+        focusable: widget.stop,
+        focused: widget.stop ? widget.node.hasFocus : null,
         label: spoken,
-        identifier: semanticsIdentifier,
+        identifier: widget.semanticsIdentifier,
         excludeSemantics: true,
-        onTap: onTap,
-        onFocus: stop ? node.requestFocus : null,
+        onTap: widget.onTap,
+        onFocus: widget.stop ? widget.node.requestFocus : null,
         child: KeyboardFocusRing(
-          radius: radii.fullAll,
-          forced: forcedFocus,
+          radius: widget.radii.fullAll,
+          forced: widget.forcedFocus,
           child: Focus(
-            key: ValueKey('segment-${option.label}'),
-            focusNode: node,
-            skipTraversal: !stop,
-            canRequestFocus: stop,
+            key: ValueKey('segment-${widget.option.label}'),
+            focusNode: widget.node,
+            skipTraversal: !widget.stop,
+            canRequestFocus: widget.stop,
             includeSemantics: false,
             onKeyEvent: (_, event) {
               if (event is! KeyDownEvent) return KeyEventResult.ignored;
@@ -334,68 +461,88 @@ class _Segment<T> extends StatelessWidget {
               final key = event.logicalKey;
               if (key == LogicalKeyboardKey.arrowRight ||
                   key == LogicalKeyboardKey.arrowDown) {
-                onArrow(true);
+                widget.onArrow(true);
                 return KeyEventResult.handled;
               }
               if (key == LogicalKeyboardKey.arrowLeft ||
                   key == LogicalKeyboardKey.arrowUp) {
-                onArrow(false);
+                widget.onArrow(false);
                 return KeyEventResult.handled;
               }
               if (key == LogicalKeyboardKey.home) {
-                onHome();
+                widget.onHome();
                 return KeyEventResult.handled;
               }
               if (key == LogicalKeyboardKey.end) {
-                onEnd();
+                widget.onEnd();
                 return KeyEventResult.handled;
               }
               if (key == LogicalKeyboardKey.space ||
                   key == LogicalKeyboardKey.enter) {
-                onTap?.call();
+                widget.onTap?.call();
                 return KeyEventResult.handled;
               }
               return KeyEventResult.ignored;
             },
-            child: Material(
-              color: materialColor,
-              borderRadius: radii.fullAll,
-              child: InkWell(
-                onTap: onTap,
-                canRequestFocus: false,
-                borderRadius: radii.fullAll,
+            child: MouseRegion(
+              cursor: enabled
+                  ? SystemMouseCursors.click
+                  : SystemMouseCursors.forbidden,
+              onEnter: (_) {
+                if (!_hovered) setState(() => _hovered = true);
+              },
+              onExit: (_) {
+                if (_hovered) setState(() => _hovered = false);
+              },
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap,
                 child: ZylvaniHitArea(
-                  min: minHeight,
+                  min: widget.minHeight,
                   child: AnimatedContainer(
-                    duration: ZylvaniMotionTokens.fast,
-                    curve: ZylvaniMotionTokens.easeOut,
-                    constraints: BoxConstraints(minHeight: minHeight ?? 0),
+                    duration: duration,
+                    curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                    constraints: BoxConstraints(minHeight: widget.minHeight ?? 0),
                     padding: EdgeInsets.symmetric(
-                      horizontal: spacing.s3,
-                      vertical: spacing.s2,
+                      horizontal: widget.spacing.s3 + 2,
+                      vertical: widget.spacing.s2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: bg,
+                      borderRadius: widget.radii.fullAll,
                     ),
                     alignment: Alignment.center,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          option.label,
-                          style: typography.bodyStrong.copyWith(color: fg),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        AnimatedDefaultTextStyle(
+                          duration: duration,
+                          curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                          style: typography.label.copyWith(
+                            color: fg,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: -0.2,
+                          ),
+                          child: Text(
+                            widget.option.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        if (option.count != null) ...[
+                        if (widget.option.count != null) ...[
                           const SizedBox(width: 6),
-                          Text(
-                            '${option.count}',
+                          AnimatedDefaultTextStyle(
+                            duration: duration,
+                            curve: ZylvaniPrimitiveMotion.emphasizedCurve,
                             style: typography.caption.copyWith(
-                              color: selected
-                                  ? colors.fgMuted
-                                  : colors.fgSubtle,
+                              color: widget.selected
+                                  ? colors.textMuted
+                                  : colors.textSubtle,
                               fontFeatures: const [
                                 FontFeature.tabularFigures(),
                               ],
                             ),
+                            child: Text('${widget.option.count}'),
                           ),
                         ],
                       ],

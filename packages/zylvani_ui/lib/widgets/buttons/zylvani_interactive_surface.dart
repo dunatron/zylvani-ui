@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../src/theme/zylvani_theme.dart';
+import '../../src/theme/zylvani_tokens.g.dart';
 import 'keyboard_focus_ring.dart';
 
 /// Reusable interactive surface primitive that unifies hover, press,
@@ -43,6 +44,8 @@ class ZylvaniInteractiveSurface extends StatefulWidget {
     this.semanticButton = true,
     this.semanticsIdentifier,
     this.onHoverChanged,
+    this.duration = const Duration(milliseconds: 180),
+    this.curve = ZylvaniPrimitiveMotion.emphasizedCurve,
   });
 
   final Widget child;
@@ -88,6 +91,12 @@ class ZylvaniInteractiveSurface extends StatefulWidget {
   final bool semanticButton;
   final String? semanticsIdentifier;
   final ValueChanged<bool>? onHoverChanged;
+
+  /// Transition duration for background, border, and shadow changes.
+  final Duration duration;
+
+  /// Transition curve for background, border, and shadow changes.
+  final Curve curve;
 
   @override
   State<ZylvaniInteractiveSurface> createState() =>
@@ -178,12 +187,7 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
       borderColor = widget.restingBorderColor ?? colors.border;
     }
 
-    final duration = reducedMotion
-        ? Duration.zero
-        : (selected && !hovered && !pressed
-            ? theme.motion.base
-            : theme.motion.fast);
-
+    final duration = reducedMotion ? Duration.zero : widget.duration;
     final scale = (pressed && !reducedMotion) ? widget.pressScale : 1.0;
 
     final activeShadows = (hovered && widget.hoverShadows != null)
@@ -192,7 +196,7 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
 
     Widget content = AnimatedContainer(
       duration: duration,
-      curve: Curves.easeOutCubic,
+      curve: widget.curve,
       padding: widget.padding,
       decoration: BoxDecoration(
         color: bg,
@@ -219,7 +223,7 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
       content = AnimatedScale(
         scale: scale,
         duration: reducedMotion ? Duration.zero : theme.motion.fast,
-        curve: Curves.easeOutCubic,
+        curve: widget.curve,
         child: content,
       );
     }
@@ -261,13 +265,19 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
       ),
     );
 
-    return Semantics(
-      button: widget.semanticButton,
-      enabled: enabled,
-      selected: selected,
-      label: widget.semanticLabel,
-      identifier: widget.semanticsIdentifier,
-      child: interactive,
-    );
+    if (widget.semanticLabel != null ||
+        widget.semanticButton ||
+        widget.semanticsIdentifier != null) {
+      return Semantics(
+        button: widget.semanticButton,
+        enabled: enabled,
+        selected: selected,
+        label: widget.semanticLabel,
+        identifier: widget.semanticsIdentifier,
+        onTap: enabled ? _activate : null,
+        child: interactive,
+      );
+    }
+    return interactive;
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../src/theme/zylvani_theme.dart';
+import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_colors.dart';
 import '../layout/zylvani_layout.dart';
 import 'keyboard_focus_ring.dart';
@@ -79,7 +80,7 @@ class _AppIconButtonState extends State<AppIconButton> {
         ? (context.zylvaniWindowLayout.touchFirst ? 44.0 : 32.0)
         : 32.0;
     final radius = BorderRadius.circular(zTheme.button.radius);
-    final duration = reducedMotion ? Duration.zero : zTheme.motion.fast;
+    final duration = reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
 
     final Color fill;
     if (!enabled) {
@@ -105,10 +106,10 @@ class _AppIconButtonState extends State<AppIconButton> {
     final visualBox = AnimatedScale(
       scale: (pressed && !reducedMotion) ? 0.94 : 1.0,
       duration: duration,
-      curve: Curves.easeOutCubic,
+      curve: ZylvaniPrimitiveMotion.emphasizedCurve,
       child: AnimatedContainer(
         duration: duration,
-        curve: Curves.easeOutCubic,
+        curve: ZylvaniPrimitiveMotion.emphasizedCurve,
         width: visual,
         height: visual,
         decoration: BoxDecoration(

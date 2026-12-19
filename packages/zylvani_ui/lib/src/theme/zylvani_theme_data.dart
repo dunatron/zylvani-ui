@@ -272,6 +272,7 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
+          animationDuration: const Duration(milliseconds: 180),
           backgroundColor: button.backgroundColor,
           foregroundColor: button.foregroundColor,
           minimumSize: WidgetStatePropertyAll(Size(0, button.heightMd)),
@@ -289,6 +290,7 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
+          animationDuration: const Duration(milliseconds: 180),
           foregroundColor: WidgetStatePropertyAll(colors.text),
           overlayColor: WidgetStatePropertyAll(colors.hoverOverlay),
           minimumSize: WidgetStatePropertyAll(Size(0, button.heightMd)),
@@ -305,14 +307,67 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
           ),
         ),
       ),
-      chipTheme: ChipThemeData(
-        backgroundColor: chip.backgroundColor,
-        selectedColor: chip.selectedBackgroundColor,
-        side: BorderSide(color: chip.borderColor),
-        labelStyle: typography.labelSm.copyWith(color: chip.foregroundColor),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(chip.radius),
+      textButtonTheme: TextButtonThemeData(
+        style: ButtonStyle(
+          animationDuration: const Duration(milliseconds: 180),
+          foregroundColor: WidgetStatePropertyAll(colors.text),
+          overlayColor: WidgetStatePropertyAll(colors.hoverOverlay),
+          shape: const WidgetStatePropertyAll(StadiumBorder()),
         ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          animationDuration: const Duration(milliseconds: 180),
+          foregroundColor: WidgetStatePropertyAll(colors.textMuted),
+          overlayColor: WidgetStatePropertyAll(colors.hoverOverlay),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return colors.textSubtle;
+          if (states.contains(WidgetState.selected)) return colors.accentInk;
+          return colors.textMuted;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return colors.muted;
+          if (states.contains(WidgetState.selected)) return colors.accent;
+          return colors.raised;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return Colors.transparent;
+          return colors.borderStrong;
+        }),
+        overlayColor: WidgetStatePropertyAll(colors.hoverOverlay),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return colors.muted;
+          if (states.contains(WidgetState.selected)) return colors.accent;
+          return Colors.transparent;
+        }),
+        checkColor: WidgetStatePropertyAll(colors.accentInk),
+        side: BorderSide(color: colors.borderStrong, width: 1.5),
+        overlayColor: WidgetStatePropertyAll(colors.hoverOverlay),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colors.text.withValues(alpha: 0.04),
+        selectedColor: Color.alphaBlend(
+          colors.text.withValues(alpha: brightness == Brightness.dark ? 0.14 : 0.10),
+          colors.surface,
+        ),
+        side: BorderSide.none,
+        showCheckmark: false,
+        checkmarkColor: colors.text,
+        labelStyle: typography.labelSm.copyWith(
+          color: colors.textMuted,
+          fontWeight: FontWeight.w500,
+        ),
+        secondaryLabelStyle: typography.labelSm.copyWith(
+          color: colors.text,
+          fontWeight: FontWeight.w500,
+        ),
+        shape: const StadiumBorder(),
       ),
       dividerTheme: DividerThemeData(
         color: colors.border,
