@@ -9,8 +9,8 @@ import '../layout/app_breadcrumbs.dart';
 /// Pinned or floating page header sliver wired to [ZylvaniSliverTheme].
 ///
 /// Supports breadcrumbs, title, subtitle, leading widget, trailing actions,
-/// optional bottom strip (e.g. tabs), and a hairline bottom border that
-/// appears automatically once content scrolls underneath.
+/// optional bottom strip (e.g. tabs), and a smooth hairline bottom border that
+/// fades in automatically once content scrolls underneath.
 class ZylvaniSliverHeader extends StatelessWidget {
   const ZylvaniSliverHeader({
     super.key,
@@ -60,6 +60,7 @@ class ZylvaniSliverHeader extends StatelessWidget {
     final colors = theme.colors;
     final type = theme.typography;
     final bg = backgroundColor ?? sliverTheme.headerBackground;
+    final duration = context.zylvaniDuration(theme.motion.base);
 
     return SliverLayoutBuilder(
       builder: (context, constraints) {
@@ -71,20 +72,29 @@ class ZylvaniSliverHeader extends StatelessWidget {
           padX = math.max(baseGutter, (width - maxWidth!) / 2);
         }
 
+        final scrolled = constraints.scrollOffset > 0;
         final showBorder =
-            alwaysShowBorder ||
-            (showBorderOnScroll && constraints.scrollOffset > 0);
+            alwaysShowBorder || (showBorderOnScroll && scrolled);
 
         final content = Material(
           color: bg,
           clipBehavior: Clip.none,
-          child: DecoratedBox(
+          child: AnimatedContainer(
             key: borderKey,
-            position: DecorationPosition.foreground,
+            duration: duration,
+            curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
-              border: showBorder
-                  ? Border(bottom: BorderSide(color: sliverTheme.borderColor))
-                  : null,
+              color: bg,
+              border: Border(
+                bottom: BorderSide(
+                  color: showBorder
+                      ? sliverTheme.borderColor
+                      : Colors.transparent,
+                ),
+              ),
+              boxShadow: (pinned && scrolled && showBorder)
+                  ? theme.elevation.e1
+                  : const [],
             ),
             child: Padding(
               padding:
@@ -133,7 +143,7 @@ class ZylvaniSliverHeader extends StatelessWidget {
                                   subtitle!,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: type.body.copyWith(
+                                  style: type.caption.copyWith(
                                     color: colors.textMuted,
                                   ),
                                 ),

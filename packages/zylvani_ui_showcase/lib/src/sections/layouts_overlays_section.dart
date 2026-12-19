@@ -89,7 +89,7 @@ class _LayoutsOverlaysShowcaseSectionState
           onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
         ),
         AppButton(
-          label: 'Publish v0.2.0',
+          label: 'Publish v0.3.0',
           size: AppButtonSize.sm,
           onPressed: () {
             Navigator.of(context, rootNavigator: true).pop();
@@ -245,7 +245,7 @@ class _LayoutsOverlaysShowcaseSectionState
                 children: [
                   // Mini sidebar
                   Container(
-                    width: 170,
+                    width: 188,
                     color: theme.shell.sidebarBackground,
                     padding: const EdgeInsets.all(12),
                     child: Column(

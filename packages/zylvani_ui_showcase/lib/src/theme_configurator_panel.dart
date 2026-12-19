@@ -363,52 +363,47 @@ class _ChoicePill extends StatelessWidget {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final radii = theme.radii;
-    final bg = selected ? colors.accent : colors.raised;
     final fg = selected ? colors.accentInk : colors.text;
 
-    return Material(
-      color: bg,
+    return ZylvaniInteractiveSurface(
+      selected: selected,
+      onTap: onTap,
       borderRadius: BorderRadius.circular(radii.sm),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(radii.sm),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radii.sm),
-            border: Border.all(
-              color: selected ? colors.accent : colors.border,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      restingColor: colors.raised,
+      hoverColor: colors.surface,
+      selectedColor: colors.accent,
+      restingBorderColor: colors.border,
+      hoverBorderColor: colors.borderStrong,
+      selectedBorderColor: colors.accent,
+      pressScale: 0.97,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (swatch != null) ...[
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: selected ? fg : swatch,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.typography.caption.copyWith(
+                color: fg,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
             ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (swatch != null) ...[
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: selected ? fg : swatch,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 6),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.typography.caption.copyWith(
-                    color: fg,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

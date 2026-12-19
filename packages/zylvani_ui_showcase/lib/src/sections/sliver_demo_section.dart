@@ -188,7 +188,7 @@ class _SliverDemoShowcaseSectionState extends State<SliverDemoShowcaseSection> {
         onSearchChanged: (value) => setState(() => _query = value),
         filters: [
           for (final cat in _categories)
-            FilterChip(
+            AppSelectableChip(
               key: ValueKey('sliver-filter-$cat'),
               label: Text(cat),
               selected: _selectedCategory == cat,
@@ -268,19 +268,23 @@ class _DemoCard extends StatelessWidget {
     final colors = theme.colors;
     final type = theme.typography;
     final card = theme.card;
+    final isFlat = theme.config.surfaceStyle == ZylvaniSurfaceStyle.flat;
+    final isElevated = theme.config.surfaceStyle == ZylvaniSurfaceStyle.elevated;
 
-    return Container(
-      padding: EdgeInsets.all(card.padding * 0.75),
-      decoration: BoxDecoration(
-        color: card.backgroundColor,
-        borderRadius: BorderRadius.circular(card.radius),
-        border: theme.config.surfaceStyle == ZylvaniSurfaceStyle.flat
-            ? null
-            : Border.all(color: card.borderColor),
-        boxShadow: theme.config.surfaceStyle == ZylvaniSurfaceStyle.elevated
-            ? theme.elevation.e1
-            : const [],
+    return ZylvaniInteractiveSurface(
+      onTap: () => showZylvaniToast(
+        context,
+        message: '${item.name} · ${item.category}',
       ),
+      showTopHighlight: true,
+      borderRadius: BorderRadius.circular(card.radius),
+      padding: EdgeInsets.all(card.padding * 0.75),
+      restingColor: card.backgroundColor,
+      hoverColor: colors.raised,
+      restingBorderColor: isFlat ? Colors.transparent : card.borderColor,
+      hoverBorderColor: colors.borderStrong,
+      shadows: isElevated ? theme.elevation.e1 : const [],
+      hoverShadows: theme.elevation.e1,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -336,8 +340,18 @@ class _DemoListRow extends StatelessWidget {
     final colors = theme.colors;
     final type = theme.typography;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+    return ZylvaniInteractiveSurface(
+      onTap: () => showZylvaniToast(
+        context,
+        message: '${item.name} · ${item.category}',
+      ),
+      borderRadius: BorderRadius.circular(theme.radii.sm),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      restingColor: Colors.transparent,
+      hoverColor: colors.surface,
+      restingBorderColor: Colors.transparent,
+      hoverBorderColor: colors.border,
+      pressScale: 0.995,
       child: Row(
         children: [
           Expanded(

@@ -3,24 +3,72 @@ import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/material.dart';
 
+import '../../foundation/zylvani_layout_size.dart';
+import '../../src/theme/zylvani_theme.dart';
 import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
-import '../../foundation/zylvani_layout_size.dart';
 import '../../theme/tokens/measure.dart';
 import '../buttons/app_button.dart';
 import '../buttons/app_button_variant.dart';
-import '../layout/zylvani_layout.dart';
 import '../layout/v_gap.dart';
+import '../layout/zylvani_layout.dart';
 import '../typography/app_text.dart';
 import 'zylvani_focus_return.dart';
 import 'zylvani_overlay_lifecycle.dart';
 
-/// Shows a themed dialog wrapping [AppDialog].
-///
-/// Prefer building actions inside a dedicated dialog [StatefulWidget] so
-/// [Navigator.pop] uses the dialog route context (important with nested
-/// go_router / shell navigators). For confirmations, use [showConfirmDialog].
+Future<T?> _showAnimatedZylvaniDialog<T>({
+  required BuildContext context,
+  required bool barrierDismissible,
+  required String barrierLabel,
+  required WidgetBuilder builder,
+}) {
+  final zTheme = ZylvaniTheme.of(context);
+  final reducedMotion = MediaQuery.disableAnimationsOf(context);
+  final duration = reducedMotion ? Duration.zero : zTheme.motion.moderate;
+
+  return showGeneralDialog<T>(
+    context: context,
+    useRootNavigator: true,
+    barrierDismissible: barrierDismissible,
+    barrierLabel: barrierLabel,
+    barrierColor: zTheme.modal.scrimColor,
+    transitionDuration: duration,
+    pageBuilder: (dialogContext, animation, secondaryAnimation) {
+      return ZylvaniTheme(
+        data: zTheme,
+        child: Theme(
+          data: zTheme.toMaterialTheme(),
+          child: builder(dialogContext),
+        ),
+      );
+    },
+    transitionBuilder: (dialogContext, animation, secondaryAnimation, child) {
+      if (reducedMotion) return child;
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.015),
+            end: Offset.zero,
+          ).animate(curved),
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
+            child: child,
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// Shows a themed dialog wrapping [AppDialog] with smooth token-driven
+/// scale/fade/lift transitions and Escape key dismissal.
 Future<T?> showAppDialog<T>({
   required BuildContext context,
   required String title,
@@ -40,10 +88,10 @@ Future<T?> showAppDialog<T>({
   if (ZylvaniLayout.windowOf(context).formDialog ==
       ZylvaniOverlayMode.fullscreen) {
     return track(
-      showDialog<T>(
+      _showAnimatedZylvaniDialog<T>(
         context: context,
         barrierDismissible: barrierDismissible,
-        useRootNavigator: true,
+        barrierLabel: title,
         builder: (dialogContext) => Dialog.fullscreen(
           child: Material(
             color: dialogContext.zylvaniColors.bgCanvas,
@@ -80,10 +128,10 @@ Future<T?> showAppDialog<T>({
     );
   }
   return track(
-    showDialog<T>(
+    _showAnimatedZylvaniDialog<T>(
       context: context,
       barrierDismissible: barrierDismissible,
-      useRootNavigator: true,
+      barrierLabel: title,
       builder: (dialogContext) => AppDialog(
         title: title,
         body: body,
@@ -95,10 +143,6 @@ Future<T?> showAppDialog<T>({
 }
 
 /// Confirm dialog returning `true` when confirmed, `false` when cancelled.
-///
-/// Uses [ZylvaniOverlayLifecycle.bindRootPop] (parity with [showAppDialog]) so
-/// browser Back claims `?uiSheet=` and dismisses the confirm first — ~27
-/// callers inherit OVERLAY_OWNS_BACK without per-site wiring.
 Future<bool> showConfirmDialog({
   required BuildContext context,
   required String title,
@@ -172,9 +216,10 @@ Future<bool> showConfirmDialog({
     ).then((sheet) => sheet ?? false);
   }
   return track(
-    showDialog<bool>(
+    _showAnimatedZylvaniDialog<bool>(
       context: context,
-      useRootNavigator: true,
+      barrierDismissible: true,
+      barrierLabel: title,
       builder: (dialogContext) {
         final colors = dialogContext.zylvaniColors;
         return AppDialog(
@@ -220,9 +265,6 @@ class AppDialog extends StatelessWidget {
   final List<Widget>? actions;
   final double maxWidth;
 
-  /// The gap a dialog keeps from the area it sits in. A full-height dialog
-  /// frame (Logs at 720-1023) fills its area minus this inset instead of
-  /// reading the window height.
   static const EdgeInsets insetPadding = EdgeInsets.symmetric(
     horizontal: 16,
     vertical: 24,
@@ -230,9 +272,11 @@ class AppDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final zTheme = ZylvaniTheme.of(context);
     final colors = context.zylvaniColors;
     final spacing = context.zylvaniSpacing;
     final radii = context.zylvaniRadii;
+    final isDark = zTheme.brightness == Brightness.dark;
     final media = MediaQuery.of(context);
     final effectiveMaxWidth = math.min(maxWidth, media.size.width - 32);
     const verticalInset = 48.0;
@@ -250,33 +294,44 @@ class AppDialog extends StatelessWidget {
         borderRadius: radii.lgAll,
         side: BorderSide(color: colors.border),
       ),
-      child: _namedDialogRoute(
-        title: title,
-        identifier: semanticsIdentifier,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: effectiveMaxWidth,
-            maxHeight: effectiveMaxHeight,
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(spacing.s6),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppText.title(title),
-                VGap.md(),
-                Flexible(child: SingleChildScrollView(child: body)),
-                if (actions != null && actions!.isNotEmpty) ...[
-                  VGap.lg(),
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: spacing.s2,
-                    runSpacing: spacing.s2,
-                    children: actions!,
-                  ),
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: radii.lgAll,
+          border: isDark
+              ? Border(
+                  top: BorderSide(color: zTheme.elevation.topHighlight, width: 1),
+                )
+              : null,
+        ),
+        child: _namedDialogRoute(
+          title: title,
+          identifier: semanticsIdentifier,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: effectiveMaxWidth,
+              maxHeight: effectiveMaxHeight,
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(spacing.s6),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppText.title(title),
+                  VGap.md(),
+                  Flexible(child: SingleChildScrollView(child: body)),
+                  if (actions != null && actions!.isNotEmpty) ...[
+                    VGap.lg(),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: spacing.s2,
+                      runSpacing: spacing.s2,
+                      children: actions!,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -285,8 +340,6 @@ class AppDialog extends StatelessWidget {
   }
 }
 
-/// Accessible name and dialog role for confirm/app dialogs at every width
-/// (scopesRoute/namesRoute, same pattern as MCP revoke).
 Widget _namedDialogRoute({
   required String title,
   required Widget child,

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../foundation/app_icons.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../theme/tokens/breakpoints.dart';
+import '../buttons/app_icon_button.dart';
 import '../feedback/zylvani_focus_return.dart';
 import '../feedback/zylvani_overlay_lifecycle.dart';
 
@@ -34,6 +35,7 @@ Future<T?> showZylvaniDrawer<T>({
   final opener = FocusManager.instance.primaryFocus;
   final zylvaniTheme = ZylvaniTheme.of(context);
   final drawerTheme = zylvaniTheme.drawer;
+  final reducedMotion = MediaQuery.disableAnimationsOf(context);
 
   final future = showGeneralDialog<T>(
     context: context,
@@ -41,7 +43,8 @@ Future<T?> showZylvaniDrawer<T>({
     barrierDismissible: barrierDismissible,
     barrierLabel: semanticLabel ?? title,
     barrierColor: drawerTheme.scrimColor,
-    transitionDuration: zylvaniTheme.motion.moderate,
+    transitionDuration:
+        reducedMotion ? Duration.zero : zylvaniTheme.motion.moderate,
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       return ZylvaniTheme(
         data: zylvaniTheme,
@@ -62,15 +65,16 @@ Future<T?> showZylvaniDrawer<T>({
       );
     },
     transitionBuilder: (dialogContext, animation, secondaryAnimation, child) {
+      if (reducedMotion) return child;
       final curved = CurvedAnimation(
         parent: animation,
-        curve: zylvaniTheme.motion.enter,
-        reverseCurve: zylvaniTheme.motion.exit,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
       );
       final compact =
           MediaQuery.sizeOf(dialogContext).width < ZylvaniBreakpoints.compactMax;
       final beginOffset = compact
-          ? const Offset(0, 0.08)
+          ? const Offset(0, 0.06)
           : (side == ZylvaniDrawerSide.right
               ? const Offset(1, 0)
               : const Offset(-1, 0));
@@ -94,9 +98,6 @@ Future<T?> showZylvaniDrawer<T>({
 }
 
 /// Canonical Zylvani side drawer / responsive mobile sheet surface.
-///
-/// Owns its own vertical scroll surface so it never competes with the page
-/// behind the scrim. Supports Escape key dismissal and traps keyboard focus.
 class ZylvaniDrawer extends StatelessWidget {
   const ZylvaniDrawer({
     super.key,
@@ -137,6 +138,7 @@ class ZylvaniDrawer extends StatelessWidget {
     final drawerTheme = theme.drawer;
     final colors = theme.colors;
     final type = theme.typography;
+    final isDark = theme.brightness == Brightness.dark;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -154,46 +156,59 @@ class ZylvaniDrawer extends StatelessWidget {
                 ? Alignment.centerRight
                 : Alignment.centerLeft);
 
-        final innerBorder = compact
+        final border = compact
             ? null
-            : (side == ZylvaniDrawerSide.right
-                ? Border(left: BorderSide(color: drawerTheme.borderColor))
-                : Border(right: BorderSide(color: drawerTheme.borderColor)));
+            : Border(
+                left: side == ZylvaniDrawerSide.right
+                    ? BorderSide(color: drawerTheme.borderColor)
+                    : BorderSide.none,
+                right: side == ZylvaniDrawerSide.left
+                    ? BorderSide(color: drawerTheme.borderColor)
+                    : BorderSide.none,
+                top: isDark
+                    ? BorderSide(color: theme.elevation.topHighlight)
+                    : BorderSide.none,
+              );
 
         final contentBody = scrollable
             ? SingleChildScrollView(
                 padding: EdgeInsets.all(drawerTheme.padding),
                 child: body,
               )
-            : Padding(
-                padding: EdgeInsets.all(drawerTheme.padding),
-                child: body,
-              );
+            : body;
 
-        final panel = FocusScope(
-          autofocus: true,
+        final panel = Semantics(
+          scopesRoute: true,
+          namesRoute: true,
+          explicitChildNodes: true,
+          label: title,
           child: FocusTraversalGroup(
-            child: CallbackShortcuts(
-              bindings: {
-                if (dismissible)
-                  const SingleActivator(LogicalKeyboardKey.escape): () =>
-                      _handleClose(context),
-              },
-              child: Semantics(
-                scopesRoute: true,
-                explicitChildNodes: true,
-                label: title,
-                child: SizedBox(
-                  width: targetWidth,
-                  height: constraints.maxHeight,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: drawerTheme.backgroundColor,
-                      border: innerBorder,
-                      boxShadow: compact ? null : theme.elevation.e3,
+            policy: OrderedTraversalPolicy(),
+            child: FocusScope(
+              autofocus: true,
+              child: Shortcuts(
+                shortcuts: const <ShortcutActivator, Intent>{
+                  SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+                },
+                child: Actions(
+                  actions: <Type, Action<Intent>>{
+                    DismissIntent: CallbackAction<DismissIntent>(
+                      onInvoke: (_) {
+                        if (dismissible) _handleClose(context);
+                        return null;
+                      },
                     ),
-                    child: Material(
-                      color: Colors.transparent,
+                  },
+                  child: Material(
+                    color: drawerTheme.backgroundColor,
+                    child: Container(
+                      width: targetWidth,
+                      height: constraints.maxHeight,
+                      decoration: BoxDecoration(
+                        color: drawerTheme.backgroundColor,
+                        border: border,
+                        boxShadow: compact ? null : theme.elevation.e3,
+                      ),
                       child: SafeArea(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -202,9 +217,9 @@ class ZylvaniDrawer extends StatelessWidget {
                             Container(
                               padding: EdgeInsets.fromLTRB(
                                 drawerTheme.padding,
-                                14,
                                 12,
-                                14,
+                                12,
+                                12,
                               ),
                               decoration: BoxDecoration(
                                 border: Border(
@@ -244,14 +259,10 @@ class ZylvaniDrawer extends StatelessWidget {
                                   ),
                                   ...headerActions,
                                   if (dismissible || onClose != null)
-                                    IconButton(
+                                    AppIconButton(
+                                      icon: AppIcons.close,
                                       tooltip: 'Close (Esc)',
                                       onPressed: () => _handleClose(context),
-                                      icon: Icon(
-                                        AppIcons.close,
-                                        size: 18,
-                                        color: colors.textMuted,
-                                      ),
                                     ),
                                 ],
                               ),

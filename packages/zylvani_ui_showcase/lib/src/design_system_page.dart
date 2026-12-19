@@ -5,12 +5,14 @@ import 'sections/controls_data_section.dart';
 import 'sections/layouts_overlays_section.dart';
 import 'sections/overview_section.dart';
 import 'sections/sliver_demo_section.dart';
+import 'sections/states_motion_section.dart';
 import 'showcase_controller.dart';
 import 'theme_configurator_panel.dart';
 
 /// Mountable Zylvani Design System showcase with live interactive
 /// [ZylvaniThemeOverride] configurator, WCAG AA contrast inspector, and
-/// interactive demos for Brand, Slivers, Layouts/Overlays, and Controls.
+/// interactive demos for Brand, Slivers, Layouts/Overlays, Controls, and
+/// States & Motion.
 class ZylvaniDesignSystemPage extends StatefulWidget {
   const ZylvaniDesignSystemPage({
     super.key,
@@ -72,6 +74,9 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
     ZylvaniShowcaseSection.slivers => const SliverDemoShowcaseSection(),
     ZylvaniShowcaseSection.layouts => const LayoutsOverlaysShowcaseSection(),
     ZylvaniShowcaseSection.controls => const ControlsDataShowcaseSection(),
+    ZylvaniShowcaseSection.statesMotion => StatesMotionShowcaseSection(
+      controller: _controller,
+    ),
   };
 
   @override
@@ -82,6 +87,7 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
         final previewTheme = _controller.themeData;
 
         return ZylvaniThemeOverride(
+          animate: true,
           apply: (_) => previewTheme,
           child: Builder(
             builder: (themedContext) {
@@ -89,6 +95,12 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
               final colors = theme.colors;
               final type = theme.typography;
               final radii = theme.radii;
+              final panelDuration = themedContext.zylvaniDuration(
+                theme.motion.moderate,
+              );
+              final tabDuration = themedContext.zylvaniDuration(
+                theme.motion.base,
+              );
 
               return LayoutBuilder(
                 builder: (context, constraints) {
@@ -99,7 +111,7 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Top showcase bar with section tabs + configurator toggle
+                        // Top showcase bar with smooth animated section tabs + configurator toggle
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -134,41 +146,39 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                                           padding: const EdgeInsets.only(
                                             right: 6,
                                           ),
-                                          child: InkWell(
+                                          child: ZylvaniInteractiveSurface(
                                             key: ValueKey(
                                               'showcase-tab-${s.slug}',
                                             ),
+                                            selected: _section == s,
                                             onTap: () =>
                                                 setState(() => _section = s),
-                                            borderRadius: BorderRadius.circular(
-                                              radii.sm,
+                                            borderRadius:
+                                                BorderRadius.circular(radii.sm),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 6,
                                             ),
-                                            child: Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 10,
-                                                    vertical: 6,
-                                                  ),
-                                              decoration: BoxDecoration(
+                                            restingColor: Colors.transparent,
+                                            hoverColor: colors.raised,
+                                            selectedColor: colors.accent,
+                                            restingBorderColor:
+                                                Colors.transparent,
+                                            hoverBorderColor: colors.border,
+                                            selectedBorderColor: colors.accent,
+                                            pressScale: 0.97,
+                                            child: AnimatedDefaultTextStyle(
+                                              duration: tabDuration,
+                                              curve: Curves.easeOutCubic,
+                                              style: type.caption.copyWith(
                                                 color: _section == s
-                                                    ? colors.accent
-                                                    : Colors.transparent,
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      radii.sm,
-                                                    ),
+                                                    ? colors.accentInk
+                                                    : colors.textMuted,
+                                                fontWeight: _section == s
+                                                    ? FontWeight.w600
+                                                    : FontWeight.w500,
                                               ),
-                                              child: Text(
-                                                s.label,
-                                                style: type.caption.copyWith(
-                                                  color: _section == s
-                                                      ? colors.accentInk
-                                                      : colors.textMuted,
-                                                  fontWeight: _section == s
-                                                      ? FontWeight.w600
-                                                      : FontWeight.w500,
-                                                ),
-                                              ),
+                                              child: Text(s.label),
                                             ),
                                           ),
                                         ),
@@ -197,24 +207,42 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                             ],
                           ),
                         ),
-                        // Main content + optional persistent right configurator
+                        // Main content + smoothly animated persistent right configurator
                         Expanded(
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Expanded(child: _buildSection()),
-                              if (wide && _configuratorOpen) ...[
-                                VerticalDivider(width: 1, color: colors.border),
-                                SizedBox(
-                                  width: 320,
-                                  child: ColoredBox(
-                                    color: colors.surface,
-                                    child: ZylvaniThemeConfiguratorPanel(
-                                      controller: _controller,
-                                    ),
-                                  ),
+                              if (wide)
+                                AnimatedContainer(
+                                  duration: panelDuration,
+                                  curve: Curves.easeOutCubic,
+                                  width: _configuratorOpen ? 321 : 0,
+                                  clipBehavior: Clip.hardEdge,
+                                  decoration: const BoxDecoration(),
+                                  child: _configuratorOpen
+                                      ? Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            VerticalDivider(
+                                              width: 1,
+                                              color: colors.border,
+                                            ),
+                                            SizedBox(
+                                              width: 320,
+                                              child: ColoredBox(
+                                                color: colors.surface,
+                                                child:
+                                                    ZylvaniThemeConfiguratorPanel(
+                                                      controller: _controller,
+                                                    ),
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      : const SizedBox.shrink(),
                                 ),
-                              ],
                             ],
                           ),
                         ),

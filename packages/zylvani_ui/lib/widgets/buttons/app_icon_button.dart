@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../../src/theme/zylvani_theme.dart';
 import '../../theme/extensions/zylvani_colors.dart';
-import '../../theme/extensions/zylvani_radii.dart';
 import '../layout/zylvani_layout.dart';
 import 'keyboard_focus_ring.dart';
 
-/// Icon-only button with 44px minimum tap target.
-class AppIconButton extends StatelessWidget {
+/// Icon-only button with 44px minimum tap target, distinct hover/pressed/focus
+/// states, and smooth token-driven transitions.
+class AppIconButton extends StatefulWidget {
   const AppIconButton({
     super.key,
     this.icon,
@@ -33,67 +35,134 @@ class AppIconButton extends StatelessWidget {
   /// Bordered surface, used for the page More button.
   final bool outlined;
 
-  /// Catalogue-only states (hover, focused, disabled).
+  /// Catalogue-only states (hover, pressed, focused, disabled).
   final Set<WidgetState>? forcedStates;
 
-  /// Screen-reader label; defaults to [tooltip]. Icon-only buttons always
-  /// announce a name (Explain at phone, UX prod 82ee285c).
+  /// Screen-reader label; defaults to [tooltip].
   final String? semanticsLabel;
 
   /// Playwright walk id (kebab-case).
   final String? semanticsIdentifier;
 
   @override
+  State<AppIconButton> createState() => _AppIconButtonState();
+}
+
+class _AppIconButtonState extends State<AppIconButton> {
+  bool _hovered = false;
+  bool _pressed = false;
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
+    final zTheme = ZylvaniTheme.of(context);
+    final sem = zTheme.colors;
     final colors = context.zylvaniColors;
-    final radii = context.zylvaniRadii;
-    final forced = forcedStates ?? const <WidgetState>{};
-    final enabled = onPressed != null && !forced.contains(WidgetState.disabled);
-    final hovered = forced.contains(WidgetState.hovered) && enabled;
-    final showFocus = forced.contains(WidgetState.focused);
-    final fg = color ?? (enabled ? colors.fgMuted : colors.fgSubtle);
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final forced = widget.forcedStates ?? const <WidgetState>{};
+
+    final enabled =
+        widget.onPressed != null && !forced.contains(WidgetState.disabled);
+    final hovered =
+        enabled && (_hovered || forced.contains(WidgetState.hovered));
+    final pressed =
+        enabled && (_pressed || forced.contains(WidgetState.pressed));
+    final showFocus =
+        forced.contains(WidgetState.focused) || (_focused && enabled);
+
+    final fg = widget.color ??
+        (!enabled
+            ? colors.fgSubtle
+            : (hovered || pressed ? colors.fg : colors.fgMuted));
     final target = context.zylvaniWindowLayout.minTouchTarget;
-    final visual = outlined
+    final visual = widget.outlined
         ? (context.zylvaniWindowLayout.touchFirst ? 44.0 : 32.0)
         : 32.0;
-    // Hover fill on Material color — never foregroundDecoration.
-    final fill = hovered ? colors.stateHover : Colors.transparent;
-    final button = Material(
-      color: fill,
-      borderRadius: radii.smAll,
-      child: InkWell(
-        onTap: enabled ? onPressed : null,
-        borderRadius: radii.smAll,
-        hoverColor: context.zylvaniHoverEnabled ? null : Colors.transparent,
-        focusColor: Colors.transparent,
+    final radius = BorderRadius.circular(zTheme.button.radius);
+    final duration = reducedMotion ? Duration.zero : zTheme.motion.fast;
+
+    final Color fill;
+    if (!enabled) {
+      fill = widget.outlined ? colors.bgMuted : Colors.transparent;
+    } else if (pressed) {
+      fill = Color.alphaBlend(sem.text.withValues(alpha: zTheme.brightness == Brightness.dark ? 0.12 : 0.08), colors.stateHover);
+    } else if (hovered) {
+      fill = widget.outlined ? sem.raised : colors.stateHover;
+    } else {
+      fill = widget.outlined ? colors.bgSurface : Colors.transparent;
+    }
+
+    final Color? borderColor = widget.outlined
+        ? (!enabled
+            ? colors.border
+            : pressed
+                ? sem.accent
+                : hovered
+                    ? sem.borderStrong
+                    : colors.border)
+        : null;
+
+    final visualBox = AnimatedScale(
+      scale: (pressed && !reducedMotion) ? 0.94 : 1.0,
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      child: AnimatedContainer(
+        duration: duration,
+        curve: Curves.easeOutCubic,
+        width: visual,
+        height: visual,
+        decoration: BoxDecoration(
+          color: fill,
+          borderRadius: radius,
+          border: borderColor == null ? null : Border.all(color: borderColor),
+        ),
+        child: Center(
+          child: widget.iconWidget != null
+              ? IconTheme(
+                  data: IconThemeData(color: fg, size: widget.size),
+                  child: widget.iconWidget!,
+                )
+              : Icon(widget.icon, size: widget.size, color: fg),
+        ),
+      ),
+    );
+
+    final interactive = FocusableActionDetector(
+      enabled: enabled,
+      onShowHoverHighlight: (v) {
+        if (_hovered != v) setState(() => _hovered = v);
+      },
+      onShowFocusHighlight: (v) {
+        if (_focused != v) setState(() => _focused = v);
+      },
+      mouseCursor:
+          enabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
+      shortcuts: const <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+        SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+      },
+      actions: <Type, Action<Intent>>{
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            if (enabled) widget.onPressed?.call();
+            return null;
+          },
+        ),
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: enabled ? widget.onPressed : null,
+        onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
+        onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
+        onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
         child: SizedBox(
           width: target,
           height: target,
           child: Center(
-            child: DecoratedBox(
-              decoration: outlined
-                  ? BoxDecoration(
-                      color: colors.bgSurface,
-                      borderRadius: radii.smAll,
-                      border: Border.all(color: colors.border),
-                    )
-                  : const BoxDecoration(),
-              child: SizedBox(
-                width: visual,
-                height: visual,
-                child: Center(
-                  child: iconWidget != null
-                      ? IconTheme(
-                          data: IconThemeData(color: fg, size: size),
-                          child: iconWidget!,
-                        )
-                      : Icon(
-                          icon,
-                          size: size,
-                          color: fg,
-                        ),
-                ),
-              ),
+            child: KeyboardFocusRing(
+              radius: radius,
+              forced: showFocus,
+              child: visualBox,
             ),
           ),
         ),
@@ -103,16 +172,12 @@ class AppIconButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: semanticsLabel ?? tooltip,
-      identifier: semanticsIdentifier,
+      label: widget.semanticsLabel ?? widget.tooltip,
+      identifier: widget.semanticsIdentifier,
       child: Tooltip(
-        message: tooltip,
+        message: widget.tooltip,
         excludeFromSemantics: true,
-        child: KeyboardFocusRing(
-          radius: radii.smAll,
-          forced: showFocus,
-          child: button,
-        ),
+        child: interactive,
       ),
     );
   }

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../foundation/zylvani_layout_size.dart';
+import '../../src/theme/zylvani_theme.dart';
 import '../../theme/zylvani_tokens.dart';
 import '../lists/list_copy.dart';
 import '../lists/list_density.dart';
@@ -145,6 +146,11 @@ class ZylvaniDataTable<T> extends StatelessWidget {
 
   double get _rowMin => ZylvaniListDensity.rowHeightFor(dense: dense);
 
+  double _rowHeight(BuildContext context) {
+    final tableTheme = ZylvaniTheme.of(context).table;
+    return dense ? tableTheme.rowHeight : (tableTheme.rowHeight + 12);
+  }
+
   Widget _wrap(BuildContext context, T row, Widget child) =>
       wrapRow == null ? child : wrapRow!(context, row, child);
 
@@ -273,38 +279,30 @@ class ZylvaniDataTable<T> extends StatelessWidget {
     // Material holds selected / base fill; InkWell overlay paints stateHover
     // behind the content. No zebra striping.
     final rowId = rowSemanticsIdentifier;
-    Widget rowBody = Material(
-      color: isSel ? c.stateSelected : (rowTint?.call(row) ?? c.bgSurface),
-      child: InkWell(
-        onTap: onTap == null ? null : () => onTap!(row),
-        overlayColor: ZylvaniStates.overlay(c),
-        child: Container(
-          constraints: BoxConstraints(minHeight: _rowMin),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: c.borderSubtle)),
-          ),
-          child: DefaultTextStyle(
-            style: ZylvaniListDensity.body(t).copyWith(color: c.fg),
-            overflow: TextOverflow.ellipsis,
-            child: Row(
-              children: [
-                if (onSelect != null)
-                  SizedBox(
-                    width: 32,
-                    child: _selectionCheckbox(
-                      checked: isSel,
-                      onChanged: (v) => onSelect!(i, v ?? false),
-                      semanticsLabel:
-                          'Select ${rowSemanticsSummary?.call(row) ?? 'row ${i + 1}'}',
-                      semanticsIdentifier: rowSelectionSemanticsIdentifier,
-                    ),
-                  ),
-                for (final col in _visible(medium))
-                  _cellBox(col, col.cell(context, row)),
-              ],
-            ),
-          ),
+    Widget rowBody = _InteractiveTableRow(
+      selected: isSel,
+      baseColor: rowTint?.call(row) ?? c.bgSurface,
+      minHeight: _rowHeight(context),
+      onTap: onTap == null ? null : () => onTap!(row),
+      child: DefaultTextStyle(
+        style: ZylvaniListDensity.body(t).copyWith(color: c.fg),
+        overflow: TextOverflow.ellipsis,
+        child: Row(
+          children: [
+            if (onSelect != null)
+              SizedBox(
+                width: 32,
+                child: _selectionCheckbox(
+                  checked: isSel,
+                  onChanged: (v) => onSelect!(i, v ?? false),
+                  semanticsLabel:
+                      'Select ${rowSemanticsSummary?.call(row) ?? 'row ${i + 1}'}',
+                  semanticsIdentifier: rowSelectionSemanticsIdentifier,
+                ),
+              ),
+            for (final col in _visible(medium))
+              _cellBox(col, col.cell(context, row)),
+          ],
         ),
       ),
     );
@@ -614,6 +612,93 @@ class ZylvaniDataTableSliver<T> extends StatelessWidget {
         card,
         const SliverToBoxAdapter(child: ListWindowEnd()),
       ],
+    );
+  }
+}
+
+
+class _InteractiveTableRow extends StatefulWidget {
+  const _InteractiveTableRow({
+    required this.selected,
+    required this.baseColor,
+    required this.minHeight,
+    required this.child,
+    this.onTap,
+  });
+
+  final bool selected;
+  final Color baseColor;
+  final double minHeight;
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  State<_InteractiveTableRow> createState() => _InteractiveTableRowState();
+}
+
+class _InteractiveTableRowState extends State<_InteractiveTableRow> {
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final zTheme = ZylvaniTheme.of(context);
+    final sem = zTheme.colors;
+    final c = context.tColors;
+    final interactive = widget.onTap != null;
+    final duration = context.zylvaniDuration(zTheme.motion.fast);
+
+    final Color bg;
+    if (_pressed && interactive) {
+      bg = Color.alphaBlend(
+        sem.accent.withValues(alpha: zTheme.brightness == Brightness.dark ? 0.12 : 0.08),
+        sem.raised,
+      );
+    } else if (widget.selected) {
+      bg = _hovered ? Color.alphaBlend(c.stateHover, c.stateSelected) : c.stateSelected;
+    } else if (_hovered && interactive) {
+      bg = sem.raised;
+    } else {
+      bg = widget.baseColor;
+    }
+
+    return MouseRegion(
+      cursor: interactive ? SystemMouseCursors.click : MouseCursor.defer,
+      onEnter: (_) {
+        if (!_hovered) setState(() => _hovered = true);
+      },
+      onExit: (_) {
+        if (_hovered || _pressed) {
+          setState(() {
+            _hovered = false;
+            _pressed = false;
+          });
+        }
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        onTapDown: interactive ? (_) => setState(() => _pressed = true) : null,
+        onTapUp: interactive ? (_) => setState(() => _pressed = false) : null,
+        onTapCancel: interactive ? () => setState(() => _pressed = false) : null,
+        child: AnimatedContainer(
+          duration: duration,
+          curve: Curves.easeOutCubic,
+          constraints: BoxConstraints(minHeight: widget.minHeight),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          decoration: BoxDecoration(
+            color: bg,
+            border: Border(
+              top: BorderSide(color: c.borderSubtle),
+              left: BorderSide(
+                color: widget.selected ? sem.accent : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
+          child: widget.child,
+        ),
+      ),
     );
   }
 }

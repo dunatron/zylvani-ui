@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/extensions/zylvani_colors.dart';
-import '../../theme/extensions/zylvani_radii.dart';
-import '../../theme/extensions/zylvani_typography.dart';
+import '../../src/theme/zylvani_theme.dart';
+import '../buttons/zylvani_interactive_surface.dart';
 
-/// Single-select chip: selected = bgRaised, fg label, accent border (mock P2-19).
+/// Single-select chip with distinct resting, hover, pressed, selected,
+/// focus-visible, and disabled states driven by [ZylvaniChipTheme].
 class AppSelectableChip extends StatelessWidget {
   const AppSelectableChip({
     super.key,
@@ -12,6 +12,7 @@ class AppSelectableChip extends StatelessWidget {
     required this.selected,
     required this.onSelected,
     this.enabled = true,
+    this.forcedStates,
   });
 
   final Widget label;
@@ -19,37 +20,57 @@ class AppSelectableChip extends StatelessWidget {
   final ValueChanged<bool> onSelected;
   final bool enabled;
 
+  /// Deterministic state overrides for showcase state matrices & tests.
+  final Set<WidgetState>? forcedStates;
+
   @override
   Widget build(BuildContext context) {
-    final colors = context.zylvaniColors;
-    final radii = context.zylvaniRadii;
-    final typography = context.zylvaniTypography;
+    final theme = ZylvaniTheme.of(context);
+    final colors = theme.colors;
+    final chip = theme.chip;
+    final typography = theme.typography;
+    final isDark = theme.brightness == Brightness.dark;
+    final forced = forcedStates ?? const <WidgetState>{};
+    final isDisabled = !enabled || forced.contains(WidgetState.disabled);
+    final isSelected = selected || forced.contains(WidgetState.selected);
 
-    return Material(
-      color: selected ? colors.bgRaised : colors.bgSurface,
-      borderRadius: radii.smAll,
-      child: InkWell(
-        borderRadius: radii.smAll,
-        onTap: !enabled ? null : () => onSelected(!selected),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(
-            borderRadius: radii.smAll,
-            border: Border.all(
-              color: !enabled
-                  ? colors.borderSubtle
-                  : selected
-                  ? colors.accent
-                  : colors.borderStrong,
-            ),
-          ),
-          child: DefaultTextStyle(
-            style: typography.labelSm.copyWith(
-              color: enabled ? colors.fg : colors.fgDisabled,
-            ),
-            child: label,
-          ),
+    final selectedBg = Color.alphaBlend(
+      colors.accent.withValues(alpha: isDark ? 0.16 : 0.10),
+      colors.raised,
+    );
+
+    return ZylvaniInteractiveSurface(
+      enabled: enabled,
+      selected: selected,
+      forcedStates: forcedStates,
+      onTap: enabled ? () => onSelected(!selected) : null,
+      borderRadius: BorderRadius.circular(chip.radius),
+      padding: EdgeInsets.symmetric(
+        horizontal: chip.paddingX,
+        vertical: ((chip.height - 16) / 2).clamp(4.0, 10.0),
+      ),
+      restingColor: colors.surface,
+      hoverColor: colors.raised,
+      pressedColor: Color.alphaBlend(
+        colors.accent.withValues(alpha: isDark ? 0.14 : 0.08),
+        colors.raised,
+      ),
+      selectedColor: selectedBg,
+      disabledColor: colors.muted,
+      restingBorderColor: colors.borderStrong,
+      hoverBorderColor: colors.textMuted,
+      pressedBorderColor: colors.accent,
+      selectedBorderColor: colors.accent,
+      disabledBorderColor: colors.border,
+      pressScale: 0.97,
+      child: DefaultTextStyle(
+        style: typography.labelSm.copyWith(
+          color: isDisabled
+              ? colors.textSubtle
+              : (isSelected ? colors.text : colors.textMuted),
+          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
         ),
+        child: label,
       ),
     );
   }

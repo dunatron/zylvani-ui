@@ -1,18 +1,24 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../foundation/app_icons.dart';
 import '../../foundation/zylvani_layout_size.dart';
+import '../../src/theme/zylvani_theme.dart';
+import '../../src/theme/zylvani_theme_data.dart';
 import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
 import '../../theme/extensions/zylvani_typography.dart';
-import '../../theme/zylvani_tokens.dart';
 import '../layout/zylvani_hit_area.dart';
 import '../layout/zylvani_layout.dart';
 import 'app_button_variant.dart';
 import 'keyboard_focus_ring.dart';
 
-/// Themed button with primary / secondary / ghost / danger / AI variants.
+/// Themed button with primary / secondary / ghost / danger / AI variants,
+/// distinct resting/hover/pressed/focus/disabled states, and smooth
+/// token-driven transitions.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -58,8 +64,6 @@ class AppButton extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// When set, used instead of the size's usual height.
-  /// Prefer [AppButtonSize.compact] (rowCompact / 36) over a 36px
-  /// [minHeight] override for toolbar rows.
   final double? minHeight;
 
   /// Playwright / accessibility walk id (kebab-case), e.g.
@@ -68,13 +72,14 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final zTheme = ZylvaniTheme.of(context);
     final colors = context.zylvaniColors;
     final radii = context.zylvaniRadii;
     final spacing = context.zylvaniSpacing;
     final typography = context.zylvaniTypography;
     final forced = forcedStates ?? const <WidgetState>{};
-    final minHeight = this.minHeight ?? _minHeight(context, spacing);
-    final outer = radii.smAll;
+    final minHeight = this.minHeight ?? _minHeight(context, spacing, zTheme);
+    final outer = BorderRadius.circular(zTheme.button.radius);
 
     Widget face({
       required VoidCallback? tap,
@@ -139,7 +144,11 @@ class AppButton extends StatelessWidget {
     );
   }
 
-  double _minHeight(BuildContext context, ZylvaniSpacing spacing) {
+  double _minHeight(
+    BuildContext context,
+    ZylvaniSpacing spacing,
+    ZylvaniThemeData zTheme,
+  ) {
     final control = switch (size) {
       AppButtonSize.sm => ZylvaniControlSize.sm,
       AppButtonSize.md => ZylvaniControlSize.md,
@@ -147,14 +156,14 @@ class AppButton extends StatelessWidget {
       AppButtonSize.lg => ZylvaniControlSize.lg,
     };
     final visual = switch (size) {
-      AppButtonSize.sm => spacing.controlSm,
-      AppButtonSize.md => spacing.controlMd,
+      AppButtonSize.sm => zTheme.button.heightSm,
+      AppButtonSize.md => zTheme.button.heightMd,
       AppButtonSize.compact => spacing.rowCompact,
-      AppButtonSize.lg => spacing.controlLg,
+      AppButtonSize.lg => zTheme.button.heightLg,
     };
     final touch = context.zylvaniTouchInput;
     final height = touch
-        ? context.zylvaniWindowLayout.controlHeight(control)
+        ? math.max(visual, context.zylvaniWindowLayout.controlHeight(control))
         : visual;
     if (context.zylvaniWindowLayout.isCompact &&
         height < kZylvaniCompactHitArea) {
@@ -164,7 +173,7 @@ class AppButton extends StatelessWidget {
   }
 }
 
-class _ButtonFace extends StatelessWidget {
+class _ButtonFace extends StatefulWidget {
   const _ButtonFace({
     required this.label,
     required this.spoken,
@@ -208,72 +217,158 @@ class _ButtonFace extends StatelessWidget {
   final String? semanticsIdentifier;
 
   @override
-  Widget build(BuildContext context) {
-    final isLoading = loading;
-    final disabled =
-        forced.contains(WidgetState.disabled) ||
-        (onPressed == null && !isLoading);
-    final enabled = !disabled;
-    final hovered = forced.contains(WidgetState.hovered);
-    final pressed = forced.contains(WidgetState.pressed);
-    final showFocus = forced.contains(WidgetState.focused);
+  State<_ButtonFace> createState() => _ButtonFaceState();
+}
 
-    final (bg, fg, border) = switch (variant) {
+class _ButtonFaceState extends State<_ButtonFace> {
+  bool _hovered = false;
+  bool _pressed = false;
+  bool _focused = false;
+
+  void _trigger() {
+    if (widget.loading || widget.onPressed == null) return;
+    if (widget.forced.contains(WidgetState.disabled)) return;
+    widget.onPressed?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final zTheme = ZylvaniTheme.of(context);
+    final sem = zTheme.colors;
+    final colors = widget.colors;
+    final spacing = widget.spacing;
+    final typography = widget.typography;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final isDark = zTheme.brightness == Brightness.dark;
+
+    final isLoading = widget.loading;
+    final disabled =
+        widget.forced.contains(WidgetState.disabled) ||
+        (widget.onPressed == null && !isLoading);
+    final enabled = !disabled && !isLoading;
+    final hovered =
+        enabled && (_hovered || widget.forced.contains(WidgetState.hovered));
+    final pressed =
+        enabled && (_pressed || widget.forced.contains(WidgetState.pressed));
+    final showFocus =
+        widget.forced.contains(WidgetState.focused) || (_focused && enabled);
+
+    // Distinct resting -> hover -> pressed -> disabled surface & border tones
+    // for every variant.
+    final (Color bg, Color fg, Color? border) = switch (widget.variant) {
       AppButtonVariant.primary => (
-        enabled
-            ? (hovered || pressed ? colors.bgInverseHover : colors.bgInverse)
-            : colors.bgMuted,
-        enabled ? colors.fgInverse : colors.fgDisabled,
-        null as Color?,
+        disabled
+            ? colors.bgMuted
+            : pressed
+                ? Color.alphaBlend(
+                    colors.fgInverse.withValues(alpha: isDark ? 0.14 : 0.12),
+                    colors.bgInverseHover,
+                  )
+                : hovered
+                    ? colors.bgInverseHover
+                    : colors.bgInverse,
+        disabled ? colors.fgDisabled : colors.fgInverse,
+        null,
       ),
       AppButtonVariant.secondary => (
-        colors.bgSurface,
-        enabled ? colors.fg : colors.fgDisabled,
-        enabled ? colors.borderStrong : colors.border,
+        disabled
+            ? colors.bgMuted
+            : pressed
+                ? Color.alphaBlend(
+                    sem.accent.withValues(alpha: isDark ? 0.10 : 0.08),
+                    sem.raised,
+                  )
+                : hovered
+                    ? sem.raised
+                    : colors.bgSurface,
+        disabled ? colors.fgDisabled : colors.fg,
+        disabled
+            ? colors.border
+            : pressed
+                ? sem.accent
+                : hovered
+                    ? sem.textMuted
+                    : colors.borderStrong,
       ),
       AppButtonVariant.ghost => (
-        Colors.transparent,
-        enabled ? colors.fg : colors.fgDisabled,
+        disabled
+            ? Colors.transparent
+            : pressed
+                ? Color.alphaBlend(sem.text.withValues(alpha: isDark ? 0.12 : 0.08), colors.stateHover)
+                : hovered
+                    ? colors.stateHover
+                    : Colors.transparent,
+        disabled
+            ? colors.fgDisabled
+            : (hovered || pressed ? colors.fg : colors.fgMuted),
         null,
       ),
       AppButtonVariant.danger => (
-        enabled ? colors.danger : colors.bgMuted,
-        enabled ? colors.fgOnAccent : colors.fgDisabled,
+        disabled
+            ? colors.bgMuted
+            : pressed
+                ? Color.alphaBlend(
+                    Colors.black.withValues(alpha: 0.18),
+                    colors.danger,
+                  )
+                : hovered
+                    ? Color.alphaBlend(
+                        Colors.white.withValues(alpha: isDark ? 0.10 : 0.08),
+                        colors.danger,
+                      )
+                    : colors.danger,
+        disabled ? colors.fgDisabled : colors.fgOnAccent,
         null,
       ),
       AppButtonVariant.dangerQuiet => (
-        colors.bgSurface,
-        enabled ? colors.dangerFg : colors.fgDisabled,
-        enabled ? colors.dangerBorder : colors.border,
+        disabled
+            ? colors.bgSurface
+            : pressed
+                ? Color.alphaBlend(
+                    colors.danger.withValues(alpha: 0.14),
+                    colors.dangerSoft,
+                  )
+                : hovered
+                    ? colors.dangerSoft
+                    : colors.bgSurface,
+        disabled ? colors.fgDisabled : colors.dangerFg,
+        disabled
+            ? colors.border
+            : (hovered || pressed ? colors.danger : colors.dangerBorder),
       ),
       AppButtonVariant.ai => (
-        enabled ? colors.bgSurface : colors.bgMuted,
-        enabled ? colors.fg : colors.fgDisabled,
-        colors.border,
+        disabled
+            ? colors.bgMuted
+            : pressed
+                ? Color.alphaBlend(
+                    colors.ai.withValues(alpha: 0.14),
+                    sem.raised,
+                  )
+                : hovered
+                    ? sem.raised
+                    : colors.bgSurface,
+        disabled ? colors.fgDisabled : colors.fg,
+        disabled ? colors.border : (hovered || pressed ? colors.ai : colors.border),
       ),
     };
 
-    // Horizontal pad only. Vertical pad + a token-height maxHeight
-    // clipped descenders on outlined faces (border painted on the
-    // 32px box, 8+8 pad left 16px for a 20px line). minHeight is the
-    // token floor; the label is centred in that box with its full
-    // line height.
-    final padding = iconOnly
+    final densityPadX = zTheme.button.paddingX;
+    final padding = widget.iconOnly
         ? EdgeInsets.zero
-        : switch (size) {
+        : switch (widget.size) {
             AppButtonSize.sm => EdgeInsets.symmetric(
-              horizontal: spacing.s3,
+              horizontal: (densityPadX * 0.75).roundToDouble(),
             ),
             AppButtonSize.md || AppButtonSize.compact => EdgeInsets.symmetric(
-              horizontal: label.isEmpty ? spacing.s2 : spacing.s4,
+              horizontal: widget.label.isEmpty ? spacing.s2 : densityPadX,
             ),
             AppButtonSize.lg => EdgeInsets.symmetric(
-              horizontal: spacing.s6,
+              horizontal: (densityPadX * 1.35).roundToDouble(),
             ),
           };
 
     final textStyle = typography.buttonLabel(
-      switch (size) {
+      switch (widget.size) {
         AppButtonSize.sm => typography.labelSm,
         AppButtonSize.md || AppButtonSize.compact => typography.bodyStrong,
         AppButtonSize.lg => typography.title,
@@ -281,55 +376,67 @@ class _ButtonFace extends StatelessWidget {
       color: fg,
     );
 
-    final iconSize = switch (size) {
+    final iconSize = switch (widget.size) {
       AppButtonSize.sm => 14.0,
       AppButtonSize.md || AppButtonSize.compact => 16.0,
       AppButtonSize.lg => 18.0,
     };
-    final iconColor = variant == AppButtonVariant.ai && enabled
+    final iconColor = widget.variant == AppButtonVariant.ai && !disabled
         ? colors.ai
         : fg;
 
     final child = Row(
-      mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
+      mainAxisSize: widget.expanded ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (isLoading && (iconWidget != null || icon != null || label.isEmpty))
+        if (isLoading &&
+            (widget.iconWidget != null ||
+                widget.icon != null ||
+                widget.label.isEmpty))
           Padding(
-            padding: EdgeInsets.only(right: label.isEmpty ? 0 : spacing.s2),
+            padding: EdgeInsets.only(
+              right: widget.label.isEmpty ? 0 : spacing.s2,
+            ),
             child: SizedBox(
               width: iconSize,
               height: iconSize,
               child: CircularProgressIndicator(strokeWidth: 2, color: fg),
             ),
           )
-        else if (iconWidget != null) ...[
+        else if (widget.iconWidget != null) ...[
           SizedBox(
             width: iconSize,
             height: iconSize,
             child: IconTheme(
               data: IconThemeData(color: iconColor, size: iconSize),
-              child: Center(child: iconWidget),
+              child: Center(child: widget.iconWidget),
             ),
           ),
-          if (label.isNotEmpty) SizedBox(width: spacing.s2),
-        ] else if (icon != null) ...[
-          Icon(icon, size: iconSize, color: iconColor),
-          if (label.isNotEmpty) SizedBox(width: spacing.s2),
+          if (widget.label.isNotEmpty) SizedBox(width: spacing.s2),
+        ] else if (widget.icon != null) ...[
+          Icon(widget.icon, size: iconSize, color: iconColor),
+          if (widget.label.isNotEmpty) SizedBox(width: spacing.s2),
         ],
-        if (label.isNotEmpty)
-          ExcludeSemantics(
-            // The outer Semantics label is the spoken name. The visible
-            // Text would otherwise double "Edit" / "Discard".
-            excluding: spoken.isNotEmpty,
-            child: Text(label, style: textStyle),
+        if (widget.label.isNotEmpty)
+          Flexible(
+            child: ExcludeSemantics(
+              excluding: widget.spoken.isNotEmpty,
+              child: Text(
+                widget.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textStyle,
+              ),
+            ),
           ),
       ],
     );
-    // v2.2: a loading button keeps its width and label. Without an icon slot
-    // to swap, progress runs as a 2px bar along the bottom edge.
+
     final barLoading =
-        isLoading && iconWidget == null && icon == null && label.isNotEmpty;
+        isLoading &&
+        widget.iconWidget == null &&
+        widget.icon == null &&
+        widget.label.isNotEmpty;
     final content = barLoading
         ? Stack(
             alignment: Alignment.center,
@@ -350,94 +457,96 @@ class _ButtonFace extends StatelessWidget {
           )
         : child;
 
-    final fill =
-        variant == AppButtonVariant.dangerQuiet &&
-            enabled &&
-            (hovered || pressed)
-        ? colors.dangerSoft
-        : bg;
-    final radius = square ? BorderRadius.zero : radii.smAll;
-    // Focus: ring only ([KeyboardFocusRing]). Never accent / soft fill.
-    final overlay = switch (variant) {
-      AppButtonVariant.dangerQuiet => WidgetStateProperty.resolveWith((
-        states,
-      ) {
-        if (states.contains(WidgetState.pressed) ||
-            states.contains(WidgetState.hovered)) {
-          return colors.dangerSoft;
-        }
-        if (states.contains(WidgetState.focused)) {
-          return Colors.transparent;
-        }
-        return null;
-      }),
-      // Opaque inverse hover — not ZylvaniStates.overlay (stateHover).
-      AppButtonVariant.primary => WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.disabled)) return null;
-        if (states.contains(WidgetState.pressed) ||
-            states.contains(WidgetState.hovered)) {
-          return colors.bgInverseHover;
-        }
-        if (states.contains(WidgetState.focused)) {
-          return Colors.transparent;
-        }
-        return null;
-      }),
-      AppButtonVariant.secondary ||
-      AppButtonVariant.ghost ||
-      AppButtonVariant.danger ||
-      AppButtonVariant.ai => ZylvaniStates.overlay(colors),
-    };
+    final radius = widget.square
+        ? BorderRadius.zero
+        : BorderRadius.circular(zTheme.button.radius);
+    final duration = reducedMotion ? Duration.zero : zTheme.motion.fast;
+    final scale = (pressed && !reducedMotion && !widget.square) ? 0.985 : 1.0;
 
-    final button = Semantics(
-      button: true,
-      enabled: enabled && !isLoading,
-      label: spoken,
-      identifier: semanticsIdentifier,
-      // InkWell supplies tap/focus. Do not exclude it — that dropped
-      // the button action (Fix chevron, Edit). The visible Text is
-      // excluded above when [spoken] is set, so the name is not doubled.
-      liveRegion: isLoading,
-      child: Material(
-        color: fill,
-        borderRadius: radius,
-        child: InkWell(
-          onTap: isLoading || disabled ? null : onPressed,
-          focusNode: focusNode,
+    final faceSurface = AnimatedScale(
+      scale: scale,
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      child: AnimatedContainer(
+        duration: duration,
+        curve: Curves.easeOutCubic,
+        constraints: BoxConstraints(
+          minHeight: widget.minHeight,
+          minWidth: widget.iconOnly ? widget.minHeight : 0,
+        ),
+        padding: padding,
+        alignment: widget.expanded || widget.iconOnly ? Alignment.center : null,
+        decoration: BoxDecoration(
+          color: bg,
           borderRadius: radius,
-          splashFactory: NoSplash.splashFactory,
-          splashColor: Colors.transparent,
-          highlightColor: Colors.transparent,
-          focusColor: Colors.transparent,
-          hoverColor: context.zylvaniHoverEnabled ? null : Colors.transparent,
-          overlayColor: overlay,
-          child: Container(
-            constraints: iconOnly
-                ? BoxConstraints.tightFor(
-                    width: minHeight,
-                    height: minHeight,
+          border: border == null ? null : Border.all(color: border),
+        ),
+        foregroundDecoration:
+            isDark &&
+                    !disabled &&
+                    (widget.variant == AppButtonVariant.secondary ||
+                        widget.variant == AppButtonVariant.ai)
+                ? BoxDecoration(
+                    borderRadius: radius,
+                    border: Border(
+                      top: BorderSide(
+                        color: zTheme.elevation.topHighlight,
+                        width: 1,
+                      ),
+                    ),
                   )
-                : BoxConstraints(minHeight: minHeight),
-            padding: padding,
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: border != null ? Border.all(color: border) : null,
-            ),
-            child: Align(
-              alignment: Alignment.center,
-              widthFactor: 1,
-              heightFactor: 1,
-              child: content,
-            ),
-          ),
+                : null,
+        child: content,
+      ),
+    );
+
+    final interactive = FocusableActionDetector(
+      enabled: enabled,
+      focusNode: widget.focusNode,
+      onShowHoverHighlight: (v) {
+        if (_hovered != v) setState(() => _hovered = v);
+      },
+      onShowFocusHighlight: (v) {
+        if (_focused != v) setState(() => _focused = v);
+      },
+      mouseCursor: enabled
+          ? SystemMouseCursors.click
+          : (isLoading
+              ? SystemMouseCursors.progress
+              : SystemMouseCursors.forbidden),
+      shortcuts: const <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+        SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+      },
+      actions: <Type, Action<Intent>>{
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            _trigger();
+            return null;
+          },
+        ),
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: enabled ? _trigger : null,
+        onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
+        onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
+        onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
+        child: KeyboardFocusRing(
+          radius: radius,
+          forced: showFocus,
+          child: faceSurface,
         ),
       ),
     );
 
-    return KeyboardFocusRing(
-      radius: radius,
-      forced: showFocus,
-      child: button,
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: widget.spoken,
+      identifier: widget.semanticsIdentifier,
+      liveRegion: isLoading,
+      child: interactive,
     );
   }
 }

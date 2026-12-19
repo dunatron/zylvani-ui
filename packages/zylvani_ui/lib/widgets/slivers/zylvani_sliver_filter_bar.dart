@@ -62,15 +62,17 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
     final radii = theme.radii;
     final type = theme.typography;
     final bg = backgroundColor ?? sliverTheme.pinnedBarBackground;
+    final duration = context.zylvaniDuration(theme.motion.base);
 
-    final hasSearch = showSearch && (onSearchChanged != null || searchController != null);
+    final hasSearch =
+        showSearch && (onSearchChanged != null || searchController != null);
 
     // Build the search field once outside conditional wrappers so its Element
     // identity stays stable across scroll offsets.
     final Widget? searchField = hasSearch
         ? SizedBox(
             width: searchWidth,
-            height: 36,
+            height: theme.input.height.clamp(32.0, 44.0),
             child: TextField(
               key: searchFieldKey,
               controller: searchController,
@@ -123,9 +125,9 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
           padX = math.max(baseGutter, (width - maxWidth!) / 2);
         }
 
+        final scrolled = constraints.scrollOffset > 0;
         final showBorder =
-            alwaysShowBorder ||
-            (showBorderOnScroll && constraints.scrollOffset > 0);
+            alwaysShowBorder || (showBorderOnScroll && scrolled);
 
         final body =
             child ??
@@ -158,16 +160,27 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
         final bar = Material(
           color: bg,
           clipBehavior: Clip.none,
-          child: DecoratedBox(
+          child: AnimatedContainer(
             key: borderKey,
-            position: DecorationPosition.foreground,
+            duration: duration,
+            curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
-              border: showBorder
-                  ? Border(bottom: BorderSide(color: sliverTheme.borderColor))
-                  : null,
+              color: bg,
+              border: Border(
+                bottom: BorderSide(
+                  color: showBorder
+                      ? sliverTheme.borderColor
+                      : Colors.transparent,
+                ),
+              ),
+              boxShadow: (pinned && scrolled && showBorder)
+                  ? theme.elevation.e1
+                  : const [],
             ),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: sliverTheme.pinnedBarHeight),
+              constraints: BoxConstraints(
+                minHeight: sliverTheme.pinnedBarHeight,
+              ),
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: padX, vertical: 8),
                 child: body,

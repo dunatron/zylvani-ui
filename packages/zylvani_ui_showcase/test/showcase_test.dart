@@ -83,10 +83,36 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
 
-    // Switch to Controls & Data tab
+    // Switch to Controls & Data tab (contains indeterminate Loading button)
     await tester.tap(find.byKey(const ValueKey('showcase-tab-controls')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('Buttons Matrix'), findsOneWidget);
     expect(find.text('ZylvaniDataTable'), findsOneWidget);
+  });
+
+  testWidgets('States & Motion section renders state matrix & playground without overflow', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final t = ZylvaniThemeData.monoDark();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: t.toMaterialTheme(),
+        home: const Scaffold(
+          body: ZylvaniDesignSystemPage(
+            initialSection: ZylvaniShowcaseSection.statesMotion,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Interactive States & Motion'), findsOneWidget);
+    expect(find.text('State Matrix'), findsOneWidget);
+    expect(find.text('Motion & Transition Playground'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
