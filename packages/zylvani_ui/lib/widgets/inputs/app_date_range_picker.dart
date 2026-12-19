@@ -104,6 +104,9 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
   final FocusNode _triggerFocusNode = FocusNode(
     debugLabel: 'AppDateRangePickerTrigger',
   );
+  final FocusScopeNode _overlayFocusScope = FocusScopeNode(
+    debugLabel: 'AppDateRangePickerOverlay',
+  );
 
   bool _isOpen = false;
   late DateTime _visibleMonth;
@@ -121,6 +124,7 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
   @override
   void dispose() {
     _triggerFocusNode.dispose();
+    _overlayFocusScope.dispose();
     super.dispose();
   }
 
@@ -145,6 +149,11 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
       _hoveredDay = null;
     });
     _portalController.show();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _isOpen) {
+        _overlayFocusScope.requestFocus();
+      }
+    });
   }
 
   void _close({bool returnFocus = true}) {
@@ -371,6 +380,7 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
           targetAnchor: Alignment.bottomLeft,
           followerAnchor: Alignment.topLeft,
           child: FocusScope(
+            node: _overlayFocusScope,
             autofocus: true,
             onKeyEvent: _handleOverlayKey,
             child: FocusTraversalGroup(

@@ -56,6 +56,102 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
     end: DateTime.now(),
   );
   final Set<int> _v2TableSelected = {0};
+  // v0.12.0 Tier 2 Product Widgets state
+  List<AppLogEntry> _demoLogs = [
+    AppLogEntry(
+      timestamp: DateTime(2026, 12, 20, 9, 41, 12, 104),
+      level: AppLogLevel.info,
+      source: 'compiler',
+      message: 'Deterministic context graph compiled in 38 ms (14 modules)',
+    ),
+    AppLogEntry(
+      timestamp: DateTime(2026, 12, 20, 9, 41, 13, 482),
+      level: AppLogLevel.debug,
+      source: 'edge',
+      message: 'Warm cache hit for token bundle zylvani-v0.12.0',
+    ),
+    AppLogEntry(
+      timestamp: DateTime(2026, 12, 20, 9, 41, 15, 92),
+      level: AppLogLevel.warn,
+      source: 'media',
+      message: 'Transcode queue depth reached 85% on eu-central worker',
+    ),
+    AppLogEntry(
+      timestamp: DateTime(2026, 12, 20, 9, 41, 17, 619),
+      level: AppLogLevel.error,
+      source: 'vault',
+      message: 'Key rotation dry-run rejected expired signing lease',
+    ),
+  ];
+  List<AppKanbanLane<String>> _kanbanLanes = const [
+    AppKanbanLane<String>(
+      id: 'queued',
+      title: 'Queued',
+      wipLimit: 3,
+      cards: [
+        AppKanbanCard<String>(
+          id: 'k1',
+          title: 'Token parity check',
+          subtitle: 'Verify light + dark WCAG contrast',
+          badge: 'Design',
+          assignee: 'Aria',
+          data: 'k1',
+        ),
+        AppKanbanCard<String>(
+          id: 'k2',
+          title: 'Waveform scrub physics',
+          subtitle: 'Add keyboard arrow seek',
+          badge: 'Media',
+          assignee: 'Soren',
+          data: 'k2',
+        ),
+      ],
+    ),
+    AppKanbanLane<String>(
+      id: 'active',
+      title: 'In Progress',
+      wipLimit: 1,
+      cards: [
+        AppKanbanCard<String>(
+          id: 'k3',
+          title: 'Build diff split view',
+          subtitle: 'Align hunk rows cleanly',
+          badge: 'Build',
+          assignee: 'Mina',
+          data: 'k3',
+        ),
+        AppKanbanCard<String>(
+          id: 'k4',
+          title: 'Vault secret rotation',
+          subtitle: 'Live strength meter tokens',
+          badge: 'Vault',
+          assignee: 'Kael',
+          data: 'k4',
+        ),
+      ],
+    ),
+    AppKanbanLane<String>(
+      id: 'done',
+      title: 'Shipped',
+      cards: [
+        AppKanbanCard<String>(
+          id: 'k5',
+          title: 'Warm Obsidian v0.12',
+          subtitle: 'Tier 2 product widgets',
+          badge: 'Release',
+          assignee: 'Team',
+          data: 'k5',
+        ),
+      ],
+    ),
+  ];
+  bool _mediaPlaying = false;
+  Duration _mediaPosition = const Duration(minutes: 1, seconds: 42);
+  static const Duration _mediaDuration = Duration(minutes: 4, seconds: 30);
+  double _mediaSpeed = 1.0;
+  bool _mediaMuted = false;
+  int _kanbanSeq = 6;
+
   static const List<({String name, String region, String status, String latency})>
       _v2TableRows = [
     (name: 'edge-gateway-01', region: 'ap-southeast', status: 'Healthy', latency: '14 ms'),
@@ -1667,6 +1763,317 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                 ),
               ],
             ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+        // ── Tier 2 Product Widgets (v0.12.0) ────────────────────────────────
+        Padding(
+          padding: const EdgeInsets.only(top: 28, bottom: 12),
+          child: Text(
+            'Tier 2 Product Widgets (v0.12.0)',
+            style: type.heading.copyWith(color: colors.text),
+          ),
+        ),
+        // 1. AppDiffViewer
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'AppDiffViewer (Zylvani Build)',
+                style: type.title.copyWith(color: colors.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Unified & split diff viewer with stats pills, tabular line numbers, semantic tints, and zero-width-jump Copy Patch.',
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              AppDiffViewer.fromPatch(
+                filePath: 'packages/zylvani_build/lib/compiler/graph.dart',
+                patch: '''@@ -14,6 +14,7 @@ class ContextGraph {
+   final Map<String, ModuleNode> nodes;
+-  final bool allowCycles;
++  final bool deterministicOrder;
++  final int maxDepth;
+ 
+   List<String> resolveOrder() {
+-    return nodes.keys.toList();
++    return (nodes.keys.toList()..sort());
+   }
+ }''',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        // 2. AppLogViewer
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'AppLogViewer (Build & Desk)',
+                style: type.title.copyWith(color: colors.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Streaming monospace log console with severity pills, search filter, timestamp/follow toggles, and copy/clear actions.',
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              AppLogViewer(
+                title: 'Build Worker Stream',
+                height: 220,
+                entries: _demoLogs,
+                onClear: () => setState(() => _demoLogs = []),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        // 3. AppJsonInspector
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'AppJsonInspector (Build & Desk)',
+                style: type.title.copyWith(color: colors.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Interactive collapsible JSON tree with semantic type colors, Expand/Collapse All, search highlight, and click-to-copy.',
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              const AppJsonInspector(
+                title: 'Deployment Manifest',
+                data: {
+                  'service': 'zylvani-desk',
+                  'version': '0.12.0',
+                  'healthy': true,
+                  'replicas': 3,
+                  'rollbackTarget': null,
+                  'regions': ['ap-southeast', 'us-west', 'eu-central'],
+                  'metrics': {
+                    'p95LatencyMs': 18.4,
+                    'uptimePct': 99.98,
+                  },
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        // 4. AppKanbanBoard
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'AppKanbanBoard (Desk & Build)',
+                style: type.title.copyWith(color: colors.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Multi-lane Kanban board with WIP limit warnings, drag-and-drop moves, quick-advance buttons, and per-lane add action.',
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              AppKanbanBoard<String>(
+                lanes: _kanbanLanes,
+                onCardMoved: (card, fromId, toId) {
+                  setState(() {
+                    _kanbanLanes = _kanbanLanes.map((lane) {
+                      if (lane.id == fromId) {
+                        return AppKanbanLane<String>(
+                          id: lane.id,
+                          title: lane.title,
+                          wipLimit: lane.wipLimit,
+                          accentColor: lane.accentColor,
+                          cards: lane.cards.where((c) => c.id != card.id).toList(),
+                        );
+                      }
+                      if (lane.id == toId) {
+                        return AppKanbanLane<String>(
+                          id: lane.id,
+                          title: lane.title,
+                          wipLimit: lane.wipLimit,
+                          accentColor: lane.accentColor,
+                          cards: [...lane.cards, card],
+                        );
+                      }
+                      return lane;
+                    }).toList();
+                  });
+                },
+                onAddCard: (laneId) {
+                  final id = 'k${_kanbanSeq++}';
+                  setState(() {
+                    _kanbanLanes = _kanbanLanes.map((lane) {
+                      if (lane.id != laneId) return lane;
+                      return AppKanbanLane<String>(
+                        id: lane.id,
+                        title: lane.title,
+                        wipLimit: lane.wipLimit,
+                        accentColor: lane.accentColor,
+                        cards: [
+                          ...lane.cards,
+                          AppKanbanCard<String>(
+                            id: id,
+                            title: 'New task #$id',
+                            subtitle: 'Added interactively',
+                            badge: 'New',
+                            data: id,
+                          ),
+                        ],
+                      );
+                    }).toList();
+                  });
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        // 5. Real Data-Viz Charts
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Data-Viz Charts — Bar, Area & Donut',
+                style: type.title.copyWith(color: colors.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'RepaintBoundary-isolated CustomPaint charts with hover scrub guides, dynamic readouts, and tabular numerals.',
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              const AppBarChart(
+                seriesLabels: ['Build', 'Deploy'],
+                data: [
+                  AppBarChartDatum(label: 'Mon', values: [42, 28]),
+                  AppBarChartDatum(label: 'Tue', values: [58, 41]),
+                  AppBarChartDatum(label: 'Wed', values: [64, 52]),
+                  AppBarChartDatum(label: 'Thu', values: [49, 37]),
+                  AppBarChartDatum(label: 'Fri', values: [76, 61]),
+                ],
+              ),
+              const SizedBox(height: 24),
+              const AppAreaChart(
+                labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                series: [
+                  AppAreaSeries(name: 'Requests/s', values: [120, 145, 290, 410, 365, 280]),
+                  AppAreaSeries(name: 'Cache Hits', values: [98, 128, 255, 370, 330, 250]),
+                ],
+              ),
+              const SizedBox(height: 24),
+              const AppDonutChart(
+                centerLabel: 'Workloads',
+                slices: [
+                  AppDonutSlice(label: 'Zylvani Build', value: 48),
+                  AppDonutSlice(label: 'Zylvani Desk', value: 27),
+                  AppDonutSlice(label: 'Zylvani Media', value: 15),
+                  AppDonutSlice(label: 'Zylvani Vault', value: 10),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        // 6. AppMarkdownEditor
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'AppMarkdownEditor (Desk & Build)',
+                style: type.title.copyWith(color: colors.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Write / Preview / Split toolbar editor with selection-aware formatting buttons and a built-in zero-dependency Markdown preview.',
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              const AppMarkdownEditor(
+                initialMode: AppMarkdownMode.split,
+                initialValue: '''## Release Notes v0.12.0
+
+Shipped **Tier 2** product widgets with *Warm Obsidian* parity:
+- `AppDiffViewer` & `AppLogViewer`
+- `AppJsonInspector` & `AppKanbanBoard`
+> Every painter is wrapped in `RepaintBoundary`.''',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        // 7. AppSecretField
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'AppSecretField (Vault & Desk)',
+                style: type.title.copyWith(color: colors.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Masked secret input with Reveal/Hide toggle, zero-width-jump Copy, key generator trigger, and live strength meter.',
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              AppSecretField(
+                label: 'Production Signing Key',
+                initialValue: 'zv_live_9f8a7b6c5d4e3f2a1b0c9d8e!',
+                showStrengthMeter: true,
+                onGenerate: () => 'zv_live_${DateTime.now().millisecondsSinceEpoch}X9!kQ',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        // 8. AppMediaTransport
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'AppMediaTransport (Zylvani Media)',
+                style: type.title.copyWith(color: colors.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Playback transport bar with interactive waveform scrubber, tabular duration, speed cycle pill, mute toggle, and sync status badge.',
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              AppMediaTransport(
+                title: 'Studio Session — Master Take 04.wav',
+                subtitle: '48 kHz · 24-bit · Stereo',
+                duration: _mediaDuration,
+                position: _mediaPosition,
+                isPlaying: _mediaPlaying,
+                playbackSpeed: _mediaSpeed,
+                isMuted: _mediaMuted,
+                syncStatus: AppMediaSyncStatus.onDevice,
+                onPlayPause: () => setState(() => _mediaPlaying = !_mediaPlaying),
+                onSeek: (pos) => setState(() => _mediaPosition = pos),
+                onSpeedChanged: (spd) => setState(() => _mediaSpeed = spd),
+                onMuteToggled: () => setState(() => _mediaMuted = !_mediaMuted),
+              ),
+            ],
+          ),
+        ),
+
+            ],
           ),
         ),
       ],
