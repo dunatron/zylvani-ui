@@ -47,7 +47,7 @@ class _AppCheckboxTileState extends State<AppCheckboxTile> {
     final isDark = theme.brightness == Brightness.dark;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final duration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
     final interactive = widget.enabled && widget.onChanged != null;
 
     final hoverBg = colors.text.withValues(alpha: isDark ? 0.05 : 0.04);
@@ -203,7 +203,7 @@ class _AppSwitchTileState extends State<AppSwitchTile> {
     final isDark = theme.brightness == Brightness.dark;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final duration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
     final interactive = widget.enabled && widget.onChanged != null;
 
     final hoverBg = colors.text.withValues(alpha: isDark ? 0.05 : 0.04);

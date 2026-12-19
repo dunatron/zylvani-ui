@@ -67,7 +67,7 @@ class _AppSegmentedBarState extends State<AppSegmentedBar> {
     final colors = theme.colors;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 220);
+        : ZylvaniPrimitiveMotion.normal;
 
     final total = widget.segments.fold<double>(0.0, (sum, s) => sum + s.value);
 

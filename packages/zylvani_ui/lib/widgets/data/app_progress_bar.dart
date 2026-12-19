@@ -126,7 +126,7 @@ class _AppProgressBarState extends State<AppProgressBar>
                             child: AnimatedContainer(
                               duration: reducedMotion
                                   ? Duration.zero
-                                  : const Duration(milliseconds: 220),
+                                  : ZylvaniPrimitiveMotion.normal,
                               curve: ZylvaniPrimitiveMotion.emphasizedCurve,
                               width: constraints.maxWidth * clamped,
                               height: widget.height,

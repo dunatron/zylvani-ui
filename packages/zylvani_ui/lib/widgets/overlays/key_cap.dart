@@ -26,6 +26,7 @@ class KeyCapPart {
 /// arrow, command or shift. Those are missing in the web fonts and render as
 /// a crossed box. Use an icon ([KeyCap.enter], [KeyCap.command], arrows) or a
 /// word (`Esc`, `Ctrl`, `Shift`, `Enter`). Letters and punctuation are fine.
+@Deprecated('Use AppKbd instead; will be removed in v1.0.0.')
 class KeyCap extends StatelessWidget {
   const KeyCap({super.key, required this.parts, this.onTap});
 

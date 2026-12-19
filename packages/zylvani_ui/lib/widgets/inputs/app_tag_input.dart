@@ -84,7 +84,7 @@ class _AppTagInputState extends State<AppTagInput> {
     final isDark = theme.brightness == Brightness.dark;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final duration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
 
     final focused = _focusNode.hasFocus;
     final atLimit =

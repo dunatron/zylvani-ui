@@ -11,6 +11,7 @@ import 'inline_alert_tone.dart';
 
 enum InlineAlertLayout { standard, compact }
 
+@Deprecated('Use AppBanner or AppInlineNotice instead; will be removed in v1.0.0.')
 class InlineAlert extends StatelessWidget {
   const InlineAlert({
     super.key,

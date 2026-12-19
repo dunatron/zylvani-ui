@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../src/theme/zylvani_tokens.g.dart';
 import 'package:flutter/services.dart';
 
 import '../../foundation/app_icons.dart';
@@ -76,7 +77,7 @@ class _ZylvaniSliverSectionState extends State<ZylvaniSliverSection>
     _controller = AnimationController(
       vsync: this,
       value: _expanded ? 1.0 : 0.0,
-      duration: const Duration(milliseconds: 180),
+      duration: ZylvaniPrimitiveMotion.fast,
     )..addStatusListener((status) {
         if (mounted &&
             (status == AnimationStatus.dismissed ||

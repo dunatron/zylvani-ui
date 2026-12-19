@@ -51,6 +51,7 @@ class AppBreadcrumbItem {
 
 /// Slash-separated breadcrumb trail. A crumb with [AppBreadcrumbItem.onTap]
 /// is a link. The last crumb without a tap is the current page.
+@Deprecated('Use AppBreadcrumb instead; will be removed in v1.0.0.')
 class AppBreadcrumbs extends StatefulWidget {
   const AppBreadcrumbs({
     super.key,

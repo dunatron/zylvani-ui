@@ -5,6 +5,7 @@ import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../../theme/zylvani_tokens.dart';
 import '../../theme/tokens/severity_colors.dart';
+import '../buttons/zylvani_interactive_surface.dart';
 import 'tone_glyph.dart';
 
 /// Compact badge. Sentence case, with a glyph when a tone is supplied.
@@ -115,17 +116,16 @@ class AppBadge extends StatelessWidget {
       return Semantics(label: spoken, excludeSemantics: true, child: child);
     }
 
-    return Semantics(
-      button: true,
-      label: spoken,
-      excludeSemantics: true,
-      // The exclusion drops the child InkWell actions; keep tap on the node.
+    return ZylvaniInteractiveSurface(
       onTap: onTap,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radii.xsAll,
-        child: child,
-      ),
+      borderRadius: radii.xsAll,
+      borderWidth: 0,
+      restingColor: Colors.transparent,
+      hoverColor: themeColors.stateHover,
+      pressedColor: themeColors.stateHover,
+      semanticLabel: spoken,
+      semanticButton: true,
+      child: child,
     );
   }
 }

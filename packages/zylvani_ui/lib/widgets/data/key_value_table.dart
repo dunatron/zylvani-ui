@@ -16,6 +16,7 @@ import '../layout/zylvani_layout.dart';
 import '../typography/app_text.dart';
 import 'copy_icon_button.dart';
 
+@Deprecated('Use AppKeyValueList instead; will be removed in v1.0.0.')
 class KeyValueTable extends StatelessWidget {
   const KeyValueTable({
     super.key,

@@ -116,7 +116,7 @@ class AddFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.zylvaniColors;
     final type = context.zylvaniTypography;
-    final chip = CustomPaint(
+    final chip = RepaintBoundary(child: CustomPaint(
       painter: _DashedRRectPainter(color: colors.borderStrong),
       child: SizedBox(
         height: 28,
@@ -135,7 +135,7 @@ class AddFilterChip extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
     if (onPressed == null) return chip;
     return InkWell(
       onTap: onPressed,

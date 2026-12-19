@@ -67,7 +67,7 @@ class _AppFileDropzoneState extends State<AppFileDropzone> {
     final isDark = theme.brightness == Brightness.dark;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     final active = widget.enabled && widget.onPickFiles != null;
     final fillColor = !active
@@ -117,7 +117,7 @@ class _AppFileDropzoneState extends State<AppFileDropzone> {
                 focused: _focused,
                 child: GestureDetector(
                   onTap: active ? widget.onPickFiles : null,
-                  child: CustomPaint(
+                  child: RepaintBoundary(child: CustomPaint(
                     foregroundPainter: _DashedRRectPainter(
                       radius: ZylvaniPrimitiveRadius.card,
                       color: dashColor,
@@ -182,7 +182,7 @@ class _AppFileDropzoneState extends State<AppFileDropzone> {
                         ],
                       ),
                     ),
-                  ),
+                  )),
                 ),
               ),
             ),
@@ -335,7 +335,7 @@ class _DropzoneIconButtonState extends State<_DropzoneIconButton> {
     final colors = ZylvaniTheme.of(context).colors;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier,

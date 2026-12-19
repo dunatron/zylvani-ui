@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import 'keyboard_focus_ring.dart';
@@ -36,15 +37,19 @@ class ZylvaniInteractiveSurface extends StatefulWidget {
     this.shadows,
     this.hoverShadows,
     this.cursor,
-    this.disabledCursor = SystemMouseCursors.forbidden,
+    this.disabledCursor = SystemMouseCursors.basic,
     this.focusNode,
     this.autofocus = false,
     this.forcedStates,
     this.semanticLabel,
+    this.semanticHint,
+    this.semanticValue,
     this.semanticButton = true,
+    this.semanticToggled,
+    this.semanticChecked,
     this.semanticsIdentifier,
     this.onHoverChanged,
-    this.duration = const Duration(milliseconds: 180),
+    this.duration = ZylvaniPrimitiveMotion.fast,
     this.curve = ZylvaniPrimitiveMotion.emphasizedCurve,
   });
 
@@ -88,7 +93,11 @@ class ZylvaniInteractiveSurface extends StatefulWidget {
   final Set<WidgetState>? forcedStates;
 
   final String? semanticLabel;
+  final String? semanticHint;
+  final String? semanticValue;
   final bool semanticButton;
+  final bool? semanticToggled;
+  final bool? semanticChecked;
   final String? semanticsIdentifier;
   final ValueChanged<bool>? onHoverChanged;
 
@@ -140,8 +149,10 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
 
     final enabled = _isEnabled;
     final selected = widget.selected || forced.contains(WidgetState.selected);
-    final hovered = enabled && (_hovered || forced.contains(WidgetState.hovered));
-    final pressed = enabled && (_pressed || forced.contains(WidgetState.pressed));
+    final hovered =
+        enabled && (_hovered || forced.contains(WidgetState.hovered));
+    final pressed =
+        enabled && (_pressed || forced.contains(WidgetState.pressed));
     final showForcedFocus = forced.contains(WidgetState.focused);
 
     final radius = widget.borderRadius ?? BorderRadius.circular(radii.md);
@@ -149,7 +160,9 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
     final defaultRestingBg = colors.surface;
     final defaultHoverBg = colors.raised;
     final defaultPressedBg = Color.alphaBlend(
-      colors.accent.withValues(alpha: theme.brightness == Brightness.dark ? 0.08 : 0.06),
+      colors.accent.withValues(
+        alpha: theme.brightness == Brightness.dark ? 0.08 : 0.06,
+      ),
       colors.raised,
     );
     final defaultSelectedBg = colors.raised;
@@ -162,7 +175,9 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
       bg = widget.pressedColor ?? defaultPressedBg;
     } else if (selected && hovered) {
       bg = Color.alphaBlend(
-        colors.text.withValues(alpha: theme.brightness == Brightness.dark ? 0.04 : 0.03),
+        colors.text.withValues(
+          alpha: theme.brightness == Brightness.dark ? 0.04 : 0.03,
+        ),
         widget.selectedColor ?? defaultSelectedBg,
       );
     } else if (selected) {
@@ -177,7 +192,8 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
     if (!enabled) {
       borderColor = widget.disabledBorderColor ?? colors.border;
     } else if (pressed) {
-      borderColor = widget.pressedBorderColor ??
+      borderColor =
+          widget.pressedBorderColor ??
           (selected ? colors.accent : colors.borderStrong);
     } else if (selected) {
       borderColor = widget.selectedBorderColor ?? colors.accent;
@@ -206,7 +222,8 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
             : null,
         boxShadow: activeShadows,
       ),
-      foregroundDecoration: widget.showTopHighlight &&
+      foregroundDecoration:
+          widget.showTopHighlight &&
               theme.brightness == Brightness.dark &&
               enabled
           ? BoxDecoration(
@@ -268,14 +285,19 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
 
     if (widget.semanticLabel != null ||
         widget.semanticButton ||
-        widget.semanticsIdentifier != null) {
-      return Semantics(
+        widget.semanticsIdentifier != null ||
+        widget.semanticToggled != null ||
+        widget.semanticChecked != null) {
+      return ZylvaniTestSemantics(
+        identifier: widget.semanticsIdentifier,
+        label: widget.semanticLabel,
+        hint: widget.semanticHint,
+        value: widget.semanticValue,
         button: widget.semanticButton,
         enabled: enabled,
         selected: selected,
-        label: widget.semanticLabel,
-        identifier: widget.semanticsIdentifier,
-        onTap: enabled ? _activate : null,
+        toggled: widget.semanticToggled,
+        checked: widget.semanticChecked,
         child: interactive,
       );
     }

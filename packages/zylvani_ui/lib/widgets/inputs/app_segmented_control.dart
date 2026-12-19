@@ -279,7 +279,7 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
     }
 
     final slideDuration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 220);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.normal;
 
     return Semantics(
       container: true,
@@ -427,9 +427,9 @@ class _SegmentState<T> extends State<_Segment<T>> {
     }
 
     final duration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
     final pressDuration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 100);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.instant;
 
     // Recreate the semantics node when tab-stop status changes so Flutter
     // web does not leave a stale tabindex=0 on a now-unfocusable segment.

@@ -18,7 +18,7 @@ class EmptyStateArt extends StatelessWidget {
     return SizedBox(
       width: 120,
       height: 96,
-      child: CustomPaint(
+      child: RepaintBoundary(child: CustomPaint(
         painter: _EmptyArtPainter(
           surface: colors.bgSurface,
           border: colors.borderStrong,
@@ -26,7 +26,7 @@ class EmptyStateArt extends StatelessWidget {
           muted: colors.bgMuted,
           replay: replay,
         ),
-      ),
+      )),
     );
   }
 }

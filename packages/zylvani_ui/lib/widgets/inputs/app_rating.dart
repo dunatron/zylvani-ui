@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
@@ -50,12 +51,61 @@ class _AppRatingState extends State<AppRating> {
         ? displayRating.toInt().toString()
         : displayRating.toStringAsFixed(1);
 
-    return ZylvaniTestSemantics(
-      identifier: widget.semanticsIdentifier ?? 'app-rating',
-      label: 'Rating $formattedValue out of ${widget.maxRating}',
-      container: true,
-      explicitChildNodes: true,
-      child: MouseRegion(
+    return Semantics(
+      slider: true,
+      value: '$formattedValue out of ${widget.maxRating}',
+      increasedValue: _interactive && widget.value < widget.maxRating
+          ? '${(widget.value + 1).clamp(1, widget.maxRating).toInt()} out of ${widget.maxRating}'
+          : null,
+      decreasedValue: _interactive && widget.value > 1
+          ? '${(widget.value - 1).clamp(1, widget.maxRating).toInt()} out of ${widget.maxRating}'
+          : null,
+      onIncrease: _interactive && widget.value < widget.maxRating
+          ? () => widget.onChanged?.call(
+                (widget.value + 1).clamp(1.0, widget.maxRating.toDouble()),
+              )
+          : null,
+      onDecrease: _interactive && widget.value > 1
+          ? () => widget.onChanged?.call(
+                (widget.value - 1).clamp(1.0, widget.maxRating.toDouble()),
+              )
+          : null,
+      child: Focus(
+        canRequestFocus: false,
+        onKeyEvent: (_, event) {
+          if (!_interactive ||
+              (event is! KeyDownEvent && event is! KeyRepeatEvent)) {
+            return KeyEventResult.ignored;
+          }
+          final key = event.logicalKey;
+          if (key == LogicalKeyboardKey.arrowRight ||
+              key == LogicalKeyboardKey.arrowUp) {
+            final next = (widget.value + 1).clamp(1.0, widget.maxRating.toDouble());
+            widget.onChanged?.call(next);
+            return KeyEventResult.handled;
+          }
+          if (key == LogicalKeyboardKey.arrowLeft ||
+              key == LogicalKeyboardKey.arrowDown) {
+            final next = (widget.value - 1).clamp(1.0, widget.maxRating.toDouble());
+            widget.onChanged?.call(next);
+            return KeyEventResult.handled;
+          }
+          if (key == LogicalKeyboardKey.home) {
+            widget.onChanged?.call(1.0);
+            return KeyEventResult.handled;
+          }
+          if (key == LogicalKeyboardKey.end) {
+            widget.onChanged?.call(widget.maxRating.toDouble());
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: ZylvaniTestSemantics(
+          identifier: widget.semanticsIdentifier ?? 'app-rating',
+          label: 'Rating $formattedValue out of ${widget.maxRating}',
+          container: true,
+          explicitChildNodes: true,
+          child: MouseRegion(
         onExit: (_) {
           if (_hoverStar != null) setState(() => _hoverStar = null);
         },
@@ -95,6 +145,8 @@ class _AppRatingState extends State<AppRating> {
           ],
         ),
       ),
+    ),
+    ),
     );
   }
 }
@@ -133,7 +185,7 @@ class _StarButtonState extends State<_StarButton> {
     final colors = theme.colors;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     final full = widget.displayRating >= widget.index;
     final half = !full && widget.displayRating >= widget.index - 0.5;

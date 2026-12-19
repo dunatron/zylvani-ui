@@ -36,12 +36,12 @@ class PageSkeletonChart extends StatelessWidget {
         SizedBox(
           height: height,
           width: double.infinity,
-          child: CustomPaint(
+          child: RepaintBoundary(child: CustomPaint(
             painter: _ChartGridPainter(
               color: chart.grid,
               lineCount: horizontalLines,
             ),
-          ),
+          )),
         ),
         SizedBox(height: spacing.s1 + spacing.s0_5),
         Row(

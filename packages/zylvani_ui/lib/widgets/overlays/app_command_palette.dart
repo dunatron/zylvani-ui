@@ -56,7 +56,7 @@ Future<AppCommandItem?> showAppCommandPalette({
   final disableAnim = MediaQuery.disableAnimationsOf(context);
   final duration = disableAnim
       ? Duration.zero
-      : const Duration(milliseconds: 220);
+      : ZylvaniPrimitiveMotion.normal;
 
   return showGeneralDialog<AppCommandItem>(
     context: context,
@@ -200,6 +200,15 @@ class _AppCommandPaletteState extends State<AppCommandPalette> {
       _moveSelection(-1);
       return KeyEventResult.handled;
     }
+    if (event.logicalKey == LogicalKeyboardKey.home) {
+      if (_filtered.isNotEmpty) setState(() => _activeIndex = 0);
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.end) {
+      final list = _filtered;
+      if (list.isNotEmpty) setState(() => _activeIndex = list.length - 1);
+      return KeyEventResult.handled;
+    }
     if (event.logicalKey == LogicalKeyboardKey.enter) {
       _activateCurrent();
       return KeyEventResult.handled;
@@ -228,8 +237,12 @@ class _AppCommandPaletteState extends State<AppCommandPalette> {
       grouped.putIfAbsent(item.group, () => []).add((i, item));
     }
 
-    return ZylvaniTestSemantics(
-      identifier: widget.semanticsIdentifier ?? 'app-command-palette',
+    return FocusScope(
+      autofocus: true,
+      child: FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(),
+        child: ZylvaniTestSemantics(
+          identifier: widget.semanticsIdentifier ?? 'app-command-palette',
       label: 'Command Palette',
       container: true,
       explicitChildNodes: true,
@@ -434,6 +447,8 @@ class _AppCommandPaletteState extends State<AppCommandPalette> {
           ),
         ),
       ),
+      ),
+      ),
     );
   }
 }
@@ -455,7 +470,7 @@ class _PaletteClearButtonState extends State<_PaletteClearButton> {
     final colors = ZylvaniTheme.of(context).colors;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -503,7 +518,7 @@ class _CommandRow extends StatelessWidget {
     final type = theme.typography;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     final fg = item.destructive
         ? colors.error

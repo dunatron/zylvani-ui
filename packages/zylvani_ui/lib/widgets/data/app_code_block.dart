@@ -66,7 +66,7 @@ class _AppCodeBlockState extends State<AppCodeBlock> {
     final isDark = theme.brightness == Brightness.dark;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     final lines = widget.code.split('\n');
     final headerLabel = widget.filename ?? widget.language ?? 'snippet';

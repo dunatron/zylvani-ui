@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
@@ -25,10 +26,11 @@ class AppToggleOption<T> {
   final String? semanticsIdentifier;
 }
 
-/// Multi-select or single-select Warm Obsidian pill toolbar with smooth 180ms
-/// tonal fills, true `:focus-visible` ring suppression on mouse click, and
-/// locked `FontWeight.w500` labels so layout width never jumps.
-class AppToggleButtonGroup<T> extends StatelessWidget {
+/// Multi-select or single-select Warm Obsidian pill toolbar with smooth
+/// token-driven tonal fills, roving Arrow / Home / End keyboard navigation,
+/// true `:focus-visible` ring suppression on mouse click, and locked
+/// `FontWeight.w500` labels so layout width never jumps.
+class AppToggleButtonGroup<T> extends StatefulWidget {
   const AppToggleButtonGroup({
     super.key,
     required this.options,
@@ -46,11 +48,50 @@ class AppToggleButtonGroup<T> extends StatelessWidget {
   final bool allowEmpty;
   final String? semanticsIdentifier;
 
+  @override
+  State<AppToggleButtonGroup<T>> createState() =>
+      _AppToggleButtonGroupState<T>();
+}
+
+class _AppToggleButtonGroupState<T> extends State<AppToggleButtonGroup<T>> {
+  final List<FocusNode> _nodes = <FocusNode>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _syncNodes();
+  }
+
+  @override
+  void didUpdateWidget(covariant AppToggleButtonGroup<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.options.length != widget.options.length) {
+      _syncNodes();
+    }
+  }
+
+  void _syncNodes() {
+    while (_nodes.length < widget.options.length) {
+      _nodes.add(FocusNode());
+    }
+    while (_nodes.length > widget.options.length) {
+      _nodes.removeLast().dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final n in _nodes) {
+      n.dispose();
+    }
+    super.dispose();
+  }
+
   void _toggle(T value) {
-    final next = Set<T>.from(selected);
-    if (multiSelect) {
+    final next = Set<T>.from(widget.selected);
+    if (widget.multiSelect) {
       if (next.contains(value)) {
-        if (allowEmpty || next.length > 1) {
+        if (widget.allowEmpty || next.length > 1) {
           next.remove(value);
         }
       } else {
@@ -58,14 +99,36 @@ class AppToggleButtonGroup<T> extends StatelessWidget {
       }
     } else {
       if (next.contains(value)) {
-        if (allowEmpty) next.clear();
+        if (widget.allowEmpty) next.clear();
       } else {
         next
           ..clear()
           ..add(value);
       }
     }
-    onChanged(next);
+    widget.onChanged(next);
+  }
+
+  void _moveFocus(int fromIndex, int delta) {
+    final enabledIndices = <int>[
+      for (var i = 0; i < widget.options.length; i++)
+        if (widget.options[i].enabled) i,
+    ];
+    if (enabledIndices.isEmpty) return;
+    final pos = enabledIndices.indexOf(fromIndex);
+    final nextPos = pos < 0
+        ? 0
+        : (pos + delta + enabledIndices.length) % enabledIndices.length;
+    _nodes[enabledIndices[nextPos]].requestFocus();
+  }
+
+  void _jumpEdge({required bool toEnd}) {
+    final enabledIndices = <int>[
+      for (var i = 0; i < widget.options.length; i++)
+        if (widget.options[i].enabled) i,
+    ];
+    if (enabledIndices.isEmpty) return;
+    _nodes[toEnd ? enabledIndices.last : enabledIndices.first].requestFocus();
   }
 
   @override
@@ -75,7 +138,7 @@ class AppToggleButtonGroup<T> extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return ZylvaniTestSemantics(
-      identifier: semanticsIdentifier ?? 'app-toggle-button-group',
+      identifier: widget.semanticsIdentifier ?? 'app-toggle-button-group',
       label: 'Toggle group',
       container: true,
       explicitChildNodes: true,
@@ -92,11 +155,15 @@ class AppToggleButtonGroup<T> extends StatelessWidget {
           spacing: 3,
           runSpacing: 3,
           children: [
-            for (final opt in options)
+            for (var i = 0; i < widget.options.length; i++)
               _TogglePill<T>(
-                option: opt,
-                selected: selected.contains(opt.value),
-                onTap: () => _toggle(opt.value),
+                option: widget.options[i],
+                focusNode: _nodes[i],
+                selected: widget.selected.contains(widget.options[i].value),
+                onTap: () => _toggle(widget.options[i].value),
+                onMoveDelta: (delta) => _moveFocus(i, delta),
+                onJumpFirst: () => _jumpEdge(toEnd: false),
+                onJumpLast: () => _jumpEdge(toEnd: true),
               ),
           ],
         ),
@@ -108,13 +175,21 @@ class AppToggleButtonGroup<T> extends StatelessWidget {
 class _TogglePill<T> extends StatefulWidget {
   const _TogglePill({
     required this.option,
+    required this.focusNode,
     required this.selected,
     required this.onTap,
+    required this.onMoveDelta,
+    required this.onJumpFirst,
+    required this.onJumpLast,
   });
 
   final AppToggleOption<T> option;
+  final FocusNode focusNode;
   final bool selected;
   final VoidCallback onTap;
+  final ValueChanged<int> onMoveDelta;
+  final VoidCallback onJumpFirst;
+  final VoidCallback onJumpLast;
 
   @override
   State<_TogglePill<T>> createState() => _TogglePillState<T>();
@@ -133,35 +208,48 @@ class _TogglePillState<T> extends State<_TogglePill<T>> {
     final enabled = widget.option.enabled;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     final bg = !enabled
         ? Colors.transparent
         : (widget.selected
               ? colors.raised
               : (_hovered ? colors.hoverOverlay : Colors.transparent));
+
     final fg = !enabled
         ? colors.textSubtle
-        : (widget.selected
-              ? colors.text
-              : (_hovered ? colors.text : colors.textMuted));
+        : (widget.selected || _hovered ? colors.text : colors.textMuted);
 
     Widget pill = ZylvaniTestSemantics(
       identifier: widget.option.semanticsIdentifier,
-      label: widget.option.label ?? widget.option.tooltip ?? 'Toggle option',
+      label: widget.option.label ?? widget.option.tooltip,
       button: true,
       selected: widget.selected,
+      toggled: widget.selected,
       enabled: enabled,
       child: FocusableActionDetector(
         enabled: enabled,
+        focusNode: widget.focusNode,
         mouseCursor: enabled
             ? SystemMouseCursors.click
-            : SystemMouseCursors.forbidden,
+            : SystemMouseCursors.basic,
         onShowHoverHighlight: (v) {
           if (_hovered != v) setState(() => _hovered = v);
         },
         onShowFocusHighlight: (v) {
           if (_focused != v) setState(() => _focused = v);
+        },
+        shortcuts: const <ShortcutActivator, Intent>{
+          SingleActivator(LogicalKeyboardKey.arrowRight): NextFocusIntent(),
+          SingleActivator(LogicalKeyboardKey.arrowDown): NextFocusIntent(),
+          SingleActivator(LogicalKeyboardKey.arrowLeft): PreviousFocusIntent(),
+          SingleActivator(LogicalKeyboardKey.arrowUp): PreviousFocusIntent(),
+          SingleActivator(LogicalKeyboardKey.home): ScrollIntent(
+            direction: AxisDirection.left,
+          ),
+          SingleActivator(LogicalKeyboardKey.end): ScrollIntent(
+            direction: AxisDirection.right,
+          ),
         },
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
@@ -170,11 +258,34 @@ class _TogglePillState<T> extends State<_TogglePill<T>> {
               return null;
             },
           ),
+          NextFocusIntent: CallbackAction<NextFocusIntent>(
+            onInvoke: (_) {
+              widget.onMoveDelta(1);
+              return null;
+            },
+          ),
+          PreviousFocusIntent: CallbackAction<PreviousFocusIntent>(
+            onInvoke: (_) {
+              widget.onMoveDelta(-1);
+              return null;
+            },
+          ),
+          ScrollIntent: CallbackAction<ScrollIntent>(
+            onInvoke: (intent) {
+              if (intent.direction == AxisDirection.left) {
+                widget.onJumpFirst();
+              } else {
+                widget.onJumpLast();
+              }
+              return null;
+            },
+          ),
         },
         child: KeyboardFocusRing(
           radius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
           focused: _focused,
           child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
             onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
             onTapCancel: enabled
@@ -185,7 +296,7 @@ class _TogglePillState<T> extends State<_TogglePill<T>> {
               scale: _pressed ? 0.97 : 1.0,
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
-                  : const Duration(milliseconds: 100),
+                  : ZylvaniPrimitiveMotion.instant,
               curve: ZylvaniPrimitiveMotion.emphasizedCurve,
               child: AnimatedContainer(
                 duration: duration,

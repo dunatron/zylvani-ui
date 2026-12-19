@@ -13,6 +13,7 @@ import '../../theme/extensions/zylvani_colors.dart';
 /// more room. The separator is a focusable
 /// `role=separator` control: arrows move it 5% (Shift 10%), Home/End jump
 /// to min/max, Enter or double-click resets to [defaultRatio].
+@Deprecated('Use AppSplitPane instead; will be removed in v1.0.0.')
 class SplitPane extends StatefulWidget {
   const SplitPane({
     super.key,

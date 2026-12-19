@@ -156,7 +156,7 @@ class _AppOtpInputState extends State<AppOtpInput> {
     final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier ?? 'app-otp-input',

@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../../src/theme/zylvani_tokens.g.dart';
 
 import '../../foundation/zylvani_layout_size.dart';
 import '../../src/theme/zylvani_theme.dart';
@@ -241,7 +242,8 @@ class ZylvaniDataTable<T> extends StatelessWidget {
   Widget headerFor(BuildContext context, bool medium) {
     final c = context.tColors;
     final t = context.tText;
-    return Container(
+    return RepaintBoundary(
+      child: Container(
       height: ZylvaniListDensity.headerHeight,
       color: c.bgSurface,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -268,6 +270,7 @@ class ZylvaniDataTable<T> extends StatelessWidget {
             ),
         ],
       ),
+    ),
     );
   }
 
@@ -647,7 +650,7 @@ class _InteractiveTableRowState extends State<_InteractiveTableRow> {
     final c = context.tColors;
     final isDark = zTheme.brightness == Brightness.dark;
     final interactive = widget.onTap != null;
-    final duration = context.zylvaniDuration(const Duration(milliseconds: 180));
+    final duration = context.zylvaniDuration(ZylvaniPrimitiveMotion.fast);
 
     final Color bg;
     if (_pressed && interactive) {

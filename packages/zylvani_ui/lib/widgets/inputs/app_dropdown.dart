@@ -9,6 +9,7 @@ import '../../theme/tokens/measure.dart';
 /// Width used when [AppDropdown] is placed where the width is unbounded.
 const double kAppDropdownUnboundedWidth = ZylvaniMeasure.range;
 
+@Deprecated('Use AppSelect instead; will be removed in v1.0.0.')
 class AppDropdown<T> extends StatelessWidget {
   const AppDropdown({
     super.key,

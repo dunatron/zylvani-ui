@@ -296,7 +296,7 @@ class _MiniActionPillState extends State<_MiniActionPill> {
     final type = theme.typography;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     final bg = widget.highlighted
         ? colors.success.withValues(alpha: 0.14)

@@ -22,6 +22,7 @@ import 'shell_overlay_models.dart';
 /// from the top, `bgRaised`, radius `lg`, elevation `e3`. Below
 /// [ZylvaniBreakpoints.navigationPhoneMax]: full-width bounded sheet.
 /// Catalogue demos pass [forcedStates] / [forcedStatesItemId].
+@Deprecated('Use AppCommandPalette instead; will be removed in v1.0.0.')
 class ShellCommandPalette extends StatefulWidget {
   const ShellCommandPalette({
     super.key,

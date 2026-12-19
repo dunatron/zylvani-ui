@@ -280,7 +280,7 @@ class _SingleRowTabBarState extends State<_SingleRowTabBar> {
         ctx,
         duration: MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
-            : const Duration(milliseconds: 220),
+            : ZylvaniPrimitiveMotion.normal,
         curve: ZylvaniPrimitiveMotion.emphasizedCurve,
         alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
       );
@@ -328,7 +328,7 @@ class _SingleRowTabBarState extends State<_SingleRowTabBar> {
     final hasMeasuredPill =
         widget.selectedIndex >= 0 && _pillLeft != null && _pillWidth != null;
     final slideDuration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 220);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.normal;
 
     return SizedBox(
       key: const ValueKey('app-tab-bar-single-row'),
@@ -469,9 +469,9 @@ class _PillTabItemState extends State<_PillTabItem> {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
 
     final stateDuration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
     final pressDuration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 100);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.instant;
 
     // Subtle hover fill on inactive tabs only; never stack a second highlight
     // on top of the active sliding pill.

@@ -86,7 +86,7 @@ class _BreadcrumbPillState extends State<_BreadcrumbPill> {
     final isDark = theme.brightness == Brightness.dark;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final duration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
     final interactive = !widget.isCurrent && widget.segment.onTap != null;
 
     final hoverBg = colors.text.withValues(alpha: isDark ? 0.06 : 0.05);

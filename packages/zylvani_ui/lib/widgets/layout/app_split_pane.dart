@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
+import '../buttons/keyboard_focus_ring.dart';
 
 /// Controls which edge of a pane stays anchored when the pane shrinks below
 /// [AppSplitPaneItem.minContentExtent] and stops resizing its inner content.
@@ -322,7 +324,7 @@ class _AppSplitPaneState extends State<AppSplitPane>
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 220),
+      duration: ZylvaniPrimitiveMotion.normal,
     )..addListener(_onAnimTick);
 
     _bindController(widget.controller);
@@ -578,6 +580,33 @@ class _AppSplitPaneState extends State<AppSplitPane>
     }
   }
 
+  void _handleKeyboardNudge(
+    int dividerIndex,
+    double deltaPx,
+    double availableExtent,
+  ) {
+    if (availableExtent <= 0) return;
+    final leftIdx = dividerIndex;
+    final rightIdx = dividerIndex + 1;
+    // If nudging to expand a collapsed adjacent pane, restore it cleanly.
+    if (!widget._legacyTwoPane) {
+      if (deltaPx > 0 && _displayedFractions[leftIdx] <= 1e-4) {
+        _controller.expand(leftIdx, animate: true);
+        return;
+      }
+      if (deltaPx < 0 && _displayedFractions[rightIdx] <= 1e-4) {
+        _controller.expand(rightIdx, animate: true);
+        return;
+      }
+    }
+    _handleDragStart(dividerIndex);
+    _handleDragUpdate(dividerIndex, deltaPx, availableExtent);
+    _preDragFractions = null;
+    if (_draggingDivider != null) {
+      setState(() => _draggingDivider = null);
+    }
+  }
+
   AppSplitPaneSlideAnchor _resolveAnchor(int index) {
     final configured = widget.panes[index].slideAnchor;
     if (configured != AppSplitPaneSlideAnchor.auto) return configured;
@@ -607,10 +636,12 @@ class _AppSplitPaneState extends State<AppSplitPane>
     if (widget._legacyTwoPane) {
       return KeyedSubtree(
         key: ValueKey('split-pane-$index'),
-        child: SizedBox(
-          width: isHorizontal ? slotExtent : null,
-          height: isHorizontal ? null : slotExtent,
-          child: item.child,
+        child: RepaintBoundary(
+          child: SizedBox(
+            width: isHorizontal ? slotExtent : null,
+            height: isHorizontal ? null : slotExtent,
+            child: item.child,
+          ),
         ),
       );
     }
@@ -619,10 +650,12 @@ class _AppSplitPaneState extends State<AppSplitPane>
     if (slotExtent >= minContent - 0.5) {
       return KeyedSubtree(
         key: ValueKey('split-pane-$index'),
-        child: SizedBox(
-          width: isHorizontal ? slotExtent : null,
-          height: isHorizontal ? null : slotExtent,
-          child: item.child,
+        child: RepaintBoundary(
+          child: SizedBox(
+            width: isHorizontal ? slotExtent : null,
+            height: isHorizontal ? null : slotExtent,
+            child: item.child,
+          ),
         ),
       );
     }
@@ -671,13 +704,15 @@ class _AppSplitPaneState extends State<AppSplitPane>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            OverflowBox(
-              alignment: alignment,
-              minWidth: isHorizontal ? minContent : null,
-              maxWidth: isHorizontal ? minContent : null,
-              minHeight: isHorizontal ? null : minContent,
-              maxHeight: isHorizontal ? null : minContent,
-              child: item.child,
+            RepaintBoundary(
+              child: OverflowBox(
+                alignment: alignment,
+                minWidth: isHorizontal ? minContent : null,
+                maxWidth: isHorizontal ? minContent : null,
+                minHeight: isHorizontal ? null : minContent,
+                maxHeight: isHorizontal ? null : minContent,
+                child: item.child,
+              ),
             ),
             IgnorePointer(
               child: ColoredBox(
@@ -714,7 +749,7 @@ class _AppSplitPaneState extends State<AppSplitPane>
     final colors = theme.colors;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     final hovered = _hoveredDivider == dividerIndex;
     final dragging = _draggingDivider == dividerIndex;
@@ -838,6 +873,38 @@ class _AppSplitPaneState extends State<AppSplitPane>
       child: interactive,
     );
 
+    final focusableDivider = KeyboardFocusRing(
+      radius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+      child: Focus(
+        onKeyEvent: (_, event) {
+          if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+            return KeyEventResult.ignored;
+          }
+          final key = event.logicalKey;
+          final decKey = isHorizontal
+              ? LogicalKeyboardKey.arrowLeft
+              : LogicalKeyboardKey.arrowUp;
+          final incKey = isHorizontal
+              ? LogicalKeyboardKey.arrowRight
+              : LogicalKeyboardKey.arrowDown;
+          if (key == decKey || key == incKey) {
+            final stepPx = math.max(24.0, availableExtent * 0.04);
+            final deltaPx = key == incKey ? stepPx : -stepPx;
+            _handleKeyboardNudge(dividerIndex, deltaPx, availableExtent);
+            return KeyEventResult.handled;
+          }
+          if (key == LogicalKeyboardKey.enter ||
+              key == LogicalKeyboardKey.space ||
+              key == LogicalKeyboardKey.home) {
+            _handleDoubleTapDivider(dividerIndex);
+            return KeyEventResult.handled;
+          }
+          return KeyEventResult.ignored;
+        },
+        child: mouseRegion,
+      ),
+    );
+
     return KeyedSubtree(
       key: ValueKey('split-divider-$dividerIndex'),
       child: ZylvaniTestSemantics(
@@ -845,7 +912,7 @@ class _AppSplitPaneState extends State<AppSplitPane>
         label: collapsedTitle != null
             ? 'Reveal $collapsedTitle divider'
             : 'Resize divider',
-        child: mouseRegion,
+        child: focusableDivider,
       ),
     );
   }

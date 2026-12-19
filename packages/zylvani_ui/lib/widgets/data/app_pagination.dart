@@ -133,9 +133,9 @@ class _PagePillButtonState extends State<_PagePillButton> {
     final isDark = theme.brightness == Brightness.dark;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final stateDuration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
     final pressDuration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 100);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.instant;
 
     final activeBg = Color.alphaBlend(
       colors.text.withValues(alpha: isDark ? 0.12 : 0.09),

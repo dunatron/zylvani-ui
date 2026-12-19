@@ -72,7 +72,7 @@ class _AppSelectableChipState extends State<AppSelectableChip> {
     }
 
     final duration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
 
     return ZylvaniInteractiveSurface(
       enabled: widget.enabled,

@@ -175,7 +175,7 @@ class _ToastDismissButtonState extends State<_ToastDismissButton> {
     final colors = ZylvaniTheme.of(context).colors;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier,
@@ -253,7 +253,7 @@ class _ToastActionPillState extends State<_ToastActionPill> {
     final type = theme.typography;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier,
@@ -435,8 +435,8 @@ class _FloatingToastHostState extends State<_FloatingToastHost>
     super.initState();
     _anim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 220),
-      reverseDuration: const Duration(milliseconds: 180),
+      duration: ZylvaniPrimitiveMotion.normal,
+      reverseDuration: ZylvaniPrimitiveMotion.fast,
     );
     _fade = CurvedAnimation(
       parent: _anim,

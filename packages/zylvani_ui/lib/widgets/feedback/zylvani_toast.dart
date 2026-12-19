@@ -8,6 +8,7 @@ import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 
 /// Inverse toast. Newer toasts should be placed above older ones.
+@Deprecated('Use AppToast instead; will be removed in v1.0.0.')
 class ZylvaniToast extends StatelessWidget {
   const ZylvaniToast({
     super.key,

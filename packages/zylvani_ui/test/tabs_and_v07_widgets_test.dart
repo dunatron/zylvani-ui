@@ -37,7 +37,7 @@ void main() {
       final pillFinder = find.byKey(AppTabBar.slidingPillKey);
       expect(pillFinder, findsOneWidget);
       final initialPill = tester.widget<AnimatedPositioned>(pillFinder);
-      expect(initialPill.duration, const Duration(milliseconds: 220));
+      expect(initialPill.duration, ZylvaniPrimitiveMotion.normal);
       expect(initialPill.curve, ZylvaniPrimitiveMotion.emphasizedCurve);
       final startLeft = initialPill.left!;
 

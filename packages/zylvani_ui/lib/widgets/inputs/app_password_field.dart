@@ -118,7 +118,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
     final input = theme.input;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final duration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
 
     final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
     final focused = _focusNode.hasFocus;

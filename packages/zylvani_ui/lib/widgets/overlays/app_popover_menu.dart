@@ -40,8 +40,11 @@ final class AppMenuDivider extends AppMenuEntry {
   const AppMenuDivider();
 }
 
-/// Smooth 180ms animated Warm Obsidian floating action/context menu anchored
+/// Smooth token-animated Warm Obsidian floating action/context menu anchored
 /// to any trigger widget via [OverlayPortal] and [CompositedTransformFollower].
+///
+/// Traps keyboard focus inside a [FocusScope] and supports ArrowDown / ArrowUp /
+/// Home / End / Enter / Space / Escape keyboard navigation.
 class AppPopoverMenu extends StatefulWidget {
   const AppPopoverMenu({
     super.key,
@@ -77,19 +80,26 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
     with SingleTickerProviderStateMixin {
   final OverlayPortalController _portal = OverlayPortalController();
   final LayerLink _link = LayerLink();
+  final FocusScopeNode _menuScopeNode = FocusScopeNode();
   final FocusNode _menuFocus = FocusNode();
   late final AnimationController _anim;
   late final Animation<double> _fade;
   late final Animation<double> _scale;
   bool _open = false;
+  int _activeEnabledIdx = -1;
+
+  List<AppMenuItem> get _enabledItems => widget.entries
+      .whereType<AppMenuItem>()
+      .where((item) => item.enabled)
+      .toList();
 
   @override
   void initState() {
     super.initState();
     _anim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 180),
-      reverseDuration: const Duration(milliseconds: 140),
+      duration: ZylvaniPrimitiveMotion.fast,
+      reverseDuration: ZylvaniPrimitiveMotion.fast,
     );
     _fade = CurvedAnimation(
       parent: _anim,
@@ -102,12 +112,16 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
   void dispose() {
     _anim.dispose();
     _menuFocus.dispose();
+    _menuScopeNode.dispose();
     super.dispose();
   }
 
   void _openMenu() {
     if (_open) return;
-    setState(() => _open = true);
+    setState(() {
+      _open = true;
+      _activeEnabledIdx = -1;
+    });
     _portal.show();
     final disableAnim = MediaQuery.disableAnimationsOf(context);
     if (disableAnim) {
@@ -115,12 +129,19 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
     } else {
       _anim.forward(from: 0.0);
     }
-    _menuFocus.requestFocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _open) {
+        _menuFocus.requestFocus();
+      }
+    });
   }
 
   Future<void> _closeMenu() async {
     if (!_open) return;
-    setState(() => _open = false);
+    setState(() {
+      _open = false;
+      _activeEnabledIdx = -1;
+    });
     final disableAnim = MediaQuery.disableAnimationsOf(context);
     if (!disableAnim) {
       await _anim.reverse();
@@ -140,6 +161,52 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
     }
   }
 
+  KeyEventResult _handleMenuKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.escape) {
+      _closeMenu();
+      return KeyEventResult.handled;
+    }
+    final enabled = _enabledItems;
+    if (enabled.isEmpty) return KeyEventResult.ignored;
+
+    if (key == LogicalKeyboardKey.arrowDown) {
+      setState(() {
+        _activeEnabledIdx = (_activeEnabledIdx + 1) % enabled.length;
+      });
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowUp) {
+      setState(() {
+        _activeEnabledIdx = _activeEnabledIdx <= 0
+            ? enabled.length - 1
+            : _activeEnabledIdx - 1;
+      });
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.home) {
+      setState(() => _activeEnabledIdx = 0);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.end) {
+      setState(() => _activeEnabledIdx = enabled.length - 1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) {
+      final idx = _activeEnabledIdx < 0 ? 0 : _activeEnabledIdx;
+      if (idx < enabled.length) {
+        final item = enabled[idx];
+        _closeMenu();
+        item.onSelected?.call();
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
+  }
+
   @override
   Widget build(BuildContext context) {
     return CompositedTransformTarget(
@@ -149,10 +216,14 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
         overlayChildBuilder: (overlayContext) {
           final theme = ZylvaniTheme.of(context);
           final colors = theme.colors;
+          final enabledItems = _enabledItems;
+          final activeItem =
+              (_activeEnabledIdx >= 0 && _activeEnabledIdx < enabledItems.length)
+              ? enabledItems[_activeEnabledIdx]
+              : null;
 
           return Stack(
             children: [
-              // Dismiss barrier on outside tap
               Positioned.fill(
                 child: GestureDetector(
                   behavior: HitTestBehavior.translucent,
@@ -165,63 +236,70 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
                 followerAnchor: widget.followerAnchor,
                 offset: widget.offset,
                 showWhenUnlinked: false,
-                child: Focus(
-                  focusNode: _menuFocus,
-                  onKeyEvent: (_, event) {
-                    if (event is KeyDownEvent &&
-                        event.logicalKey == LogicalKeyboardKey.escape) {
-                      _closeMenu();
-                      return KeyEventResult.handled;
-                    }
-                    return KeyEventResult.ignored;
-                  },
-                  child: FadeTransition(
-                    opacity: _fade,
-                    child: ScaleTransition(
-                      scale: _scale,
-                      alignment: widget.followerAnchor,
-                      child: ZylvaniTestSemantics(
-                        identifier:
-                            widget.semanticsIdentifier ?? 'app-popover-menu',
-                        label: 'Menu',
-                        container: true,
-                        explicitChildNodes: true,
-                        child: Material(
-                          color: Colors.transparent,
-                          child: Container(
-                            width: widget.width,
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: colors.raised,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: colors.borderSubtle),
-                              boxShadow: theme.elevation.e2,
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (final entry in widget.entries)
-                                  switch (entry) {
-                                    AppMenuDivider() => Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 4,
-                                        horizontal: 6,
-                                      ),
-                                      child: Divider(
-                                        height: 1,
-                                        color: colors.borderSubtle,
-                                      ),
-                                    ),
-                                    AppMenuItem() => _PopoverMenuRow(
-                                      item: entry,
-                                      onTap: () {
-                                        _closeMenu();
-                                        entry.onSelected?.call();
+                child: FocusScope(
+                  node: _menuScopeNode,
+                  autofocus: true,
+                  child: FocusTraversalGroup(
+                    policy: OrderedTraversalPolicy(),
+                    child: Focus(
+                      focusNode: _menuFocus,
+                      autofocus: true,
+                      onKeyEvent: _handleMenuKeyEvent,
+                      child: FadeTransition(
+                        opacity: _fade,
+                        child: ScaleTransition(
+                          scale: _scale,
+                          alignment: widget.followerAnchor,
+                          child: ZylvaniTestSemantics(
+                            identifier:
+                                widget.semanticsIdentifier ?? 'app-popover-menu',
+                            label: 'Menu',
+                            container: true,
+                            explicitChildNodes: true,
+                            child: Material(
+                              color: Colors.transparent,
+                              child: Container(
+                                width: widget.width,
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: colors.raised,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: colors.borderSubtle,
+                                  ),
+                                  boxShadow: theme.elevation.e2,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    for (final entry in widget.entries)
+                                      switch (entry) {
+                                        AppMenuDivider() => Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 4,
+                                            horizontal: 6,
+                                          ),
+                                          child: Divider(
+                                            height: 1,
+                                            color: colors.borderSubtle,
+                                          ),
+                                        ),
+                                        AppMenuItem() => _PopoverMenuRow(
+                                          item: entry,
+                                          highlighted: identical(
+                                            entry,
+                                            activeItem,
+                                          ),
+                                          onTap: () {
+                                            _closeMenu();
+                                            entry.onSelected?.call();
+                                          },
+                                        ),
                                       },
-                                    ),
-                                  },
-                              ],
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -240,10 +318,15 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
 }
 
 class _PopoverMenuRow extends StatefulWidget {
-  const _PopoverMenuRow({required this.item, required this.onTap});
+  const _PopoverMenuRow({
+    required this.item,
+    required this.onTap,
+    this.highlighted = false,
+  });
 
   final AppMenuItem item;
   final VoidCallback onTap;
+  final bool highlighted;
 
   @override
   State<_PopoverMenuRow> createState() => _PopoverMenuRowState();
@@ -261,11 +344,12 @@ class _PopoverMenuRowState extends State<_PopoverMenuRow> {
     final enabled = widget.item.enabled;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
+    final active = _hovered || widget.highlighted;
 
     final bg = !enabled
         ? Colors.transparent
-        : (_hovered
+        : (active
               ? (widget.item.destructive
                     ? colors.error.withValues(alpha: 0.12)
                     : colors.hoverOverlay)
@@ -279,18 +363,19 @@ class _PopoverMenuRowState extends State<_PopoverMenuRow> {
         ? colors.textSubtle
         : (widget.item.destructive
               ? colors.error
-              : (_hovered ? colors.text : colors.textMuted));
+              : (active ? colors.text : colors.textMuted));
 
     return ZylvaniTestSemantics(
       identifier: widget.item.semanticsIdentifier,
       label: widget.item.label,
       button: true,
       enabled: enabled,
+      selected: widget.highlighted,
       child: FocusableActionDetector(
         enabled: enabled,
         mouseCursor: enabled
             ? SystemMouseCursors.click
-            : SystemMouseCursors.forbidden,
+            : SystemMouseCursors.basic,
         onShowHoverHighlight: (v) {
           if (_hovered != v) setState(() => _hovered = v);
         },
@@ -307,7 +392,7 @@ class _PopoverMenuRowState extends State<_PopoverMenuRow> {
         },
         child: KeyboardFocusRing(
           radius: BorderRadius.circular(12),
-          focused: _focused,
+          focused: _focused || widget.highlighted,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: enabled ? widget.onTap : null,

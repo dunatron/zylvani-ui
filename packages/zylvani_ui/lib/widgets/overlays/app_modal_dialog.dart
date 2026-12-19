@@ -46,12 +46,21 @@ class AppModalDialog extends StatelessWidget {
     final iconBg = destructive ? colors.errorBg : colors.surface;
     final iconFg = destructive ? colors.error : colors.text;
 
-    return ZylvaniTestSemantics(
-      identifier: id,
-      label: title,
-      container: true,
-      explicitChildNodes: true,
-      child: Material(
+    return FocusScope(
+      autofocus: true,
+      child: FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(),
+        child: CallbackShortcuts(
+          bindings: <ShortcutActivator, VoidCallback>{
+            const SingleActivator(LogicalKeyboardKey.escape): () =>
+                (onClose ?? () => Navigator.of(context).maybePop())(),
+          },
+          child: ZylvaniTestSemantics(
+            identifier: id,
+            label: title,
+            container: true,
+            explicitChildNodes: true,
+            child: Material(
         type: MaterialType.transparency,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
@@ -96,11 +105,14 @@ class AppModalDialog extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            title,
-                            style: theme.typography.title.copyWith(
-                              color: colors.text,
-                              fontWeight: FontWeight.w500,
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              title,
+                              style: theme.typography.title.copyWith(
+                                color: colors.text,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                           if (subtitle != null) ...[
@@ -143,6 +155,9 @@ class AppModalDialog extends StatelessWidget {
           ),
         ),
       ),
+    ),
+    ),
+    ),
     );
   }
 }
@@ -172,7 +187,7 @@ Future<T?> showAppModalDialog<T>({
     barrierColor: theme.colors.scrim,
     transitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 220),
+        : ZylvaniPrimitiveMotion.normal,
     pageBuilder: (dialogContext, _, _) {
       return CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
@@ -180,7 +195,7 @@ Future<T?> showAppModalDialog<T>({
             const SingleActivator(LogicalKeyboardKey.escape): () =>
                 Navigator.of(dialogContext).maybePop(),
         },
-        child: Focus(
+        child: FocusScope(
           autofocus: true,
           child: Center(
             child: AppModalDialog(

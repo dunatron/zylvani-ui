@@ -4,6 +4,7 @@ import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
 import '../../theme/extensions/zylvani_typography.dart';
+import '../buttons/zylvani_interactive_surface.dart';
 import '../feedback/app_help_content.dart';
 import '../feedback/app_help_tip.dart';
 import '../layout/zylvani_layout.dart';
@@ -147,9 +148,15 @@ class MetricStat extends StatelessWidget {
     );
 
     if (onTap == null) return card;
-    return InkWell(
+    return ZylvaniInteractiveSurface(
       onTap: onTap,
       borderRadius: radii.mdAll,
+      borderWidth: 0,
+      restingColor: Colors.transparent,
+      hoverColor: colors.bgRaised,
+      pressedColor: colors.bgRaised,
+      semanticLabel: '$label: $value',
+      semanticButton: true,
       child: card,
     );
   }

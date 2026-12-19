@@ -93,7 +93,7 @@ class _AppDatePickerFieldState extends State<AppDatePickerField> {
     final input = theme.input;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final duration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
     final interactive = widget.enabled && widget.onChanged != null;
 
     final formatted = widget.value != null

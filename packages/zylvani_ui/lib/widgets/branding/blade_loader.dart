@@ -71,12 +71,12 @@ class _BladeLoaderState extends State<BladeLoader>
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {
-            return CustomPaint(
+            return RepaintBoundary(child: CustomPaint(
               painter: _BladePainter(
                 color: color,
                 t: reduced ? 0 : _controller.value,
               ),
-            );
+            ));
           },
         ),
       ),

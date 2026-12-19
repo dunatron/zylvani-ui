@@ -25,11 +25,11 @@ class AiMark extends StatelessWidget {
     return SizedBox(
       width: resolvedSize,
       height: resolvedSize,
-      child: CustomPaint(
+      child: RepaintBoundary(child: CustomPaint(
         painter: _AiMarkPainter(
           color: color ?? iconTheme.color ?? colors.accent,
         ),
-      ),
+      )),
     );
   }
 }

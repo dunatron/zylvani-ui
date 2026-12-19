@@ -140,7 +140,7 @@ class WidgetFrame extends StatelessWidget {
       ),
     );
     if (!editing) return frame;
-    return CustomPaint(
+    return RepaintBoundary(child: CustomPaint(
       foregroundPainter: _DashedBorder(
         color: c.borderStrong,
         radius: context.tRadii.md,
@@ -155,7 +155,7 @@ class WidgetFrame extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 }
 

@@ -45,7 +45,7 @@ class _AppTooltipState extends State<AppTooltip>
     super.initState();
     _anim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 180),
+      duration: ZylvaniPrimitiveMotion.fast,
     );
   }
 

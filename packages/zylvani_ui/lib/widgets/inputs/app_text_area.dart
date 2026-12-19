@@ -97,7 +97,7 @@ class _AppTextAreaState extends State<AppTextArea> {
     final input = theme.input;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final duration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
 
     final count = _controller.text.length;
     final overLimit = widget.maxLength != null && count > widget.maxLength!;

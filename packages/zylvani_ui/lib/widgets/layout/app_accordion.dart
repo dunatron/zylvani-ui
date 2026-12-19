@@ -46,6 +46,7 @@ class AppAccordion extends StatefulWidget {
 
 class _AppAccordionState extends State<AppAccordion> {
   late Set<int> _expanded;
+  final List<FocusNode> _headerNodes = <FocusNode>[];
 
   @override
   void initState() {
@@ -54,6 +55,40 @@ class _AppAccordionState extends State<AppAccordion> {
       for (var i = 0; i < widget.items.length; i++)
         if (widget.items[i].initiallyExpanded) i,
     };
+    _syncHeaderNodes();
+  }
+
+  @override
+  void didUpdateWidget(covariant AppAccordion oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.items.length != widget.items.length) {
+      _syncHeaderNodes();
+    }
+  }
+
+  void _syncHeaderNodes() {
+    while (_headerNodes.length < widget.items.length) {
+      _headerNodes.add(FocusNode());
+    }
+    while (_headerNodes.length > widget.items.length) {
+      _headerNodes.removeLast().dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final n in _headerNodes) {
+      n.dispose();
+    }
+    super.dispose();
+  }
+
+  void _focusHeader(int index) {
+    if (_headerNodes.isEmpty) return;
+    final target =
+        (index % _headerNodes.length + _headerNodes.length) %
+        _headerNodes.length;
+    _headerNodes[target].requestFocus();
   }
 
   void _toggle(int index) {
@@ -82,8 +117,12 @@ class _AppAccordionState extends State<AppAccordion> {
             if (i > 0) const SizedBox(height: 8),
             _AccordionPanel(
               item: widget.items[i],
+              focusNode: _headerNodes[i],
               expanded: _expanded.contains(i),
               onToggle: () => _toggle(i),
+              onMoveHeader: (delta) => _focusHeader(i + delta),
+              onFocusFirst: () => _focusHeader(0),
+              onFocusLast: () => _focusHeader(widget.items.length - 1),
               semanticsIdentifier: widget.items[i].semanticsIdentifier ??
                   (widget.semanticsIdentifier != null
                       ? '${widget.semanticsIdentifier}-$i'
@@ -99,14 +138,22 @@ class _AppAccordionState extends State<AppAccordion> {
 class _AccordionPanel extends StatefulWidget {
   const _AccordionPanel({
     required this.item,
+    required this.focusNode,
     required this.expanded,
     required this.onToggle,
+    required this.onMoveHeader,
+    required this.onFocusFirst,
+    required this.onFocusLast,
     this.semanticsIdentifier,
   });
 
   final AppAccordionItem item;
+  final FocusNode focusNode;
   final bool expanded;
   final VoidCallback onToggle;
+  final ValueChanged<int> onMoveHeader;
+  final VoidCallback onFocusFirst;
+  final VoidCallback onFocusLast;
   final String? semanticsIdentifier;
 
   @override
@@ -124,9 +171,9 @@ class _AccordionPanelState extends State<_AccordionPanel> {
     final isDark = theme.brightness == Brightness.dark;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final stateDuration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
     final sizeDuration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 220);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.normal;
 
     final headerHover = colors.text.withValues(alpha: isDark ? 0.05 : 0.04);
 
@@ -140,23 +187,46 @@ class _AccordionPanelState extends State<_AccordionPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          ZylvaniTestSemantics(
-            identifier: widget.semanticsIdentifier,
-            label: widget.item.title,
-            button: true,
-            selected: widget.expanded,
-            child: KeyboardFocusRing(
-              radius: BorderRadius.circular(theme.radii.md),
-              child: Focus(
-                onKeyEvent: (_, event) {
-                  if (event is KeyDownEvent &&
-                      (event.logicalKey == LogicalKeyboardKey.enter ||
-                          event.logicalKey == LogicalKeyboardKey.space)) {
-                    widget.onToggle();
-                    return KeyEventResult.handled;
-                  }
-                  return KeyEventResult.ignored;
-                },
+          Semantics(
+            expanded: widget.expanded,
+            header: true,
+            child: ZylvaniTestSemantics(
+              identifier: widget.semanticsIdentifier,
+              label: widget.item.title,
+              button: true,
+              selected: widget.expanded,
+              child: KeyboardFocusRing(
+                radius: BorderRadius.circular(theme.radii.md),
+                child: Focus(
+                  focusNode: widget.focusNode,
+                  onKeyEvent: (_, event) {
+                    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+                      return KeyEventResult.ignored;
+                    }
+                    final key = event.logicalKey;
+                    if (key == LogicalKeyboardKey.enter ||
+                        key == LogicalKeyboardKey.space) {
+                      widget.onToggle();
+                      return KeyEventResult.handled;
+                    }
+                    if (key == LogicalKeyboardKey.arrowDown) {
+                      widget.onMoveHeader(1);
+                      return KeyEventResult.handled;
+                    }
+                    if (key == LogicalKeyboardKey.arrowUp) {
+                      widget.onMoveHeader(-1);
+                      return KeyEventResult.handled;
+                    }
+                    if (key == LogicalKeyboardKey.home) {
+                      widget.onFocusFirst();
+                      return KeyEventResult.handled;
+                    }
+                    if (key == LogicalKeyboardKey.end) {
+                      widget.onFocusLast();
+                      return KeyEventResult.handled;
+                    }
+                    return KeyEventResult.ignored;
+                  },
                 child: MouseRegion(
                   cursor: SystemMouseCursors.click,
                   onEnter: (_) => setState(() => _hovered = true),
@@ -218,6 +288,7 @@ class _AccordionPanelState extends State<_AccordionPanel> {
                 ),
               ),
             ),
+          ),
           ),
           AnimatedSize(
             duration: sizeDuration,

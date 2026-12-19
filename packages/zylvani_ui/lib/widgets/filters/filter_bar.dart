@@ -4,6 +4,7 @@ import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
 import '../layout/zylvani_layout.dart';
 
+@Deprecated('Use AppFilterBar instead; will be removed in v1.0.0.')
 class FilterBar extends StatelessWidget {
   const FilterBar({
     super.key,

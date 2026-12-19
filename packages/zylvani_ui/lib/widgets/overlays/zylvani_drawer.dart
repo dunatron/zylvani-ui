@@ -19,6 +19,7 @@ enum ZylvaniDrawerSide { right, left }
 ///   sheet so there are never competing dual scroll panes on phone.
 /// - On desktop/tablet, slides in smoothly from [side] with a scrim, hairline
 ///   inner border, Escape key dismiss, focus trap, and focus return.
+@Deprecated('Use showAppSideDrawer instead; will be removed in v1.0.0.')
 Future<T?> showZylvaniDrawer<T>({
   required BuildContext context,
   required String title,
@@ -100,6 +101,7 @@ Future<T?> showZylvaniDrawer<T>({
 }
 
 /// Canonical Zylvani side drawer / responsive mobile sheet surface.
+@Deprecated('Use AppSideDrawer instead; will be removed in v1.0.0.')
 class ZylvaniDrawer extends StatelessWidget {
   const ZylvaniDrawer({
     super.key,

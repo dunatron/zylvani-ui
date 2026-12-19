@@ -9,6 +9,7 @@ import '_support.dart';
 /// Compact vs full follows the **pane** unless [axis] is vertical. A
 /// 240-wide rail is always compact by pane size; pass [Axis.vertical]
 /// so the rail never paints the compact header.
+@Deprecated('Use AppStepper instead; will be removed in v1.0.0.')
 class ZylvaniStepper extends StatelessWidget {
   const ZylvaniStepper({
     super.key,

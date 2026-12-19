@@ -308,12 +308,12 @@ class _ButtonFaceState extends State<_ButtonFace> {
             ? colors.bgMuted
             : pressed
                 ? Color.alphaBlend(
-                    Colors.black.withValues(alpha: 0.18),
+                    (isDark ? sem.bg : sem.text).withValues(alpha: 0.18),
                     colors.danger,
                   )
                 : hovered
                     ? Color.alphaBlend(
-                        Colors.white.withValues(alpha: isDark ? 0.10 : 0.08),
+                        (isDark ? sem.text : sem.bg).withValues(alpha: isDark ? 0.10 : 0.08),
                         colors.danger,
                       )
                     : colors.danger,
@@ -422,7 +422,7 @@ class _ButtonFaceState extends State<_ButtonFace> {
             child: ExcludeSemantics(
               excluding: widget.spoken.isNotEmpty,
               child: AnimatedDefaultTextStyle(
-                duration: reducedMotion ? Duration.zero : const Duration(milliseconds: 180),
+                duration: reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast,
                 curve: ZylvaniPrimitiveMotion.emphasizedCurve,
                 style: textStyle,
                 child: Text(
@@ -464,7 +464,7 @@ class _ButtonFaceState extends State<_ButtonFace> {
     final radius = widget.square
         ? BorderRadius.zero
         : BorderRadius.circular(zTheme.button.radius);
-    final duration = reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+    final duration = reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
     final scale = (pressed && !reducedMotion && !widget.square) ? 0.985 : 1.0;
 
     final faceSurface = AnimatedScale(

@@ -52,12 +52,21 @@ class AppSideDrawer extends StatelessWidget {
             right: Radius.circular(ZylvaniPrimitiveRadius.card),
           );
 
-    return ZylvaniTestSemantics(
-      identifier: semanticsIdentifier ?? 'app-side-drawer',
-      label: title ?? 'Side drawer',
-      container: true,
-      explicitChildNodes: true,
-      child: Material(
+    return FocusScope(
+      autofocus: true,
+      child: FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(),
+        child: CallbackShortcuts(
+          bindings: <ShortcutActivator, VoidCallback>{
+            const SingleActivator(LogicalKeyboardKey.escape): () =>
+                (onClose ?? () => Navigator.of(context).maybePop())(),
+          },
+          child: ZylvaniTestSemantics(
+            identifier: semanticsIdentifier ?? 'app-side-drawer',
+            label: title ?? 'Side drawer',
+            container: true,
+            explicitChildNodes: true,
+            child: Material(
         type: MaterialType.transparency,
         child: Container(
           width: effectiveWidth,
@@ -101,11 +110,14 @@ class AppSideDrawer extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (title != null)
-                                Text(
-                                  title!,
-                                  style: theme.typography.title.copyWith(
-                                    color: colors.text,
-                                    fontWeight: FontWeight.w500,
+                                Semantics(
+                                  header: true,
+                                  child: Text(
+                                    title!,
+                                    style: theme.typography.title.copyWith(
+                                      color: colors.text,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
                               if (subtitle != null) ...[
@@ -151,6 +163,9 @@ class AppSideDrawer extends StatelessWidget {
           ),
         ),
       ),
+    ),
+    ),
+    ),
     );
   }
 }
@@ -181,7 +196,7 @@ Future<T?> showAppSideDrawer<T>({
     barrierColor: theme.colors.scrim,
     transitionDuration: reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 220),
+        : ZylvaniPrimitiveMotion.normal,
     pageBuilder: (dialogContext, _, _) {
       return CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
@@ -189,7 +204,7 @@ Future<T?> showAppSideDrawer<T>({
             const SingleActivator(LogicalKeyboardKey.escape): () =>
                 Navigator.of(dialogContext).maybePop(),
         },
-        child: Focus(
+        child: FocusScope(
           autofocus: true,
           child: Align(
             alignment: isRight ? Alignment.centerRight : Alignment.centerLeft,

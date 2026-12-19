@@ -404,7 +404,7 @@ void main() {
         );
         final dec = container.decoration as BoxDecoration;
         expect(dec.border, isNull);
-        expect(container.duration, const Duration(milliseconds: 180));
+        expect(container.duration, ZylvaniPrimitiveMotion.fast);
 
         final textStyleWidget = tester.widget<AnimatedDefaultTextStyle>(
           find.descendant(
@@ -448,7 +448,7 @@ void main() {
           final pillFinder = find.byKey(AppSegmentedControl.slidingPillKey);
           expect(pillFinder, findsOneWidget);
           final pillInitial = tester.widget<AnimatedPositioned>(pillFinder);
-          expect(pillInitial.duration, const Duration(milliseconds: 220));
+          expect(pillInitial.duration, ZylvaniPrimitiveMotion.normal);
           final leftAll = pillInitial.left!;
           final widthAll = pillInitial.width!;
 
@@ -491,7 +491,7 @@ void main() {
         final animated = tester.widget<AnimatedContainer>(
           find.byType(AnimatedContainer),
         );
-        expect(animated.duration, const Duration(milliseconds: 180));
+        expect(animated.duration, ZylvaniPrimitiveMotion.fast);
         expect((animated.decoration as BoxDecoration).border, isNull);
 
         await tester.pumpWidget(

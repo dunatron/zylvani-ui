@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../src/theme/zylvani_tokens.g.dart';
 
 import '../../foundation/app_icons.dart';
 import '../../theme/extensions/zylvani_colors.dart';
@@ -97,7 +98,7 @@ class _CollapsibleCardState extends State<CollapsibleCard> {
                         HGap.sm(),
                         AnimatedRotation(
                           turns: _open ? 0.5 : 0,
-                          duration: const Duration(milliseconds: 180),
+                          duration: ZylvaniPrimitiveMotion.fast,
                           curve: Curves.easeOutCubic,
                           child: Icon(
                             AppIcons.expandMore,
@@ -112,7 +113,7 @@ class _CollapsibleCardState extends State<CollapsibleCard> {
               ),
             ),
             AnimatedSize(
-              duration: const Duration(milliseconds: 180),
+              duration: ZylvaniPrimitiveMotion.fast,
               curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
               child: _open

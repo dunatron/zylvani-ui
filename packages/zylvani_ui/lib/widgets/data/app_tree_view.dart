@@ -139,6 +139,14 @@ class _AppTreeViewState<T> extends State<AppTreeView<T>> {
       setState(() => _focusedId = flat[prevIdx].node.id);
       return KeyEventResult.handled;
     }
+    if (event.logicalKey == LogicalKeyboardKey.home) {
+      setState(() => _focusedId = flat.first.node.id);
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.end) {
+      setState(() => _focusedId = flat.last.node.id);
+      return KeyEventResult.handled;
+    }
     if (event.logicalKey == LogicalKeyboardKey.arrowRight) {
       if (current.node.hasChildren && !current.isExpanded) {
         _toggleNode(current.node);
@@ -181,11 +189,13 @@ class _AppTreeViewState<T> extends State<AppTreeView<T>> {
         ? colors.raised
         : (hovered ? colors.hoverOverlay : Colors.transparent);
 
-    final row = ZylvaniTestSemantics(
-      identifier: '$baseId-node-${node.id}',
-      label: node.label,
-      selected: selected,
-      button: true,
+    final row = Semantics(
+      expanded: node.hasChildren ? expanded : null,
+      child: ZylvaniTestSemantics(
+        identifier: '$baseId-node-${node.id}',
+        label: node.label,
+        selected: selected,
+        button: true,
       child: KeyboardFocusRing(
         radius: BorderRadius.circular(ZylvaniPrimitiveRadius.md),
         focused: focused,
@@ -293,6 +303,7 @@ class _AppTreeViewState<T> extends State<AppTreeView<T>> {
           ),
         ),
       ),
+    ),
     );
 
     if (!node.hasChildren) return row;
@@ -339,7 +350,7 @@ class _AppTreeViewState<T> extends State<AppTreeView<T>> {
   Widget build(BuildContext context) {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier ?? 'app-tree-view',

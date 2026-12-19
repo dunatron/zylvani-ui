@@ -61,7 +61,7 @@ class _AppSurfaceCardState extends State<AppSurfaceCard> {
     final interactive = widget.onTap != null;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     final baseBg = switch (widget.variant) {
       AppSurfaceCardVariant.bento => colors.surface,

@@ -14,10 +14,10 @@ class WhiteboardSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.tColors;
-    return CustomPaint(
+    return RepaintBoundary(child: CustomPaint(
       painter: _Dots(color: c.borderStrong, spacing: spacing),
       child: child,
-    );
+    ));
   }
 }
 

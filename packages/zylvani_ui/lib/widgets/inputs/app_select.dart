@@ -60,6 +60,8 @@ class _AppSelectState<T> extends State<AppSelect<T>>
   final OverlayPortalController _portalController = OverlayPortalController();
   final GlobalKey _triggerKey = GlobalKey();
   final FocusNode _triggerFocus = FocusNode();
+  final FocusScopeNode _menuScopeNode = FocusScopeNode();
+  final FocusNode _menuFocus = FocusNode();
   final TextEditingController _searchController = TextEditingController();
 
   late AnimationController _animController;
@@ -70,13 +72,14 @@ class _AppSelectState<T> extends State<AppSelect<T>>
   bool _isOpen = false;
   double _triggerWidth = 240;
   String _query = '';
+  int _activeIndex = -1;
 
   @override
   void initState() {
     super.initState();
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 180),
+      duration: ZylvaniPrimitiveMotion.fast,
     );
     final curved = CurvedAnimation(
       parent: _animController,
@@ -90,6 +93,8 @@ class _AppSelectState<T> extends State<AppSelect<T>>
   void dispose() {
     _animController.dispose();
     _triggerFocus.dispose();
+    _menuFocus.dispose();
+    _menuScopeNode.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -110,7 +115,14 @@ class _AppSelectState<T> extends State<AppSelect<T>>
     }
     _query = '';
     _searchController.clear();
-    setState(() => _isOpen = true);
+    final selectedIdx = widget.options.indexWhere(
+      (o) => o.enabled && o.value == widget.value,
+    );
+    final firstEnabled = widget.options.indexWhere((o) => o.enabled);
+    setState(() {
+      _isOpen = true;
+      _activeIndex = selectedIdx >= 0 ? selectedIdx : firstEnabled;
+    });
     _portalController.show();
     final reduced = MediaQuery.disableAnimationsOf(context);
     if (reduced) {
@@ -118,12 +130,21 @@ class _AppSelectState<T> extends State<AppSelect<T>>
     } else {
       _animController.forward(from: 0);
     }
+    if (!widget.searchable) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _isOpen) _menuFocus.requestFocus();
+      });
+    }
   }
 
   void _close() {
     if (!_isOpen) return;
     final reduced = MediaQuery.disableAnimationsOf(context);
-    setState(() => _isOpen = false);
+    setState(() {
+      _isOpen = false;
+      _activeIndex = -1;
+    });
+    _triggerFocus.requestFocus();
     if (reduced) {
       _animController.value = 0.0;
       _portalController.hide();
@@ -140,6 +161,69 @@ class _AppSelectState<T> extends State<AppSelect<T>>
     _close();
   }
 
+  List<AppSelectOption<T>> get _filteredOptions => _query.trim().isEmpty
+      ? widget.options
+      : widget.options
+            .where(
+              (o) =>
+                  o.label.toLowerCase().contains(_query.trim().toLowerCase()) ||
+                  (o.subtitle?.toLowerCase().contains(
+                        _query.trim().toLowerCase(),
+                      ) ??
+                      false),
+            )
+            .toList();
+
+  KeyEventResult _handleMenuKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.escape) {
+      _close();
+      return KeyEventResult.handled;
+    }
+    final list = _filteredOptions;
+    final enabledIndices = <int>[
+      for (var i = 0; i < list.length; i++)
+        if (list[i].enabled) i,
+    ];
+    if (enabledIndices.isEmpty) return KeyEventResult.ignored;
+
+    if (key == LogicalKeyboardKey.arrowDown) {
+      final pos = enabledIndices.indexOf(_activeIndex);
+      final next = enabledIndices[(pos + 1) % enabledIndices.length];
+      setState(() => _activeIndex = next);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowUp) {
+      final pos = enabledIndices.indexOf(_activeIndex);
+      final next = enabledIndices[
+        pos <= 0 ? enabledIndices.length - 1 : pos - 1
+      ];
+      setState(() => _activeIndex = next);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.home) {
+      setState(() => _activeIndex = enabledIndices.first);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.end) {
+      setState(() => _activeIndex = enabledIndices.last);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        (!widget.searchable && key == LogicalKeyboardKey.space)) {
+      if (_activeIndex >= 0 &&
+          _activeIndex < list.length &&
+          list[_activeIndex].enabled) {
+        _select(list[_activeIndex]);
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = ZylvaniTheme.of(context);
@@ -150,7 +234,7 @@ class _AppSelectState<T> extends State<AppSelect<T>>
     final isDark = theme.brightness == Brightness.dark;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final duration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
 
     final selectedOption = widget.options
         .where((o) => o.value == widget.value)
@@ -206,12 +290,21 @@ class _AppSelectState<T> extends State<AppSelect<T>>
                   targetAnchor: Alignment.bottomLeft,
                   followerAnchor: Alignment.topLeft,
                   offset: const Offset(0, 6),
-                  child: FadeTransition(
-                    opacity: _fadeAnim,
-                    child: ScaleTransition(
-                      scale: _scaleAnim,
-                      alignment: Alignment.topCenter,
-                      child: Material(
+                  child: FocusScope(
+                    node: _menuScopeNode,
+                    autofocus: true,
+                    child: FocusTraversalGroup(
+                      policy: OrderedTraversalPolicy(),
+                      child: Focus(
+                        focusNode: _menuFocus,
+                        autofocus: !widget.searchable,
+                        onKeyEvent: _handleMenuKeyEvent,
+                        child: FadeTransition(
+                          opacity: _fadeAnim,
+                          child: ScaleTransition(
+                            scale: _scaleAnim,
+                            alignment: Alignment.topCenter,
+                            child: Material(
                         color: Colors.transparent,
                         child: Container(
                           width: _triggerWidth.clamp(200.0, 420.0),
@@ -231,8 +324,12 @@ class _AppSelectState<T> extends State<AppSelect<T>>
                                   child: TextField(
                                     controller: _searchController,
                                     autofocus: true,
-                                    onChanged: (v) =>
-                                        setState(() => _query = v),
+                                    onChanged: (v) => setState(() {
+                                      _query = v;
+                                      _activeIndex = _filteredOptions.indexWhere(
+                                        (o) => o.enabled,
+                                      );
+                                    }),
                                     style: type.body.copyWith(
                                       color: colors.text,
                                     ),
@@ -282,6 +379,7 @@ class _AppSelectState<T> extends State<AppSelect<T>>
                                           return _SelectOptionRow<T>(
                                             option: opt,
                                             selected: selected,
+                                            highlighted: idx == _activeIndex,
                                             isDark: isDark,
                                             onTap: () => _select(opt),
                                           );
@@ -294,6 +392,9 @@ class _AppSelectState<T> extends State<AppSelect<T>>
                       ),
                     ),
                   ),
+                ),
+                ),
+                ),
                 ),
               ],
             );
@@ -318,7 +419,9 @@ class _AppSelectState<T> extends State<AppSelect<T>>
                       return KeyEventResult.handled;
                     }
                     if (event.logicalKey == LogicalKeyboardKey.enter ||
-                        event.logicalKey == LogicalKeyboardKey.space) {
+                        event.logicalKey == LogicalKeyboardKey.space ||
+                        (!_isOpen &&
+                            event.logicalKey == LogicalKeyboardKey.arrowDown)) {
                       _toggle();
                       return KeyEventResult.handled;
                     }
@@ -403,12 +506,14 @@ class _SelectOptionRow<T> extends StatefulWidget {
   const _SelectOptionRow({
     required this.option,
     required this.selected,
+    required this.highlighted,
     required this.isDark,
     required this.onTap,
   });
 
   final AppSelectOption<T> option;
   final bool selected;
+  final bool highlighted;
   final bool isDark;
   final VoidCallback onTap;
 
@@ -426,7 +531,7 @@ class _SelectOptionRowState<T> extends State<_SelectOptionRow<T>> {
     final type = theme.typography;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final duration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
 
     final activeBg = Color.alphaBlend(
       colors.text.withValues(alpha: widget.isDark ? 0.12 : 0.09),
@@ -442,7 +547,12 @@ class _SelectOptionRowState<T> extends State<_SelectOptionRow<T>> {
             ? hoverBg
             : Colors.transparent;
 
-    return MouseRegion(
+    return Semantics(
+      button: true,
+      enabled: widget.option.enabled,
+      selected: widget.selected,
+      label: widget.option.label,
+      child: MouseRegion(
       cursor: widget.option.enabled
           ? SystemMouseCursors.click
           : SystemMouseCursors.basic,
@@ -497,6 +607,7 @@ class _SelectOptionRowState<T> extends State<_SelectOptionRow<T>> {
           ),
         ),
       ),
+    ),
     );
   }
 }

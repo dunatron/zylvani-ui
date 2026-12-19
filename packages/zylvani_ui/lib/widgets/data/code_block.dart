@@ -15,6 +15,7 @@ import '../buttons/app_button_variant.dart';
 /// fades out at the bottom). "Show fewer lines" collapses it again and
 /// keeps the toggle in view. Long lines scroll horizontally inside the
 /// block.
+@Deprecated('Use AppCodeBlock instead; will be removed in v1.0.0.')
 class CodeBlock extends StatefulWidget {
   const CodeBlock(this.code, {super.key, this.previewLines = 12});
 

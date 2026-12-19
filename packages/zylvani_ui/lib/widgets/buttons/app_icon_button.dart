@@ -79,7 +79,7 @@ class _AppIconButtonState extends State<AppIconButton> {
         ? (context.zylvaniWindowLayout.touchFirst ? 44.0 : 32.0)
         : 32.0;
     final radius = BorderRadius.circular(zTheme.button.radius);
-    final duration = reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+    final duration = reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
 
     final Color fill;
     if (!enabled) {

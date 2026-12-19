@@ -101,7 +101,7 @@ class _AppSparklineState extends State<AppSparkline> {
               child: SizedBox(
                 height: widget.height,
                 width: width,
-                child: CustomPaint(
+                child: RepaintBoundary(child: CustomPaint(
                   painter: _SparklinePainter(
                     values: widget.values,
                     lineColor: lineColor,
@@ -112,7 +112,7 @@ class _AppSparklineState extends State<AppSparkline> {
                     hoverIndex: _hoverIndex,
                     isDark: isDark,
                   ),
-                ),
+                )),
               ),
             ),
           );
@@ -300,7 +300,7 @@ class _AppMetricCardState extends State<AppMetricCard> {
     final isDark = theme.brightness == Brightness.dark;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
 
     final toneColor = switch (widget.tone) {
       AppSparklineTone.neutral => colors.textMuted,

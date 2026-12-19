@@ -109,7 +109,7 @@ class _StepPillState extends State<_StepPill> {
     final isDark = theme.brightness == Brightness.dark;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final duration =
-        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
     final interactive = widget.onTap != null;
 
     final activeBg = Color.alphaBlend(

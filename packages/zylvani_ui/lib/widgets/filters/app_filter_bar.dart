@@ -245,7 +245,7 @@ class _RemovableFilterPillState extends State<_RemovableFilterPill> {
     final colors = theme.colors;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 180);
+        : ZylvaniPrimitiveMotion.fast;
     final radius = BorderRadius.circular(ZylvaniPrimitiveRadius.pill);
 
     return ZylvaniTestSemantics(
