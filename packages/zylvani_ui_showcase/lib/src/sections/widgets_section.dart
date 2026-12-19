@@ -151,6 +151,16 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
   double _mediaSpeed = 1.0;
   bool _mediaMuted = false;
   int _kanbanSeq = 6;
+  // v0.13.0 Tier 3 Craft & Delight state
+  final List<({String id, String title, String tag})> _sortableItems = [
+    (id: 's1', title: 'Compile deterministic context graph', tag: 'Build'),
+    (id: 's2', title: 'Verify Warm Obsidian WCAG AA tokens', tag: 'Design'),
+    (id: 's3', title: 'Rotate signing lease on edge worker', tag: 'Vault'),
+    (id: 's4', title: 'Publish waveform scrubber preset', tag: 'Media'),
+  ];
+  String _lastMention = 'Type @ or # in the box below to trigger suggestions';
+  Color _pickedColor = ZylvaniPrimitiveColors.cobalt500;
+  double _comparePosition = 0.52;
 
   static const List<({String name, String region, String status, String latency})>
       _v2TableRows = [
@@ -2068,6 +2078,322 @@ Shipped **Tier 2** product widgets with *Warm Obsidian* parity:
                 onSeek: (pos) => setState(() => _mediaPosition = pos),
                 onSpeedChanged: (spd) => setState(() => _mediaSpeed = spd),
                 onMuteToggled: () => setState(() => _mediaMuted = !_mediaMuted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 28),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Tier 3 Craft & Delight (v0.13.0)',
+                style: type.headline.copyWith(color: colors.text),
+              ),
+            ),
+            const AppBadge(label: 'v0.13.0', mono: true),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'High-craft interaction primitives: drag-and-keyboard sortable lists, @/# mention autocomplete, ? keyboard shortcut cheatsheet, WCAG-aware color picker, and before/after compare slider.',
+          style: type.body.copyWith(color: colors.textMuted),
+        ),
+        const SizedBox(height: 16),
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'AppSortableList',
+                style: type.title.copyWith(color: colors.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Drag by the handle, use the compact up/down buttons, or focus a row and press Alt+Up / Alt+Down.',
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              AppSortableList<({String id, String title, String tag})>(
+                items: _sortableItems,
+                itemKey: (item, _) => ValueKey(item.id),
+                showMoveButtons: true,
+                onReorder: (oldIndex, newIndex) {
+                  setState(() {
+                    final moved = _sortableItems.removeAt(oldIndex);
+                    _sortableItems.insert(newIndex, moved);
+                  });
+                },
+                itemBuilder: (context, item, index, isDragging) {
+                  return Row(
+                    children: [
+                      Text(
+                        '${index + 1}.',
+                        style: type.monoSm.copyWith(
+                          color: colors.textSubtle,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          item.title,
+                          style: type.body.copyWith(
+                            color: colors.text,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      AppBadge(label: item.tag, quiet: true),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'AppMentionInput',
+                style: type.title.copyWith(color: colors.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _lastMention,
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 14),
+              AppMentionInput(
+                label: 'Release note',
+                helperText: 'Try typing @aria or #build and press Enter or Tab.',
+                triggers: const [
+                  AppMentionTrigger(
+                    symbol: '@',
+                    label: 'People',
+                    options: [
+                      AppMentionOption(
+                        id: 'aria',
+                        label: 'Aria Chen',
+                        subtitle: 'Design Systems',
+                      ),
+                      AppMentionOption(
+                        id: 'soren',
+                        label: 'Soren Lind',
+                        subtitle: 'Media Engine',
+                      ),
+                      AppMentionOption(
+                        id: 'mina',
+                        label: 'Mina Park',
+                        subtitle: 'Build Control Plane',
+                      ),
+                    ],
+                  ),
+                  AppMentionTrigger(
+                    symbol: '#',
+                    label: 'References',
+                    options: [
+                      AppMentionOption(
+                        id: 'build-142',
+                        label: 'Context Compiler v2',
+                        subtitle: 'Zylvani Build',
+                        icon: Icons.tag_rounded,
+                      ),
+                      AppMentionOption(
+                        id: 'desk-89',
+                        label: 'Warm Obsidian v0.13',
+                        subtitle: 'Zylvani Desk',
+                        icon: Icons.tag_rounded,
+                      ),
+                    ],
+                  ),
+                ],
+                onMentionSelected: (trigger, option) {
+                  setState(() {
+                    _lastMention =
+                        'Inserted ${trigger.symbol}${option.handle} (${option.label})';
+                  });
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'AppShortcutCheatsheet',
+                style: type.title.copyWith(color: colors.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Responsive ? keyboard shortcut overlay with live search filter, FocusScope trapping, and Escape dismissal.',
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 14),
+              AppButton(
+                label: 'Open Shortcut Cheatsheet',
+                icon: Icons.keyboard_rounded,
+                onPressed: () {
+                  showAppShortcutCheatsheet(
+                    context,
+                    subtitle: 'Press Esc to close or type to filter.',
+                    groups: const [
+                      AppShortcutGroup(
+                        title: 'Navigation',
+                        icon: Icons.explore_outlined,
+                        entries: [
+                          AppShortcutEntry(
+                            label: 'Open command palette',
+                            keys: ['⌘', 'K'],
+                          ),
+                          AppShortcutEntry(
+                            label: 'Jump to workspace',
+                            keys: ['G', 'W'],
+                          ),
+                          AppShortcutEntry(
+                            label: 'Toggle sidebar',
+                            keys: ['⌘', 'B'],
+                          ),
+                        ],
+                      ),
+                      AppShortcutGroup(
+                        title: 'Editing & Lists',
+                        icon: Icons.tune_rounded,
+                        entries: [
+                          AppShortcutEntry(
+                            label: 'Move item up',
+                            keys: ['Alt', '↑'],
+                          ),
+                          AppShortcutEntry(
+                            label: 'Move item down',
+                            keys: ['Alt', '↓'],
+                          ),
+                          AppShortcutEntry(
+                            label: 'Show shortcuts',
+                            keys: ['?'],
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'AppColorPicker',
+                style: type.title.copyWith(color: colors.text),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Curated Warm Obsidian token swatches, live-validated #RRGGBB input, WCAG contrast ratio badge, and zero-width-jump Copy Hex.',
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 14),
+              AppColorPicker(
+                label: 'Accent token preview',
+                value: _pickedColor,
+                onChanged: (c) => setState(() => _pickedColor = c),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'AppCompareSlider',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                  ),
+                  Text(
+                    '${(_comparePosition * 100).round()}%',
+                    style: type.monoSm.copyWith(
+                      color: colors.textMuted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Drag anywhere on the surface or focus and use ArrowLeft / ArrowRight / Home / End to scrub.',
+                style: type.body.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 14),
+              AppCompareSlider(
+                position: _comparePosition,
+                onChanged: (v) => setState(() => _comparePosition = v),
+                beforeLabel: 'Wireframe',
+                afterLabel: 'Warm Obsidian',
+                height: 200,
+                before: Container(
+                  color: colors.raised,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.grid_4x4_rounded,
+                        size: 32,
+                        color: colors.textSubtle,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Draft Layout Blueprint',
+                        style: type.label.copyWith(color: colors.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+                after: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        colors.raised,
+                        colors.accent.withValues(alpha: 0.28),
+                      ],
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.auto_awesome_rounded,
+                        size: 32,
+                        color: colors.accent,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Warm Obsidian Production Surface',
+                        style: type.label.copyWith(color: colors.text),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),

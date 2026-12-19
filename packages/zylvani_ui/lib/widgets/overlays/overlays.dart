@@ -11,3 +11,4 @@ export 'app_popover_menu.dart';
 export 'app_modal_dialog.dart';
 export 'app_side_drawer.dart';
 export 'app_tooltip.dart';
+export 'app_shortcut_cheatsheet.dart';
