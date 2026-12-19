@@ -33,6 +33,9 @@ class AppDateRangePicker extends StatefulWidget {
     this.presets,
     this.firstDate,
     this.lastDate,
+    this.timezoneLabel,
+    this.isLive = false,
+    this.onLiveChanged,
     this.semanticsIdentifier,
   });
 
@@ -45,7 +48,63 @@ class AppDateRangePicker extends StatefulWidget {
   final List<AppDateRangePreset>? presets;
   final DateTime? firstDate;
   final DateTime? lastDate;
+
+  /// Optional short timezone badge displayed next to the trigger (e.g. `UTC`).
+  final String? timezoneLabel;
+
+  /// Whether live streaming mode is active (rendered when [onLiveChanged] is set).
+  final bool isLive;
+
+  /// Optional callback enabling a Live toggle pill beside the range trigger.
+  final ValueChanged<bool>? onLiveChanged;
+
   final String? semanticsIdentifier;
+
+  /// Relative telemetry presets (`15m`, `1h`, `6h`, `24h`, `7d`, `30d`).
+  static List<AppDateRangePreset> relativeTelemetryPresets() => [
+    AppDateRangePreset(
+      label: 'Last 15m',
+      resolve: (now) => DateTimeRange(
+        start: now.subtract(const Duration(minutes: 15)),
+        end: now,
+      ),
+    ),
+    AppDateRangePreset(
+      label: 'Last 1h',
+      resolve: (now) => DateTimeRange(
+        start: now.subtract(const Duration(hours: 1)),
+        end: now,
+      ),
+    ),
+    AppDateRangePreset(
+      label: 'Last 6h',
+      resolve: (now) => DateTimeRange(
+        start: now.subtract(const Duration(hours: 6)),
+        end: now,
+      ),
+    ),
+    AppDateRangePreset(
+      label: 'Last 24h',
+      resolve: (now) => DateTimeRange(
+        start: now.subtract(const Duration(hours: 24)),
+        end: now,
+      ),
+    ),
+    AppDateRangePreset(
+      label: 'Last 7d',
+      resolve: (now) => DateTimeRange(
+        start: now.subtract(const Duration(days: 7)),
+        end: now,
+      ),
+    ),
+    AppDateRangePreset(
+      label: 'Last 30d',
+      resolve: (now) => DateTimeRange(
+        start: now.subtract(const Duration(days: 30)),
+        end: now,
+      ),
+    ),
+  ];
 
   static List<AppDateRangePreset> defaultPresets() => [
     AppDateRangePreset(
@@ -239,11 +298,16 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
             ),
             const SizedBox(height: 6),
           ],
-          OverlayPortal(
-            controller: _portalController,
-            overlayChildBuilder: (overlayContext) =>
-                _buildPopover(overlayContext, theme: theme),
-            child: CompositedTransformTarget(
+          Wrap(
+            spacing: ZylvaniPrimitiveSpace.s2,
+            runSpacing: ZylvaniPrimitiveSpace.s1,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              OverlayPortal(
+                controller: _portalController,
+                overlayChildBuilder: (overlayContext) =>
+                    _buildPopover(overlayContext, theme: theme),
+                child: CompositedTransformTarget(
               link: _layerLink,
               child: ZylvaniInteractiveSurface(
                 focusNode: _triggerFocusNode,
@@ -287,6 +351,30 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    if (widget.timezoneLabel != null &&
+                        widget.timezoneLabel!.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.raised,
+                          borderRadius: BorderRadius.circular(
+                            ZylvaniPrimitiveRadius.xs,
+                          ),
+                          border: Border.all(color: colors.border),
+                        ),
+                        child: Text(
+                          widget.timezoneLabel!,
+                          style: type.mono.copyWith(
+                            fontSize: 10,
+                            color: colors.textMuted,
+                          ),
+                        ),
+                      ),
+                    ],
                     if (widget.clearable && hasValue && widget.enabled) ...[
                       const SizedBox(width: 8),
                       ZylvaniInteractiveSurface(
@@ -310,6 +398,59 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
                 ),
               ),
             ),
+          ),
+              if (widget.onLiveChanged != null)
+                ZylvaniInteractiveSurface(
+                  enabled: widget.enabled,
+                  onTap: () => widget.onLiveChanged!(!widget.isLive),
+                  borderRadius: BorderRadius.circular(
+                    ZylvaniPrimitiveRadius.pill,
+                  ),
+                  restingColor:
+                      widget.isLive ? colors.successBg : colors.surface,
+                  hoverColor:
+                      widget.isLive ? colors.successBg : colors.raised,
+                  restingBorderColor:
+                      widget.isLive ? colors.success : colors.border,
+                  hoverBorderColor:
+                      widget.isLive ? colors.success : colors.borderStrong,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
+                  semanticLabel: widget.isLive
+                      ? 'Live streaming enabled'
+                      : 'Enable live streaming',
+                  semanticsIdentifier: widget.semanticsIdentifier != null
+                      ? '${widget.semanticsIdentifier}-live-toggle'
+                      : 'date-range-live-toggle',
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: widget.isLive
+                              ? colors.success
+                              : colors.textSubtle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Live',
+                        style: type.caption.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: widget.isLive
+                              ? colors.success
+                              : colors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ],
       ),

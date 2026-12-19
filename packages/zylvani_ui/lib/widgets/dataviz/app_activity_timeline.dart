@@ -5,6 +5,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../badges/app_avatar.dart';
+import '../buttons/zylvani_interactive_surface.dart';
 
 /// Semantic tone for an [AppTimelineEntry] status node.
 enum AppTimelineTone { neutral, info, success, warning, danger, accent }
@@ -44,10 +45,16 @@ class AppActivityTimeline extends StatelessWidget {
   const AppActivityTimeline({
     super.key,
     required this.entries,
+    this.breadcrumbMode = false,
     this.semanticsIdentifier,
   });
 
   final List<AppTimelineEntry> entries;
+
+  /// When true, renders compact single-line telemetry breadcrumbs (tabular
+  /// timestamp, tone/category badge, message, and expandable metadata).
+  final bool breadcrumbMode;
+
   final String? semanticsIdentifier;
 
   @override
@@ -76,14 +83,21 @@ class AppActivityTimeline extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < entries.length; i++)
-            _TimelineRow(
-              entry: entries[i],
-              nodeColor: toneColor(entries[i].tone),
-              isLast: i == entries.length - 1,
-              colors: colors,
-              type: type,
-              isDark: isDark,
-            ),
+            breadcrumbMode
+                ? _BreadcrumbRow(
+                    entry: entries[i],
+                    nodeColor: toneColor(entries[i].tone),
+                    colors: colors,
+                    type: type,
+                  )
+                : _TimelineRow(
+                    entry: entries[i],
+                    nodeColor: toneColor(entries[i].tone),
+                    isLast: i == entries.length - 1,
+                    colors: colors,
+                    type: type,
+                    isDark: isDark,
+                  ),
         ],
       ),
     );
@@ -246,6 +260,175 @@ class _TimelineRow extends StatelessWidget {
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BreadcrumbRow extends StatefulWidget {
+  const _BreadcrumbRow({
+    required this.entry,
+    required this.nodeColor,
+    required this.colors,
+    required this.type,
+  });
+
+  final AppTimelineEntry entry;
+  final Color nodeColor;
+  final ZylvaniSemanticColors colors;
+  final ZylvaniTypography type;
+
+  @override
+  State<_BreadcrumbRow> createState() => _BreadcrumbRowState();
+}
+
+class _BreadcrumbRowState extends State<_BreadcrumbRow> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final entry = widget.entry;
+    final colors = widget.colors;
+    final type = widget.type;
+    final hasDetails =
+        (entry.description != null && entry.description!.isNotEmpty) ||
+        entry.metadataTags.isNotEmpty;
+    final category = entry.actorName ?? entry.tone.name;
+
+    return ZylvaniTestSemantics(
+      identifier: entry.semanticsIdentifier ?? 'breadcrumb-entry-${entry.id}',
+      label: '${entry.timestamp}, $category, ${entry.title}',
+      container: true,
+      explicitChildNodes: true,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: colors.borderSubtle)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ZylvaniInteractiveSurface(
+              onTap: hasDetails ? () => setState(() => _expanded = !_expanded) : null,
+              restingColor: Colors.transparent,
+              hoverColor: colors.hoverOverlay,
+              restingBorderColor: Colors.transparent,
+              semanticLabel: '${entry.title} at ${entry.timestamp}',
+              padding: const EdgeInsets.symmetric(
+                horizontal: ZylvaniPrimitiveSpace.s2,
+                vertical: ZylvaniPrimitiveSpace.s1,
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    entry.timestamp,
+                    style: type.mono.copyWith(
+                      fontSize: 11,
+                      color: colors.textSubtle,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const SizedBox(width: ZylvaniPrimitiveSpace.s2),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: widget.nodeColor.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(
+                        ZylvaniPrimitiveRadius.xs,
+                      ),
+                    ),
+                    child: Text(
+                      category,
+                      style: type.mono.copyWith(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: widget.nodeColor,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: ZylvaniPrimitiveSpace.s2),
+                  Expanded(
+                    child: Text(
+                      entry.title,
+                      style: type.body.copyWith(
+                        fontSize: 12,
+                        color: colors.text,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (hasDetails)
+                    Icon(
+                      _expanded
+                          ? Icons.expand_more_rounded
+                          : Icons.chevron_right_rounded,
+                      size: 15,
+                      color: colors.textMuted,
+                    ),
+                ],
+              ),
+            ),
+            if (_expanded && hasDetails)
+              Container(
+                color: colors.raised,
+                padding: const EdgeInsets.fromLTRB(
+                  ZylvaniPrimitiveSpace.s3,
+                  ZylvaniPrimitiveSpace.s1,
+                  ZylvaniPrimitiveSpace.s3,
+                  ZylvaniPrimitiveSpace.s2,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (entry.description != null &&
+                        entry.description!.isNotEmpty)
+                      Text(
+                        entry.description!,
+                        style: type.mono.copyWith(
+                          fontSize: 11,
+                          color: colors.textMuted,
+                        ),
+                      ),
+                    if (entry.metadataTags.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          for (final tag in entry.metadataTags)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.surface,
+                                borderRadius: BorderRadius.circular(
+                                  ZylvaniPrimitiveRadius.xs,
+                                ),
+                                border: Border.all(color: colors.border),
+                              ),
+                              child: Text(
+                                tag,
+                                style: type.mono.copyWith(
+                                  fontSize: 10,
+                                  color: colors.textMuted,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
           ],
         ),
       ),

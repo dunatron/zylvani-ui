@@ -21,6 +21,8 @@ class AppJsonInspector extends StatefulWidget {
     this.initialExpandDepth = 2,
     this.maxHeight,
     this.onPathCopied,
+    this.onFilterInclude,
+    this.onFilterExclude,
     this.semanticsIdentifier,
   });
 
@@ -29,6 +31,8 @@ class AppJsonInspector extends StatefulWidget {
   final int initialExpandDepth;
   final double? maxHeight;
   final ValueChanged<String>? onPathCopied;
+  final void Function(String path, Object? value)? onFilterInclude;
+  final void Function(String path, Object? value)? onFilterExclude;
   final String? semanticsIdentifier;
 
   @override
@@ -476,6 +480,43 @@ class _AppJsonInspectorState extends State<AppJsonInspector> {
                 ],
               ),
             ),
+            if (widget.onFilterInclude != null) ...[
+              const SizedBox(width: 4),
+              ZylvaniInteractiveSurface(
+                semanticsIdentifier: 'json-include-$path',
+                semanticLabel: 'Include $path in filter',
+                onTap: () => widget.onFilterInclude!(path, value),
+                borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.xs),
+                restingColor: Colors.transparent,
+                hoverColor: colors.infoBg,
+                restingBorderColor: Colors.transparent,
+                padding: const EdgeInsets.all(2),
+                child: Icon(
+                  Icons.add_rounded,
+                  size: 14,
+                  color: colors.info,
+                ),
+              ),
+            ],
+            if (widget.onFilterExclude != null) ...[
+              const SizedBox(width: 2),
+              ZylvaniInteractiveSurface(
+                semanticsIdentifier: 'json-exclude-$path',
+                semanticLabel: 'Exclude $path from filter',
+                onTap: () => widget.onFilterExclude!(path, value),
+                borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.xs),
+                restingColor: Colors.transparent,
+                hoverColor: colors.errorBg,
+                restingBorderColor: Colors.transparent,
+                padding: const EdgeInsets.all(2),
+                child: Icon(
+                  Icons.remove_rounded,
+                  size: 14,
+                  color: colors.error,
+                ),
+              ),
+            ],
+            const SizedBox(width: 4),
             Icon(
               Icons.copy_rounded,
               size: 13,

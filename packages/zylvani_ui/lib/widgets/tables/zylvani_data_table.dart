@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 
 import '../../foundation/zylvani_layout_size.dart';
@@ -106,6 +107,11 @@ class ZylvaniDataTable<T> extends StatelessWidget {
     this.onFilterChanged,
     this.bulkActions,
     this.onClearSelection,
+    this.denseExplorer = false,
+    this.columnVisibilityMenu = false,
+    this.selectedIndex,
+    this.onSelectedIndexChanged,
+    this.enableKeyboardNavigation = false,
   });
 
   /// Paints [ListWindowEnd] after the last row. Off for lists that are
@@ -176,9 +182,28 @@ class ZylvaniDataTable<T> extends StatelessWidget {
   /// Optional callback invoked when the user clears selection from the bulk bar.
   final VoidCallback? onClearSelection;
 
-  double get _rowMin => ZylvaniListDensity.rowHeightFor(dense: dense);
+  /// Ultra-compact fixed-height explorer row mode (32px) for high-density
+  /// telemetry streams and issue lists.
+  final bool denseExplorer;
+
+  /// Shows a Columns visibility toggle menu in the table toolbar.
+  final bool columnVisibilityMenu;
+
+  /// Optional actively highlighted row index for keyboard triage.
+  final int? selectedIndex;
+
+  /// Callback invoked when keyboard navigation moves the active row index.
+  final ValueChanged<int>? onSelectedIndexChanged;
+
+  /// Enables `j`/`k` and `ArrowDown`/`ArrowUp` row navigation + `Enter`
+  /// to invoke [onTap] on the active row.
+  final bool enableKeyboardNavigation;
+
+  double get _rowMin =>
+      denseExplorer ? 32.0 : ZylvaniListDensity.rowHeightFor(dense: dense);
 
   double _rowHeight(BuildContext context) {
+    if (denseExplorer) return 32.0;
     final tableTheme = ZylvaniTheme.of(context).table;
     return dense ? tableTheme.rowHeight : (tableTheme.rowHeight + 12);
   }
@@ -190,6 +215,8 @@ class ZylvaniDataTable<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     if (resizableColumns ||
         searchable ||
+        columnVisibilityMenu ||
+        enableKeyboardNavigation ||
         (bulkActions != null && bulkActions!.isNotEmpty)) {
       return _ZylvaniDataTableV2Shell<T>(table: this);
     }
@@ -202,6 +229,8 @@ class ZylvaniDataTable<T> extends StatelessWidget {
     Map<ZylvaniColumn<T>, double>? widthOverrides,
     void Function(ZylvaniColumn<T> col, double delta)? onResizeColumn,
     Widget? headerTopBar,
+    Set<String>? hiddenColumnLabels,
+    int? activeRowIndex,
   }) {
     final c = context.tColors;
     final r = context.tRadii;
@@ -228,6 +257,8 @@ class ZylvaniDataTable<T> extends StatelessWidget {
                     i,
                     size.isMedium,
                     widthOverrides: widthOverrides,
+                    hiddenColumnLabels: hiddenColumnLabels,
+                    isActiveIndex: activeRowIndex == i,
                   ),
           );
         }
@@ -251,6 +282,7 @@ class ZylvaniDataTable<T> extends StatelessWidget {
               size.isMedium,
               widthOverrides: widthOverrides,
               onResizeColumn: onResizeColumn,
+              hiddenColumnLabels: hiddenColumnLabels,
             ),
           ...body,
         ],
@@ -265,9 +297,16 @@ class ZylvaniDataTable<T> extends StatelessWidget {
     );
   }
 
-  List<ZylvaniColumn<T>> _visible(bool medium) => [
+  List<ZylvaniColumn<T>> _visible(
+    bool medium, {
+    Set<String>? hiddenColumnLabels,
+  }) => [
     for (final col in columns)
-      if (!(medium && col.priority == ZylvaniColumnPriority.hideMedium)) col,
+      if (!(medium && col.priority == ZylvaniColumnPriority.hideMedium) &&
+          !(hiddenColumnLabels != null &&
+              hiddenColumnLabels.contains(col.label) &&
+              col.priority != ZylvaniColumnPriority.primary))
+        col,
   ];
 
   Widget _cellBox(
@@ -311,10 +350,11 @@ class ZylvaniDataTable<T> extends StatelessWidget {
     bool medium, {
     Map<ZylvaniColumn<T>, double>? widthOverrides,
     void Function(ZylvaniColumn<T> col, double delta)? onResizeColumn,
+    Set<String>? hiddenColumnLabels,
   }) {
     final c = context.tColors;
     final t = context.tText;
-    final visibleCols = _visible(medium);
+    final visibleCols = _visible(medium, hiddenColumnLabels: hiddenColumnLabels);
     return RepaintBoundary(
       child: Container(
         height: ZylvaniListDensity.headerHeight,
@@ -365,11 +405,13 @@ class ZylvaniDataTable<T> extends StatelessWidget {
     int i,
     bool medium, {
     Map<ZylvaniColumn<T>, double>? widthOverrides,
+    Set<String>? hiddenColumnLabels,
+    bool isActiveIndex = false,
   }) {
     final c = context.tColors;
     final t = context.tText;
     final row = rows[i];
-    final isSel = selected.contains(i);
+    final isSel = selected.contains(i) || isActiveIndex || selectedIndex == i;
     // Material holds selected / base fill; InkWell overlay paints stateHover
     // behind the content. No zebra striping.
     final rowId = rowSemanticsIdentifier;
@@ -394,7 +436,7 @@ class ZylvaniDataTable<T> extends StatelessWidget {
                   semanticsIdentifier: rowSelectionSemanticsIdentifier,
                 ),
               ),
-            for (final col in _visible(medium))
+            for (final col in _visible(medium, hiddenColumnLabels: hiddenColumnLabels))
               _cellBox(
                 col,
                 col.cell(context, row),
@@ -820,14 +862,68 @@ class _ZylvaniDataTableV2ShellState<T>
     extends State<_ZylvaniDataTableV2Shell<T>> {
   final TextEditingController _filterController = TextEditingController();
   final FocusNode _filterFocusNode = FocusNode(debugLabel: 'DataTableFilter');
+  final FocusNode _tableFocusNode = FocusNode(debugLabel: 'DataTableKeyboard');
   final Map<ZylvaniColumn<T>, double> _columnWidths = {};
+  final Set<String> _hiddenColumnLabels = <String>{};
+  int? _internalActiveIndex;
   String _query = '';
 
   @override
   void dispose() {
     _filterController.dispose();
     _filterFocusNode.dispose();
+    _tableFocusNode.dispose();
     super.dispose();
+  }
+
+  int? get _effectiveActiveIndex =>
+      widget.table.selectedIndex ?? _internalActiveIndex;
+
+  KeyEventResult _handleTableKey(
+    FocusNode node,
+    KeyEvent event,
+    List<int> visibleIndices,
+  ) {
+    if (!widget.table.enableKeyboardNavigation ||
+        (event is! KeyDownEvent && event is! KeyRepeatEvent) ||
+        visibleIndices.isEmpty) {
+      return KeyEventResult.ignored;
+    }
+    if (_filterFocusNode.hasFocus) return KeyEventResult.ignored;
+    final primaryCtx = FocusManager.instance.primaryFocus?.context;
+    if (primaryCtx != null &&
+        (primaryCtx.widget is EditableText ||
+            primaryCtx.findAncestorWidgetOfExactType<EditableText>() != null)) {
+      return KeyEventResult.ignored;
+    }
+
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.keyJ || key == LogicalKeyboardKey.arrowDown) {
+      final cur = _effectiveActiveIndex;
+      final curPos = cur == null ? -1 : visibleIndices.indexOf(cur);
+      final nextPos = (curPos + 1).clamp(0, visibleIndices.length - 1);
+      final nextIdx = visibleIndices[nextPos];
+      setState(() => _internalActiveIndex = nextIdx);
+      widget.table.onSelectedIndexChanged?.call(nextIdx);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.keyK || key == LogicalKeyboardKey.arrowUp) {
+      final cur = _effectiveActiveIndex;
+      final curPos = cur == null ? visibleIndices.length : visibleIndices.indexOf(cur);
+      final nextPos = (curPos - 1).clamp(0, visibleIndices.length - 1);
+      final nextIdx = visibleIndices[nextPos];
+      setState(() => _internalActiveIndex = nextIdx);
+      widget.table.onSelectedIndexChanged?.call(nextIdx);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.enter && widget.table.onTap != null) {
+      final cur = _effectiveActiveIndex;
+      if (cur != null && cur >= 0 && cur < widget.table.rows.length) {
+        widget.table.onTap!(widget.table.rows[cur]);
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
   }
 
   void _resizeColumn(ZylvaniColumn<T> col, double delta) {
@@ -938,17 +1034,85 @@ class _ZylvaniDataTableV2ShellState<T>
       );
     }
 
+    Widget? topBar = searchBar;
+    if (t.columnVisibilityMenu) {
+      final toggleable = t.columns
+          .where((c) => c.priority != ZylvaniColumnPriority.primary)
+          .toList(growable: false);
+      final columnsMenu = PopupMenuButton<String>(
+        tooltip: 'Toggle columns',
+        onSelected: (label) {
+          setState(() {
+            if (_hiddenColumnLabels.contains(label)) {
+              _hiddenColumnLabels.remove(label);
+            } else {
+              _hiddenColumnLabels.add(label);
+            }
+          });
+        },
+        itemBuilder: (context) => [
+          for (final col in toggleable)
+            CheckedPopupMenuItem<String>(
+              value: col.label,
+              checked: !_hiddenColumnLabels.contains(col.label),
+              child: Text(col.label),
+            ),
+        ],
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: colors.raised,
+            borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.sm),
+            border: Border.all(color: colors.border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.view_column_outlined, size: 14, color: colors.textMuted),
+              const SizedBox(width: 6),
+              Text('Columns', style: type.caption.copyWith(color: colors.text)),
+            ],
+          ),
+        ),
+      );
+      topBar = Container(
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: colors.border)),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Row(
+          children: [
+            if (searchBar != null) Expanded(child: searchBar) else const Spacer(),
+            const SizedBox(width: 8),
+            columnsMenu,
+          ],
+        ),
+      );
+    }
+
+    final tableContent = t._buildTableContent(
+      context,
+      visibleRowIndices: visibleIndices,
+      widthOverrides: t.resizableColumns ? _columnWidths : null,
+      onResizeColumn: t.resizableColumns ? _resizeColumn : null,
+      headerTopBar: topBar,
+      hiddenColumnLabels:
+          _hiddenColumnLabels.isEmpty ? null : _hiddenColumnLabels,
+      activeRowIndex: _effectiveActiveIndex,
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        t._buildTableContent(
-          context,
-          visibleRowIndices: visibleIndices,
-          widthOverrides: t.resizableColumns ? _columnWidths : null,
-          onResizeColumn: t.resizableColumns ? _resizeColumn : null,
-          headerTopBar: searchBar,
-        ),
+        t.enableKeyboardNavigation
+            ? Focus(
+                focusNode: _tableFocusNode,
+                onKeyEvent: (node, event) =>
+                    _handleTableKey(node, event, visibleIndices),
+                child: tableContent,
+              )
+            : tableContent,
         AnimatedSwitcher(
           duration: duration,
           switchInCurve: ZylvaniPrimitiveMotion.emphasizedCurve,

@@ -38,6 +38,8 @@ class AppLogViewer extends StatefulWidget {
     this.height = 300,
     this.initialShowTimestamps = true,
     this.initialAutoScroll = true,
+    this.maxEntries,
+    this.droppedEntriesCount = 0,
     this.onClear,
     this.onCopied,
     this.semanticsIdentifier,
@@ -48,6 +50,15 @@ class AppLogViewer extends StatefulWidget {
   final double height;
   final bool initialShowTimestamps;
   final bool initialAutoScroll;
+
+  /// Optional capped ring-buffer size. When set, only the newest [maxEntries]
+  /// lines are retained in the viewport and excess lines count as dropped.
+  final int? maxEntries;
+
+  /// Additional externally dropped entry count to display alongside any
+  /// entries trimmed by [maxEntries].
+  final int droppedEntriesCount;
+
   final VoidCallback? onClear;
   final VoidCallback? onCopied;
   final String? semanticsIdentifier;
@@ -68,6 +79,7 @@ class _AppLogViewerState extends State<AppLogViewer> {
 
   late bool _showTimestamps;
   late bool _autoScroll;
+  bool _pausedByScroll = false;
   String _query = '';
   bool _copied = false;
   Timer? _resetTimer;
@@ -77,6 +89,35 @@ class _AppLogViewerState extends State<AppLogViewer> {
     super.initState();
     _showTimestamps = widget.initialShowTimestamps;
     _autoScroll = widget.initialAutoScroll;
+    _scrollController.addListener(_onScrollChanged);
+  }
+
+  void _onScrollChanged() {
+    if (!_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    final distanceFromBottom = pos.maxScrollExtent - pos.pixels;
+    if (distanceFromBottom > 24 && _autoScroll && !_pausedByScroll) {
+      setState(() {
+        _autoScroll = false;
+        _pausedByScroll = true;
+      });
+    } else if (distanceFromBottom <= 8 && _pausedByScroll) {
+      setState(() {
+        _autoScroll = true;
+        _pausedByScroll = false;
+      });
+    }
+  }
+
+  void _resumeLive() {
+    setState(() {
+      _autoScroll = true;
+      _pausedByScroll = false;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+    });
   }
 
   @override
@@ -93,14 +134,32 @@ class _AppLogViewerState extends State<AppLogViewer> {
   @override
   void dispose() {
     _resetTimer?.cancel();
+    _scrollController.removeListener(_onScrollChanged);
     _searchController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
+  int get _droppedCount {
+    final trimmed = (widget.maxEntries != null &&
+            widget.maxEntries! > 0 &&
+            widget.entries.length > widget.maxEntries!)
+        ? widget.entries.length - widget.maxEntries!
+        : 0;
+    return trimmed + widget.droppedEntriesCount;
+  }
+
+  List<AppLogEntry> get _bufferedEntries {
+    final cap = widget.maxEntries;
+    if (cap != null && cap > 0 && widget.entries.length > cap) {
+      return widget.entries.sublist(widget.entries.length - cap);
+    }
+    return widget.entries;
+  }
+
   List<AppLogEntry> get _filteredEntries {
     final q = _query.trim().toLowerCase();
-    return widget.entries.where((entry) {
+    return _bufferedEntries.where((entry) {
       if (!_enabledLevels.contains(entry.level)) return false;
       if (q.isEmpty) return true;
       return entry.message.toLowerCase().contains(q) ||
@@ -376,6 +435,73 @@ class _AppLogViewerState extends State<AppLogViewer> {
                 ],
               ),
             ),
+            if (_droppedCount > 0 || _pausedByScroll)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ZylvaniPrimitiveSpace.s3,
+                  vertical: ZylvaniPrimitiveSpace.s1,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.raised,
+                  border: Border(bottom: BorderSide(color: colors.borderSubtle)),
+                ),
+                child: Wrap(
+                  spacing: ZylvaniPrimitiveSpace.s2,
+                  runSpacing: ZylvaniPrimitiveSpace.s1,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (_droppedCount > 0)
+                      ZylvaniTestSemantics(
+                        identifier: 'log-viewer-dropped-badge',
+                        label: '$_droppedCount dropped entries',
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.warnBg,
+                            borderRadius: BorderRadius.circular(
+                              ZylvaniPrimitiveRadius.pill,
+                            ),
+                            border: Border.all(color: colors.warn),
+                          ),
+                          child: Text(
+                            '$_droppedCount dropped',
+                            style: type.mono.copyWith(
+                              fontSize: 11,
+                              color: colors.warn,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (_pausedByScroll)
+                      ZylvaniInteractiveSurface(
+                        onTap: _resumeLive,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
+                        restingColor: colors.successBg,
+                        hoverColor: colors.successBg,
+                        restingBorderColor: colors.success,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 3,
+                        ),
+                        semanticLabel: 'Resume Live',
+                        semanticsIdentifier: 'log-viewer-resume-live',
+                        child: Text(
+                          'Resume Live',
+                          style: type.caption.copyWith(
+                            color: colors.success,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             // Log stream body
             RepaintBoundary(
               child: Container(

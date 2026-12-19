@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:zylvani_ui/zylvani_ui.dart';
+import 'telemetry_showcase_card.dart';
 
 /// Dedicated v0.8.0 High-Craft Widgets showcase section.
 ///
@@ -2402,6 +2403,8 @@ Shipped **Tier 2** product widgets with *Warm Obsidian* parity:
             ],
           ),
         ),
+        const SizedBox(height: 24),
+        const TelemetryShowcaseCard(),
       ],
     );
   }

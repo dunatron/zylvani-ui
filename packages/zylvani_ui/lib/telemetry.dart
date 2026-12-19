@@ -1,0 +1,15 @@
+/// Telemetry & Observability primitives for Zylvani UI.
+///
+/// Kept in a dedicated barrel (`package:zylvani_ui/telemetry.dart`) so apps
+/// that only need core design-system widgets do not pay bundle or API overhead
+/// for time-series engines, histograms, query bars, and stack-trace viewers.
+library;
+
+export 'widgets/telemetry/app_facet_rail.dart';
+export 'widgets/telemetry/app_histogram.dart';
+export 'widgets/telemetry/app_query_bar.dart';
+export 'widgets/telemetry/app_stack_trace.dart';
+export 'widgets/telemetry/app_time_series_chart.dart';
+export 'widgets/telemetry/app_triage_shortcuts.dart';
+export 'widgets/telemetry/lttb_downsample.dart';
+export 'widgets/telemetry/time_domain_controller.dart';
