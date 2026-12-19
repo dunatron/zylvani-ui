@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../foundation/app_icons.dart';
+import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../buttons/keyboard_focus_ring.dart';
 
@@ -25,6 +26,7 @@ class ZylvaniSliverSection extends StatefulWidget {
     this.initiallyExpanded = true,
     this.onExpandedChanged,
     this.bottomGap,
+    this.semanticsIdentifier,
   }) : assert(
          sliver != null || slivers.length > 0,
          'Provide either sliver or non-empty slivers',
@@ -50,6 +52,9 @@ class ZylvaniSliverSection extends StatefulWidget {
 
   /// Vertical gap after the section. Defaults to [ZylvaniSliverTheme.sectionGap].
   final double? bottomGap;
+
+  /// Stable automation locator for Maestro / Marionette.
+  final String? semanticsIdentifier;
 
   @override
   State<ZylvaniSliverSection> createState() => _ZylvaniSliverSectionState();
@@ -227,7 +232,7 @@ class _ZylvaniSliverSectionState extends State<ZylvaniSliverSection>
       ),
     );
 
-    final Widget headerContent = widget.collapsible
+    final Widget rawHeader = widget.collapsible
         ? FocusableActionDetector(
             onShowHoverHighlight: (v) {
               if (_hovered != v) setState(() => _hovered = v);
@@ -262,6 +267,17 @@ class _ZylvaniSliverSectionState extends State<ZylvaniSliverSection>
             ),
           )
         : headerRow;
+
+    final Widget headerContent = ZylvaniTestSemantics(
+      identifier: widget.semanticsIdentifier,
+      label: widget.title,
+      header: true,
+      button: widget.collapsible ? true : null,
+      toggled: widget.collapsible ? _expanded : null,
+      container: !widget.collapsible,
+      explicitChildNodes: !widget.collapsible,
+      child: rawHeader,
+    );
 
     final bodySlivers = <Widget>[
       if (widget.sliver != null) widget.sliver!,

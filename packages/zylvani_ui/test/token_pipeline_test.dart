@@ -56,9 +56,9 @@ void main() {
     });
 
     test('Dark accentInk is clean neutral dark (replaces legacy #1F0612)', () {
-      expect(ZylvaniSemanticColors.monoDark.accent, const Color(0xFF5C87FF));
-      expect(ZylvaniSemanticColors.monoDark.accentInk, const Color(0xFF0A0A0A));
-      expect(ZylvaniSemanticColors.monoLight.accent, const Color(0xFF1D4ED8));
+      expect(ZylvaniSemanticColors.monoDark.accent, const Color(0xFFFFFFFF));
+      expect(ZylvaniSemanticColors.monoDark.accentInk, const Color(0xFF000000));
+      expect(ZylvaniSemanticColors.monoLight.accent, const Color(0xFF09090B));
       expect(
         ZylvaniSemanticColors.monoLight.accentInk,
         const Color(0xFFFFFFFF),
@@ -97,7 +97,7 @@ void main() {
       );
       expect(css.existsSync(), isTrue);
       expect(dart.existsSync(), isTrue);
-      expect(css.readAsStringSync(), contains('--accent-ink: #0a0a0a;'));
+      expect(css.readAsStringSync(), contains('--accent-ink: #000000;'));
     });
   });
 }

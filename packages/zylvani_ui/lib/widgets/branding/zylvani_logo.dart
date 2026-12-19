@@ -7,7 +7,7 @@ import '../../theme/extensions/zylvani_typography.dart';
 import '../typography/app_text.dart';
 
 /// Zylvani "Zeta" brand mark: rounded leaning Z rotated -6 degrees with a
-/// cobalt accent dot, matching zylvani.com's canonical SVG geometry
+/// accent dot, matching zylvani.com's canonical SVG geometry
 /// (64x64 viewBox: M15 15 H49 L15 49 H49, strokeWidth 10, dot at 50.5, 13.2 r 5).
 class ZylvaniMark extends StatelessWidget {
   const ZylvaniMark({
@@ -15,6 +15,7 @@ class ZylvaniMark extends StatelessWidget {
     this.size = 24,
     this.strokeColor,
     this.dotColor,
+    this.semanticsIdentifier,
   });
 
   final double size;
@@ -25,10 +26,14 @@ class ZylvaniMark extends StatelessWidget {
   /// Fill color for the accent dot. Defaults to [ZylvaniSemanticColors.accent].
   final Color? dotColor;
 
+  /// Optional automation identifier for Maestro / Marionette.
+  final String? semanticsIdentifier;
+
   @override
   Widget build(BuildContext context) {
     final colors = ZylvaniTheme.of(context).colors;
     return Semantics(
+      identifier: semanticsIdentifier,
       label: 'Zylvani',
       image: true,
       child: SizedBox(

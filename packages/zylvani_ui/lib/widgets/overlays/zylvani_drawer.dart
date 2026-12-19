@@ -31,6 +31,7 @@ Future<T?> showZylvaniDrawer<T>({
   bool barrierDismissible = true,
   bool scrollable = true,
   String? semanticLabel,
+  String? semanticsIdentifier,
 }) {
   final opener = FocusManager.instance.primaryFocus;
   final zylvaniTheme = ZylvaniTheme.of(context);
@@ -59,6 +60,7 @@ Future<T?> showZylvaniDrawer<T>({
             width: width,
             dismissible: barrierDismissible,
             scrollable: scrollable,
+            semanticsIdentifier: semanticsIdentifier,
             body: body,
           ),
         ),
@@ -110,6 +112,7 @@ class ZylvaniDrawer extends StatelessWidget {
     this.width,
     this.dismissible = true,
     this.scrollable = true,
+    this.semanticsIdentifier,
     this.onClose,
   });
 
@@ -122,6 +125,9 @@ class ZylvaniDrawer extends StatelessWidget {
   final double? width;
   final bool dismissible;
   final bool scrollable;
+
+  /// Stable automation locator for Maestro / Marionette.
+  final String? semanticsIdentifier;
   final VoidCallback? onClose;
 
   void _handleClose(BuildContext context) {
@@ -178,6 +184,7 @@ class ZylvaniDrawer extends StatelessWidget {
             : body;
 
         final panel = Semantics(
+          identifier: semanticsIdentifier ?? 'zylvani-drawer',
           scopesRoute: true,
           namesRoute: true,
           explicitChildNodes: true,
@@ -260,6 +267,10 @@ class ZylvaniDrawer extends StatelessWidget {
                                   ...headerActions,
                                   if (dismissible || onClose != null)
                                     AppIconButton(
+                                      semanticsIdentifier:
+                                          semanticsIdentifier != null
+                                              ? '$semanticsIdentifier-close'
+                                              : 'zylvani-drawer-close',
                                       icon: AppIcons.close,
                                       tooltip: 'Close (Esc)',
                                       onPressed: () => _handleClose(context),

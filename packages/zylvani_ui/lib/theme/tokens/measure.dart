@@ -362,7 +362,7 @@ abstract final class ZylvaniTableColumns {
   /// `Supervisor` / `Collector` stay one word on one line.
   static const double kind = 96;
 
-  /// Host keeps a readable prefix (`grok-box-01…`) before it ellipsizes.
+  /// Host keeps a readable prefix (`node-box-01…`) before it ellipsizes.
   static const double host = 140;
 
   /// Host gives way to Name down to this, so Host truncates before Name.

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../foundation/app_icons.dart';
+import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../theme/tokens/breakpoints.dart';
 
@@ -27,6 +28,8 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
     this.maxWidth = 1280,
     this.backgroundColor,
     this.searchWidth = 260,
+    this.semanticsIdentifier,
+    this.searchSemanticsIdentifier,
   });
 
   final TextEditingController? searchController;
@@ -51,6 +54,12 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
   final Color? backgroundColor;
   final double searchWidth;
 
+  /// Stable automation locator for the filter bar container.
+  final String? semanticsIdentifier;
+
+  /// Stable automation locator for the built-in search field.
+  final String? searchSemanticsIdentifier;
+
   static const borderKey = ValueKey('zylvani-sliver-filter-bar-border');
   static const searchFieldKey = ValueKey('zylvani-sliver-filter-search');
 
@@ -73,7 +82,13 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
         ? SizedBox(
             width: searchWidth,
             height: theme.input.height.clamp(32.0, 44.0),
-            child: TextField(
+            child: Semantics(
+              identifier: searchSemanticsIdentifier ??
+                  (semanticsIdentifier != null
+                      ? '$semanticsIdentifier-search'
+                      : null),
+              label: searchHint,
+              child: TextField(
               key: searchFieldKey,
               controller: searchController,
               focusNode: searchFocusNode,
@@ -111,6 +126,7 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
                   borderSide: BorderSide(color: colors.focusRing, width: 1.5),
                 ),
               ),
+            ),
             ),
           )
         : null;
@@ -157,7 +173,11 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
               ],
             );
 
-        final bar = Material(
+        final bar = ZylvaniTestSemantics(
+          identifier: semanticsIdentifier,
+          container: semanticsIdentifier != null,
+          explicitChildNodes: true,
+          child: Material(
           color: bg,
           clipBehavior: Clip.none,
           child: AnimatedContainer(
@@ -187,6 +207,7 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
               ),
             ),
           ),
+        ),
         );
 
         if (pinned) {

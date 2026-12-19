@@ -46,10 +46,12 @@ class OverviewShowcaseSection extends StatelessWidget {
 
     return ZylvaniSliverPage(
       topPadding: 16,
+      semanticsIdentifier: 'showcase-overview-page',
       header: const ZylvaniSliverHeader(
         title: 'Overview & Brand',
         subtitle:
-            'Zeta mark, product lockups, Inter + JetBrains Mono type scale, and live Mono semantic tokens.',
+            'Monochrome Obsidian palette, Zeta mark, Inter + JetBrains Mono type scale, and live semantic tokens.',
+        semanticsIdentifier: 'showcase-overview-header',
       ),
       slivers: [
         ZylvaniSliverSection(
@@ -136,7 +138,73 @@ class OverviewShowcaseSection extends StatelessWidget {
           ),
         ),
         ZylvaniSliverSection(
+          title: 'Testing & Semantics Instrumentation',
+          subtitle: 'Unified Maestro & Marionette locator contract',
+          semanticsIdentifier: 'showcase-overview-instrumentation',
+          sticky: false,
+          sliver: SliverToBoxAdapter(
+            child: _SurfaceCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'AUTOMATION CONTRACT',
+                    style: type.caption.copyWith(
+                      color: colors.textMuted,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.0,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Every interactive, overlay, table, and sliver primitive accepts a kebab-case semanticsIdentifier exposed via ZylvaniTestSemantics.',
+                    style: type.body.copyWith(color: colors.text),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _SpecPill(
+                        label: 'Web: flt-semantics-identifier',
+                        colors: colors,
+                        type: type,
+                        radii: radii,
+                      ),
+                      _SpecPill(
+                        label: 'iOS: accessibilityIdentifier',
+                        colors: colors,
+                        type: type,
+                        radii: radii,
+                      ),
+                      _SpecPill(
+                        label: 'Android: resource-id',
+                        colors: colors,
+                        type: type,
+                        radii: radii,
+                      ),
+                      _SpecPill(
+                        label: 'Inputs: native focus & tap preserved',
+                        colors: colors,
+                        type: type,
+                        radii: radii,
+                      ),
+                      _SpecPill(
+                        label: 'Toasts & Errors: liveRegion = true',
+                        colors: colors,
+                        type: type,
+                        radii: radii,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        ZylvaniSliverSection(
           title: 'Typography Scale',
+          semanticsIdentifier: 'showcase-overview-typography',
           count: typeScale.length,
           sticky: false,
           sliver: SliverToBoxAdapter(
@@ -209,6 +277,36 @@ class _SurfaceCard extends StatelessWidget {
             : const [],
       ),
       child: child,
+    );
+  }
+}
+
+class _SpecPill extends StatelessWidget {
+  const _SpecPill({
+    required this.label,
+    required this.colors,
+    required this.type,
+    required this.radii,
+  });
+
+  final String label;
+  final ZylvaniSemanticColors colors;
+  final ZylvaniTypography type;
+  final ZylvaniRadii radii;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: colors.raised,
+        borderRadius: BorderRadius.circular(radii.full),
+        border: Border.all(color: colors.border),
+      ),
+      child: Text(
+        label,
+        style: type.monoSm.copyWith(color: colors.textMuted),
+      ),
     );
   }
 }

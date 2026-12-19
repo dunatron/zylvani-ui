@@ -64,6 +64,7 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
       context: context,
       title: 'Theme Configurator',
       subtitle: 'Live ZylvaniThemeOverride preview',
+      semanticsIdentifier: 'showcase-configurator-drawer',
       scrollable: false,
       body: ZylvaniThemeConfiguratorPanel(controller: _controller),
     );
@@ -125,7 +126,7 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                           ),
                           child: Row(
                             children: [
-                              const ZylvaniMark(size: 20),
+                              const ZylvaniMark(size: 20, semanticsIdentifier: 'showcase-brand-mark'),
                               const SizedBox(width: 10),
                               Text(
                                 'Design System',
@@ -150,6 +151,9 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                                             key: ValueKey(
                                               'showcase-tab-${s.slug}',
                                             ),
+                                            semanticsIdentifier:
+                                                'showcase-tab-${s.slug}',
+                                            semanticLabel: s.label,
                                             selected: _section == s,
                                             onTap: () =>
                                                 setState(() => _section = s),
@@ -195,6 +199,8 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                                     : 'Configure',
                                 size: AppButtonSize.sm,
                                 variant: AppButtonVariant.secondary,
+                                semanticsIdentifier:
+                                    'showcase-configurator-toggle',
                                 onPressed: wide
                                     ? () => setState(
                                         () => _configuratorOpen =

@@ -18,21 +18,23 @@ enum ZylvaniRadiusScale {
   };
 }
 
-/// Approved accent slots that pass WCAG AA (>= 4.5:1) in both Mono Dark and Mono Light.
+/// Approved accent slots that pass WCAG AA (>= 4.5:1) in both Obsidian Dark
+/// and Precision Light modes.
 enum ZylvaniAccent {
-  /// Default Zylvani Mono accent (Cobalt).
-  cobalt,
+  /// Default Zylvani Monochrome Obsidian accent (stark white in dark mode,
+  /// pure obsidian ink in light mode).
+  monochrome,
 
-  /// Cool cyan-slate accent for analytical tools.
-  slate,
+  /// Cool brushed titanium silver-slate accent for analytical surfaces.
+  titanium,
 
-  /// Crisp emerald accent for media / status-forward tools.
-  emerald;
+  /// Optional high-contrast cobalt accent for products needing a chromatic key.
+  cobalt;
 
   ({Color accent, Color hover, Color ink}) resolve(Brightness brightness) {
     final dark = brightness == Brightness.dark;
     return switch (this) {
-      ZylvaniAccent.cobalt => dark
+      ZylvaniAccent.monochrome => dark
           ? (
               accent: ZylvaniSemanticColors.monoDark.accent,
               hover: ZylvaniSemanticColors.monoDark.accentHover,
@@ -43,33 +45,33 @@ enum ZylvaniAccent {
               hover: ZylvaniSemanticColors.monoLight.accentHover,
               ink: ZylvaniSemanticColors.monoLight.accentInk,
             ),
-      ZylvaniAccent.slate => dark
+      ZylvaniAccent.titanium => dark
           ? (
-              accent: const Color(0xFF7DD3FC),
-              hover: const Color(0xFFBAE6FD),
-              ink: const Color(0xFF0A0A0A),
+              accent: ZylvaniPrimitiveColors.titanium300,
+              hover: ZylvaniPrimitiveColors.titanium200,
+              ink: ZylvaniPrimitiveColors.neutral1000,
             )
           : (
-              accent: const Color(0xFF0369A1),
-              hover: const Color(0xFF075985),
-              ink: const Color(0xFFFFFFFF),
+              accent: ZylvaniPrimitiveColors.titanium600,
+              hover: ZylvaniPrimitiveColors.titanium700,
+              ink: ZylvaniPrimitiveColors.neutral0,
             ),
-      ZylvaniAccent.emerald => dark
+      ZylvaniAccent.cobalt => dark
           ? (
-              accent: const Color(0xFF3DD68C),
-              hover: const Color(0xFF6FDDA7),
-              ink: const Color(0xFF0A0A0A),
+              accent: ZylvaniPrimitiveColors.cobalt400,
+              hover: ZylvaniPrimitiveColors.cobalt300,
+              ink: ZylvaniPrimitiveColors.neutral1000,
             )
           : (
-              accent: const Color(0xFF157A4A),
-              hover: const Color(0xFF0F5C38),
-              ink: const Color(0xFFFFFFFF),
+              accent: ZylvaniPrimitiveColors.cobalt600,
+              hover: ZylvaniPrimitiveColors.cobalt700,
+              ink: ZylvaniPrimitiveColors.neutral0,
             ),
     };
   }
 }
 
-/// Surface treatment within Mono neutrals.
+/// Surface treatment within Obsidian neutrals.
 enum ZylvaniSurfaceStyle {
   flat,
   elevated,
@@ -94,14 +96,14 @@ enum ZylvaniProduct { desk, build, media, vault }
 
 /// Constrained product-level theme configuration.
 ///
-/// Text, border, and status colors stay locked to Mono Dark / Mono Light to
-/// protect brand cohesion across all Zylvani products.
+/// Text, border, and status colors stay locked to Monochrome Obsidian Dark and
+/// Precision Light to protect brand cohesion across all Zylvani products.
 @immutable
 class ZylvaniThemeConfig {
   const ZylvaniThemeConfig({
     this.density = ZylvaniDensity.standard,
     this.radiusScale = ZylvaniRadiusScale.standard,
-    this.accent = ZylvaniAccent.cobalt,
+    this.accent = ZylvaniAccent.monochrome,
     this.surfaceStyle = ZylvaniSurfaceStyle.bordered,
     this.gutterScale = ZylvaniGutterScale.standard,
   });
@@ -147,16 +149,16 @@ abstract final class ZylvaniProductPresets {
   static const ZylvaniThemeConfig desk = ZylvaniThemeConfig(
     density: ZylvaniDensity.standard,
     radiusScale: ZylvaniRadiusScale.standard,
-    accent: ZylvaniAccent.cobalt,
+    accent: ZylvaniAccent.monochrome,
     surfaceStyle: ZylvaniSurfaceStyle.bordered,
     gutterScale: ZylvaniGutterScale.standard,
   );
 
-  /// Zylvani Build: dense engineering control plane.
+  /// Zylvani Build: dense aerospace-grade engineering control plane.
   static const ZylvaniThemeConfig build = ZylvaniThemeConfig(
     density: ZylvaniDensity.compact,
     radiusScale: ZylvaniRadiusScale.sharp,
-    accent: ZylvaniAccent.cobalt,
+    accent: ZylvaniAccent.monochrome,
     surfaceStyle: ZylvaniSurfaceStyle.flat,
     gutterScale: ZylvaniGutterScale.compact,
   );
@@ -165,7 +167,7 @@ abstract final class ZylvaniProductPresets {
   static const ZylvaniThemeConfig media = ZylvaniThemeConfig(
     density: ZylvaniDensity.comfortable,
     radiusScale: ZylvaniRadiusScale.rounded,
-    accent: ZylvaniAccent.cobalt,
+    accent: ZylvaniAccent.monochrome,
     surfaceStyle: ZylvaniSurfaceStyle.elevated,
     gutterScale: ZylvaniGutterScale.wide,
   );
@@ -174,7 +176,7 @@ abstract final class ZylvaniProductPresets {
   static const ZylvaniThemeConfig vault = ZylvaniThemeConfig(
     density: ZylvaniDensity.compact,
     radiusScale: ZylvaniRadiusScale.standard,
-    accent: ZylvaniAccent.cobalt,
+    accent: ZylvaniAccent.monochrome,
     surfaceStyle: ZylvaniSurfaceStyle.bordered,
     gutterScale: ZylvaniGutterScale.standard,
   );

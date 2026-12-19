@@ -165,8 +165,10 @@ class _SliverDemoShowcaseSectionState extends State<SliverDemoShowcaseSection> {
 
     return ZylvaniSliverPage(
       topPadding: 16,
+      semanticsIdentifier: 'showcase-sliver-page',
       header: ZylvaniSliverHeader(
         title: 'Sliver Design System',
+        semanticsIdentifier: 'showcase-sliver-header',
         subtitle:
             'Single CustomScrollView root with pinned header, focus-safe filter bar, sticky collapsible sections, adaptive grid, and virtualized list.',
         breadcrumbs: const [
@@ -176,6 +178,7 @@ class _SliverDemoShowcaseSectionState extends State<SliverDemoShowcaseSection> {
         actions: [
           AppButton(
             label: _gridMode ? 'Switch to List' : 'Switch to Grid',
+            semanticsIdentifier: 'showcase-sliver-layout-toggle',
             size: AppButtonSize.sm,
             variant: AppButtonVariant.secondary,
             onPressed: () => setState(() => _gridMode = !_gridMode),
@@ -183,6 +186,8 @@ class _SliverDemoShowcaseSectionState extends State<SliverDemoShowcaseSection> {
         ],
       ),
       filterBar: ZylvaniSliverFilterBar(
+        semanticsIdentifier: 'showcase-sliver-filter',
+        searchSemanticsIdentifier: 'showcase-sliver-search',
         searchController: _searchController,
         searchHint: 'Filter primitives…',
         onSearchChanged: (value) => setState(() => _query = value),

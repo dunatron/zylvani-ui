@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../theme/tokens/breakpoints.dart';
 
@@ -28,6 +29,7 @@ class ZylvaniSliverPage extends StatefulWidget {
     this.showScrollbar = true,
     this.onRefresh,
     this.scrollBehavior,
+    this.semanticsIdentifier,
   });
 
   /// Main content slivers rendered inside the centered page column.
@@ -76,6 +78,9 @@ class ZylvaniSliverPage extends StatefulWidget {
 
   final ScrollBehavior? scrollBehavior;
 
+  /// Stable automation locator for Maestro / Marionette.
+  final String? semanticsIdentifier;
+
   @override
   State<ZylvaniSliverPage> createState() => _ZylvaniSliverPageState();
 }
@@ -106,7 +111,11 @@ class _ZylvaniSliverPageState extends State<ZylvaniSliverPage> {
     final theme = ZylvaniTheme.of(context);
     final bg = widget.backgroundColor ?? theme.colors.bg;
 
-    return ColoredBox(
+    return ZylvaniTestSemantics(
+      identifier: widget.semanticsIdentifier,
+      container: widget.semanticsIdentifier != null,
+      explicitChildNodes: true,
+      child: ColoredBox(
       color: bg,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -179,6 +188,7 @@ class _ZylvaniSliverPageState extends State<ZylvaniSliverPage> {
           );
         },
       ),
+    ),
     );
   }
 }

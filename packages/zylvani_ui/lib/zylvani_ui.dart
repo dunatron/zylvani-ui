@@ -22,6 +22,7 @@ export 'foundation/ui_health_status.dart';
 export 'foundation/ui_severity.dart';
 export 'foundation/usd_format.dart';
 export 'foundation/zylvani_layout_size.dart';
+export 'foundation/zylvani_semantics.dart';
 
 // Theme extensions & tokens (Mono Dark & Light)
 export 'theme/extensions/severity_theme.dart';

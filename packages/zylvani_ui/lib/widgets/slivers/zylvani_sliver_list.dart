@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import 'zylvani_sliver_state.dart';
 
@@ -30,6 +31,8 @@ class ZylvaniSliverList<T> extends StatelessWidget {
     this.onLoadMore,
     this.loadMoreThreshold = 3,
     this.addAutomaticKeepAlives = false,
+    this.semanticsIdentifier,
+    this.itemSemanticsIdentifierBuilder,
   });
 
   final List<T> items;
@@ -70,6 +73,12 @@ class ZylvaniSliverList<T> extends StatelessWidget {
 
   final bool addAutomaticKeepAlives;
 
+  /// Stable automation locator prefix for list states.
+  final String? semanticsIdentifier;
+
+  /// Optional per-item automation locator builder.
+  final String Function(T item, int index)? itemSemanticsIdentifierBuilder;
+
   @override
   Widget build(BuildContext context) {
     final theme = ZylvaniTheme.of(context);
@@ -78,7 +87,10 @@ class ZylvaniSliverList<T> extends StatelessWidget {
       if (loadingBuilder != null) {
         return ZylvaniSliverState.custom(child: loadingBuilder!(context));
       }
-      return ZylvaniSliverState.loading(label: loadingLabel);
+      return ZylvaniSliverState.loading(
+        label: loadingLabel,
+        semanticsIdentifier: semanticsIdentifier != null ? '$semanticsIdentifier-loading' : null,
+      );
     }
 
     if (error != null && items.isEmpty) {
@@ -89,6 +101,7 @@ class ZylvaniSliverList<T> extends StatelessWidget {
         title: errorTitle,
         body: errorBody ?? error.toString(),
         onRetry: onRetry,
+        semanticsIdentifier: semanticsIdentifier != null ? '$semanticsIdentifier-error' : null,
       );
     }
 
@@ -96,7 +109,11 @@ class ZylvaniSliverList<T> extends StatelessWidget {
       if (emptyBuilder != null) {
         return ZylvaniSliverState.custom(child: emptyBuilder!(context));
       }
-      return ZylvaniSliverState.empty(title: emptyTitle, body: emptyBody);
+      return ZylvaniSliverState.empty(
+        title: emptyTitle,
+        body: emptyBody,
+        semanticsIdentifier: semanticsIdentifier != null ? '$semanticsIdentifier-empty' : null,
+      );
     }
 
     final effectiveSpacing = spacing ?? (showDividers ? 0.0 : theme.sliver.itemGap);
@@ -109,7 +126,15 @@ class ZylvaniSliverList<T> extends StatelessWidget {
           index >= items.length - loadMoreThreshold) {
         WidgetsBinding.instance.addPostFrameCallback((_) => onLoadMore?.call());
       }
-      return itemBuilder(context, items[index], index);
+      final itemWidget = itemBuilder(context, items[index], index);
+      final itemId = itemSemanticsIdentifierBuilder?.call(items[index], index);
+      if (itemId == null) return itemWidget;
+      return ZylvaniTestSemantics(
+        identifier: itemId,
+        container: true,
+        explicitChildNodes: true,
+        child: itemWidget,
+      );
     }
 
     final Widget listSliver;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../foundation/app_icons.dart';
+import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../feedback/app_empty_state.dart';
 import '../feedback/app_error_state.dart';
@@ -13,6 +14,8 @@ class ZylvaniSliverState extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
     this.alignment = Alignment.center,
+    this.semanticsIdentifier,
+    this.liveRegion = false,
   });
 
   factory ZylvaniSliverState.empty({
@@ -26,8 +29,10 @@ class ZylvaniSliverState extends StatelessWidget {
     VoidCallback? onSecondary,
     String? ghostLabel,
     VoidCallback? onGhost,
+    String? semanticsIdentifier,
   }) => ZylvaniSliverState._(
     key: key,
+    semanticsIdentifier: semanticsIdentifier,
     child: AppEmptyState(
       title: title,
       body: body,
@@ -49,8 +54,11 @@ class ZylvaniSliverState extends StatelessWidget {
     String? ghostLabel,
     VoidCallback? onGhost,
     IconData icon = AppIcons.errorOutline,
+    String? semanticsIdentifier,
   }) => ZylvaniSliverState._(
     key: key,
+    semanticsIdentifier: semanticsIdentifier,
+    liveRegion: true,
     child: AppErrorState(
       title: title,
       body: body,
@@ -65,8 +73,11 @@ class ZylvaniSliverState extends StatelessWidget {
     Key? key,
     String? label,
     Widget? child,
+    String? semanticsIdentifier,
   }) => ZylvaniSliverState._(
     key: key,
+    semanticsIdentifier: semanticsIdentifier,
+    liveRegion: true,
     child: child ?? _DefaultSliverLoading(label: label),
   );
 
@@ -78,10 +89,14 @@ class ZylvaniSliverState extends StatelessWidget {
       horizontal: 16,
     ),
     AlignmentGeometry alignment = Alignment.center,
+    String? semanticsIdentifier,
+    bool liveRegion = false,
   }) => ZylvaniSliverState._(
     key: key,
     padding: padding,
     alignment: alignment,
+    semanticsIdentifier: semanticsIdentifier,
+    liveRegion: liveRegion,
     child: child,
   );
 
@@ -89,13 +104,28 @@ class ZylvaniSliverState extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final AlignmentGeometry alignment;
 
+  /// Stable automation locator for Maestro / Marionette.
+  final String? semanticsIdentifier;
+
+  /// Announces loading or error state changes automatically.
+  final bool liveRegion;
+
   @override
   Widget build(BuildContext context) {
     return SliverFillRemaining(
       hasScrollBody: false,
       child: Align(
         alignment: alignment,
-        child: Padding(padding: padding, child: child),
+        child: Padding(
+          padding: padding,
+          child: ZylvaniTestSemantics(
+            identifier: semanticsIdentifier,
+            liveRegion: liveRegion ? true : null,
+            container: true,
+            explicitChildNodes: true,
+            child: child,
+          ),
+        ),
       ),
     );
   }

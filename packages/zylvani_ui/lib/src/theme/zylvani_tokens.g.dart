@@ -6,48 +6,53 @@ import 'package:flutter/widgets.dart';
 
 /// Tier 1 primitive color tokens (internal reference; widgets use semantic roles).
 abstract final class ZylvaniPrimitiveColors {
-  static const Color amber400 = Color(0xFFF5B83D);
-  static const Color amber50 = Color(0xFFFFF8EB);
-  static const Color amber700 = Color(0xFF8A5A00);
-  static const Color amber950 = Color(0xFF241703);
+  static const Color amber400 = Color(0xFFF9B826);
+  static const Color amber50 = Color(0xFFFFFBEB);
+  static const Color amber700 = Color(0xFF9A5200);
+  static const Color amber950 = Color(0xFF261A04);
   static const Color cobalt100 = Color(0xFFDDEBFF);
   static const Color cobalt200 = Color(0xFFBCD7FF);
-  static const Color cobalt300 = Color(0xFF7BA0FF);
+  static const Color cobalt300 = Color(0xFF7CC4FA);
   static const Color cobalt400 = Color(0xFF5C87FF);
   static const Color cobalt50 = Color(0xFFEFF6FF);
   static const Color cobalt500 = Color(0xFF3B6DF6);
-  static const Color cobalt600 = Color(0xFF1D4ED8);
+  static const Color cobalt600 = Color(0xFF0B5CAD);
   static const Color cobalt700 = Color(0xFF1A44C2);
   static const Color cobalt800 = Color(0xFF1E3A8A);
   static const Color cobalt900 = Color(0xFF0B2559);
-  static const Color cobalt950 = Color(0xFF09142E);
-  static const Color green400 = Color(0xFF3DD68C);
-  static const Color green50 = Color(0xFFEDFCF4);
-  static const Color green700 = Color(0xFF157A4A);
-  static const Color green950 = Color(0xFF072617);
+  static const Color cobalt950 = Color(0xFF0B1A2B);
+  static const Color green400 = Color(0xFF00D294);
+  static const Color green50 = Color(0xFFECFDF5);
+  static const Color green700 = Color(0xFF007956);
+  static const Color green950 = Color(0xFF042419);
   static const Color neutral0 = Color(0xFFFFFFFF);
-  static const Color neutral100 = Color(0xFFF5F5F5);
+  static const Color neutral100 = Color(0xFFEFEFF1);
   static const Color neutral1000 = Color(0xFF000000);
-  static const Color neutral150 = Color(0xFFEDEDED);
-  static const Color neutral200 = Color(0xFFE6E6E6);
-  static const Color neutral300 = Color(0xFFCFCFCF);
-  static const Color neutral400 = Color(0xFFA8A8A8);
-  static const Color neutral450 = Color(0xFF8C8C8C);
-  static const Color neutral50 = Color(0xFFFAFAFA);
-  static const Color neutral500 = Color(0xFF737373);
-  static const Color neutral550 = Color(0xFF666666);
-  static const Color neutral600 = Color(0xFF525252);
-  static const Color neutral700 = Color(0xFF3D3D3D);
-  static const Color neutral75 = Color(0xFFFCFCFC);
-  static const Color neutral800 = Color(0xFF262626);
-  static const Color neutral850 = Color(0xFF202020);
-  static const Color neutral875 = Color(0xFF181818);
-  static const Color neutral900 = Color(0xFF121212);
-  static const Color neutral950 = Color(0xFF0A0A0A);
-  static const Color red400 = Color(0xFFFF7B7E);
-  static const Color red50 = Color(0xFFFFF2F2);
-  static const Color red700 = Color(0xFFB42318);
-  static const Color red950 = Color(0xFF2A0F11);
+  static const Color neutral150 = Color(0xFFE4E4E7);
+  static const Color neutral200 = Color(0xFFD4D4D8);
+  static const Color neutral300 = Color(0xFFA1A1AA);
+  static const Color neutral400 = Color(0xFFA1A1AA);
+  static const Color neutral450 = Color(0xFF8B8B96);
+  static const Color neutral50 = Color(0xFFF7F7F8);
+  static const Color neutral500 = Color(0xFF71717A);
+  static const Color neutral550 = Color(0xFF63636E);
+  static const Color neutral600 = Color(0xFF52525B);
+  static const Color neutral700 = Color(0xFF3A3A44);
+  static const Color neutral75 = Color(0xFFF5F5F7);
+  static const Color neutral750 = Color(0xFF27272A);
+  static const Color neutral800 = Color(0xFF26262C);
+  static const Color neutral850 = Color(0xFF1C1C21);
+  static const Color neutral875 = Color(0xFF141417);
+  static const Color neutral900 = Color(0xFF0C0C0E);
+  static const Color neutral950 = Color(0xFF09090B);
+  static const Color red400 = Color(0xFFFF6568);
+  static const Color red50 = Color(0xFFFFF1F2);
+  static const Color red700 = Color(0xFFC81E27);
+  static const Color red950 = Color(0xFF2A0D10);
+  static const Color titanium200 = Color(0xFFE4E4E7);
+  static const Color titanium300 = Color(0xFFD4D4D8);
+  static const Color titanium600 = Color(0xFF3F3F46);
+  static const Color titanium700 = Color(0xFF27272A);
 }
 
 /// Tier 1 primitive spacing scale (px).
@@ -72,10 +77,10 @@ abstract final class ZylvaniPrimitiveRadius {
   static const double none = 0.0;
   static const double xs = 4.0;
   static const double sm = 6.0;
-  static const double md = 10.0;
-  static const double lg = 14.0;
-  static const double xl = 18.0;
-  static const double xxl = 20.0;
+  static const double md = 8.0;
+  static const double lg = 10.0;
+  static const double xl = 12.0;
+  static const double xxl = 14.0;
   static const double pill = 999.0;
 }
 
@@ -163,61 +168,61 @@ class ZylvaniSemanticColors {
   final Color warnBg;
 
   static const ZylvaniSemanticColors monoDark = ZylvaniSemanticColors(
-    accent: Color(0xFF5C87FF),
-    accentHover: Color(0xFF7BA0FF),
-    accentInk: Color(0xFF0A0A0A),
-    bg: Color(0xFF0A0A0A),
-    border: Color(0xFF262626),
-    borderStrong: Color(0xFF3D3D3D),
-    error: Color(0xFFFF7B7E),
-    errorBg: Color(0xFF2A0F11),
-    focusRing: Color(0xFF5C87FF),
-    info: Color(0xFF5C87FF),
-    infoBg: Color(0xFF09142E),
-    link: Color(0xFFFAFAFA),
-    muted: Color(0xFF202020),
-    primary: Color(0xFFFAFAFA),
-    primaryInk: Color(0xFF0A0A0A),
-    raised: Color(0xFF181818),
+    accent: Color(0xFFFFFFFF),
+    accentHover: Color(0xFFE4E4E7),
+    accentInk: Color(0xFF000000),
+    bg: Color(0xFF000000),
+    border: Color(0xFF26262C),
+    borderStrong: Color(0xFF3A3A44),
+    error: Color(0xFFFF6568),
+    errorBg: Color(0xFF2A0D10),
+    focusRing: Color(0xFFFFFFFF),
+    info: Color(0xFF7CC4FA),
+    infoBg: Color(0xFF0B1A2B),
+    link: Color(0xFFFFFFFF),
+    muted: Color(0xFF1C1C21),
+    primary: Color(0xFFFFFFFF),
+    primaryInk: Color(0xFF000000),
+    raised: Color(0xFF141417),
     scrim: Color(0xFF000000),
-    statusInk: Color(0xFF0A0A0A),
-    success: Color(0xFF3DD68C),
-    successBg: Color(0xFF072617),
-    surface: Color(0xFF121212),
-    text: Color(0xFFFAFAFA),
-    textMuted: Color(0xFFA8A8A8),
-    textSubtle: Color(0xFF8C8C8C),
-    warn: Color(0xFFF5B83D),
-    warnBg: Color(0xFF241703),
+    statusInk: Color(0xFF000000),
+    success: Color(0xFF00D294),
+    successBg: Color(0xFF042419),
+    surface: Color(0xFF0C0C0E),
+    text: Color(0xFFF5F5F7),
+    textMuted: Color(0xFFA1A1AA),
+    textSubtle: Color(0xFF8B8B96),
+    warn: Color(0xFFF9B826),
+    warnBg: Color(0xFF261A04),
   );
 
   static const ZylvaniSemanticColors monoLight = ZylvaniSemanticColors(
-    accent: Color(0xFF1D4ED8),
-    accentHover: Color(0xFF1A44C2),
+    accent: Color(0xFF09090B),
+    accentHover: Color(0xFF27272A),
     accentInk: Color(0xFFFFFFFF),
-    bg: Color(0xFFFCFCFC),
-    border: Color(0xFFE6E6E6),
-    borderStrong: Color(0xFFCFCFCF),
-    error: Color(0xFFB42318),
-    errorBg: Color(0xFFFFF2F2),
-    focusRing: Color(0xFF1D4ED8),
-    info: Color(0xFF1D4ED8),
+    bg: Color(0xFFFFFFFF),
+    border: Color(0xFFD4D4D8),
+    borderStrong: Color(0xFFA1A1AA),
+    error: Color(0xFFC81E27),
+    errorBg: Color(0xFFFFF1F2),
+    focusRing: Color(0xFF09090B),
+    info: Color(0xFF0B5CAD),
     infoBg: Color(0xFFEFF6FF),
-    link: Color(0xFF0A0A0A),
-    muted: Color(0xFFEDEDED),
-    primary: Color(0xFF0A0A0A),
-    primaryInk: Color(0xFFFCFCFC),
-    raised: Color(0xFFF5F5F5),
-    scrim: Color(0xFF0A0A0A),
+    link: Color(0xFF09090B),
+    muted: Color(0xFFE4E4E7),
+    primary: Color(0xFF09090B),
+    primaryInk: Color(0xFFFFFFFF),
+    raised: Color(0xFFEFEFF1),
+    scrim: Color(0xFF09090B),
     statusInk: Color(0xFFFFFFFF),
-    success: Color(0xFF157A4A),
-    successBg: Color(0xFFEDFCF4),
-    surface: Color(0xFFFFFFFF),
-    text: Color(0xFF0A0A0A),
-    textMuted: Color(0xFF525252),
-    textSubtle: Color(0xFF666666),
-    warn: Color(0xFF8A5A00),
-    warnBg: Color(0xFFFFF8EB),
+    success: Color(0xFF007956),
+    successBg: Color(0xFFECFDF5),
+    surface: Color(0xFFF7F7F8),
+    text: Color(0xFF09090B),
+    textMuted: Color(0xFF52525B),
+    textSubtle: Color(0xFF63636E),
+    warn: Color(0xFF9A5200),
+    warnBg: Color(0xFFFFFBEB),
   );
 
   ZylvaniSemanticColors copyWith({
@@ -359,10 +364,10 @@ abstract final class ZylvaniComponentTokens {
   static const double buttonHeightMd = 36.0;
   static const double buttonHeightSm = 28.0;
   static const double buttonPaddingX = 16.0;
-  static const double buttonRadius = 10.0;
+  static const double buttonRadius = 8.0;
   static const double cardBorderWidth = 1.0;
   static const double cardPadding = 20.0;
-  static const double cardRadius = 18.0;
+  static const double cardRadius = 12.0;
   static const double chipGap = 4.0;
   static const double chipHeight = 28.0;
   static const double chipPaddingX = 12.0;
@@ -373,11 +378,11 @@ abstract final class ZylvaniComponentTokens {
   static const double inputBorderWidth = 1.0;
   static const double inputHeight = 36.0;
   static const double inputPaddingX = 12.0;
-  static const double inputRadius = 10.0;
+  static const double inputRadius = 8.0;
   static const double modalMaxWidth = 560.0;
   static const double modalMinWidth = 360.0;
   static const double modalPadding = 24.0;
-  static const double modalRadius = 20.0;
+  static const double modalRadius = 14.0;
   static const double sidebarItemHeight = 36.0;
   static const double sidebarRailWidth = 64.0;
   static const double sidebarWidth = 240.0;

@@ -13,6 +13,8 @@ class AppSelectableChip extends StatelessWidget {
     required this.onSelected,
     this.enabled = true,
     this.forcedStates,
+    this.semanticsIdentifier,
+    this.semanticsLabel,
   });
 
   final Widget label;
@@ -22,6 +24,8 @@ class AppSelectableChip extends StatelessWidget {
 
   /// Deterministic state overrides for showcase state matrices & tests.
   final Set<WidgetState>? forcedStates;
+  final String? semanticsIdentifier;
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +47,8 @@ class AppSelectableChip extends StatelessWidget {
       enabled: enabled,
       selected: selected,
       forcedStates: forcedStates,
+      semanticsIdentifier: semanticsIdentifier,
+      semanticLabel: semanticsLabel,
       onTap: enabled ? () => onSelected(!selected) : null,
       borderRadius: BorderRadius.circular(chip.radius),
       padding: EdgeInsets.symmetric(

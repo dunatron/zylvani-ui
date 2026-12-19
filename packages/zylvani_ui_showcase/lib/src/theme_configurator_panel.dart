@@ -48,7 +48,8 @@ class ZylvaniThemeConfiguratorPanel extends StatelessWidget {
                 Expanded(
                   child: _ChoicePill(
                     key: const ValueKey('config-mode-dark'),
-                    label: 'Mono Dark',
+                    label: 'Obsidian Dark',
+                    semanticsIdentifier: 'showcase-mode-dark',
                     selected: controller.brightness == Brightness.dark,
                     onTap: () => controller.setBrightness(Brightness.dark),
                   ),
@@ -57,7 +58,8 @@ class ZylvaniThemeConfiguratorPanel extends StatelessWidget {
                 Expanded(
                   child: _ChoicePill(
                     key: const ValueKey('config-mode-light'),
-                    label: 'Mono Light',
+                    label: 'Precision Light',
+                    semanticsIdentifier: 'showcase-mode-light',
                     selected: controller.brightness == Brightness.light,
                     onTap: () => controller.setBrightness(Brightness.light),
                   ),
@@ -76,6 +78,7 @@ class ZylvaniThemeConfiguratorPanel extends StatelessWidget {
                 for (final product in ZylvaniProduct.values)
                   _ChoicePill(
                     key: ValueKey('config-preset-${product.name}'),
+                    semanticsIdentifier: 'showcase-preset-${product.name}',
                     label: _capitalize(product.name),
                     selected: controller.activePreset == product,
                     onTap: () => controller.applyPreset(product),
@@ -93,6 +96,7 @@ class ZylvaniThemeConfiguratorPanel extends StatelessWidget {
               children: [
                 for (final d in ZylvaniDensity.values)
                   _ChoicePill(
+                    semanticsIdentifier: 'showcase-density-${d.name}',
                     label: _capitalize(d.name),
                     selected: config.density == d,
                     onTap: () => controller.setDensity(d),
@@ -110,6 +114,7 @@ class ZylvaniThemeConfiguratorPanel extends StatelessWidget {
               children: [
                 for (final r in ZylvaniRadiusScale.values)
                   _ChoicePill(
+                    semanticsIdentifier: 'showcase-radius-${r.name}',
                     label: _capitalize(r.name),
                     selected: config.radiusScale == r,
                     onTap: () => controller.setRadiusScale(r),
@@ -127,6 +132,7 @@ class ZylvaniThemeConfiguratorPanel extends StatelessWidget {
               children: [
                 for (final a in ZylvaniAccent.values)
                   _ChoicePill(
+                    semanticsIdentifier: 'showcase-accent-${a.name}',
                     label: _capitalize(a.name),
                     swatch: a.resolve(controller.brightness).accent,
                     selected: config.accent == a,
@@ -145,6 +151,7 @@ class ZylvaniThemeConfiguratorPanel extends StatelessWidget {
               children: [
                 for (final s in ZylvaniSurfaceStyle.values)
                   _ChoicePill(
+                    semanticsIdentifier: 'showcase-surface-${s.name}',
                     label: _capitalize(s.name),
                     selected: config.surfaceStyle == s,
                     onTap: () => controller.setSurfaceStyle(s),
@@ -162,6 +169,7 @@ class ZylvaniThemeConfiguratorPanel extends StatelessWidget {
               children: [
                 for (final g in ZylvaniGutterScale.values)
                   _ChoicePill(
+                    semanticsIdentifier: 'showcase-gutter-${g.name}',
                     label: '${_capitalize(g.name)} (${g.value.round()}px)',
                     selected: config.gutterScale == g,
                     onTap: () => controller.setGutterScale(g),
@@ -274,6 +282,7 @@ class ZylvaniThemeConfiguratorPanel extends StatelessWidget {
                 Expanded(
                   child: AppButton(
                     label: 'Copy Dart',
+                    semanticsIdentifier: 'showcase-export-dart',
                     size: AppButtonSize.sm,
                     variant: AppButtonVariant.secondary,
                     onPressed: () {
@@ -291,6 +300,7 @@ class ZylvaniThemeConfiguratorPanel extends StatelessWidget {
                 Expanded(
                   child: AppButton(
                     label: 'Copy JSON',
+                    semanticsIdentifier: 'showcase-export-json',
                     size: AppButtonSize.sm,
                     variant: AppButtonVariant.ghost,
                     onPressed: () {
@@ -351,12 +361,14 @@ class _ChoicePill extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.swatch,
+    this.semanticsIdentifier,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
   final Color? swatch;
+  final String? semanticsIdentifier;
 
   @override
   Widget build(BuildContext context) {
@@ -368,6 +380,8 @@ class _ChoicePill extends StatelessWidget {
     return ZylvaniInteractiveSurface(
       selected: selected,
       onTap: onTap,
+      semanticsIdentifier: semanticsIdentifier,
+      semanticLabel: label,
       borderRadius: BorderRadius.circular(radii.sm),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       restingColor: colors.raised,

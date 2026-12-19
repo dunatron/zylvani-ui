@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../theme/tokens/breakpoints.dart';
 import '../layout/app_breadcrumbs.dart';
@@ -26,6 +27,7 @@ class ZylvaniSliverHeader extends StatelessWidget {
     this.maxWidth = 1280,
     this.backgroundColor,
     this.padding,
+    this.semanticsIdentifier,
   });
 
   final String title;
@@ -50,6 +52,9 @@ class ZylvaniSliverHeader extends StatelessWidget {
 
   final Color? backgroundColor;
   final EdgeInsetsGeometry? padding;
+
+  /// Stable automation locator for Maestro / Marionette.
+  final String? semanticsIdentifier;
 
   static const borderKey = ValueKey('zylvani-sliver-header-border');
 
@@ -76,7 +81,13 @@ class ZylvaniSliverHeader extends StatelessWidget {
         final showBorder =
             alwaysShowBorder || (showBorderOnScroll && scrolled);
 
-        final content = Material(
+        final content = ZylvaniTestSemantics(
+          identifier: semanticsIdentifier,
+          label: title,
+          header: true,
+          container: true,
+          explicitChildNodes: true,
+          child: Material(
           color: bg,
           clipBehavior: Clip.none,
           child: AnimatedContainer(
@@ -171,10 +182,12 @@ class ZylvaniSliverHeader extends StatelessWidget {
               ),
             ),
           ),
+        ),
         );
 
+        final wrappedContent = content;
         if (pinned) {
-          return PinnedHeaderSliver(child: content);
+          return PinnedHeaderSliver(child: wrappedContent);
         }
         return SliverToBoxAdapter(child: content);
       },

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../theme/tokens/breakpoints.dart';
 
@@ -28,6 +29,7 @@ class ZylvaniSliverCardGrid<T> extends StatelessWidget {
     this.crossAxisSpacing,
     this.emptySliver,
     this.addAutomaticKeepAlives = false,
+    this.itemSemanticsIdentifierBuilder,
   });
 
   final List<T> items;
@@ -56,6 +58,9 @@ class ZylvaniSliverCardGrid<T> extends StatelessWidget {
   final Widget? emptySliver;
 
   final bool addAutomaticKeepAlives;
+
+  /// Optional per-card automation locator builder.
+  final String Function(T item, int index)? itemSemanticsIdentifierBuilder;
 
   int _columnsForWidth(double width) {
     if (width < ZylvaniBreakpoints.compactMax) return 1;
@@ -87,8 +92,17 @@ class ZylvaniSliverCardGrid<T> extends StatelessWidget {
           return SliverList.separated(
             itemCount: items.length,
             addAutomaticKeepAlives: addAutomaticKeepAlives,
-            itemBuilder: (context, index) =>
-                compactItemBuilder!(context, items[index], index),
+            itemBuilder: (context, index) {
+              final child = compactItemBuilder!(context, items[index], index);
+              final id = itemSemanticsIdentifierBuilder?.call(items[index], index);
+              if (id == null) return child;
+              return ZylvaniTestSemantics(
+                identifier: id,
+                container: true,
+                explicitChildNodes: true,
+                child: child,
+              );
+            },
             separatorBuilder: (context, index) => SizedBox(height: rowGap),
           );
         }
@@ -103,8 +117,17 @@ class ZylvaniSliverCardGrid<T> extends StatelessWidget {
             mainAxisExtent: mainAxisExtent,
             childAspectRatio: mainAxisExtent == null ? childAspectRatio : 1.0,
           ),
-          itemBuilder: (context, index) =>
-              itemBuilder(context, items[index], index),
+          itemBuilder: (context, index) {
+            final child = itemBuilder(context, items[index], index);
+            final id = itemSemanticsIdentifierBuilder?.call(items[index], index);
+            if (id == null) return child;
+            return ZylvaniTestSemantics(
+              identifier: id,
+              container: true,
+              explicitChildNodes: true,
+              child: child,
+            );
+          },
         );
       },
     );

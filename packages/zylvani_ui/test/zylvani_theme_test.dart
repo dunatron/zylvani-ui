@@ -10,11 +10,11 @@ void main() {
 
       expect(dark.isDark, isTrue);
       expect(light.isDark, isFalse);
-      expect(dark.colors.bg, const Color(0xFF0A0A0A));
-      expect(dark.colors.surface, const Color(0xFF121212));
-      expect(dark.colors.raised, const Color(0xFF181818));
-      expect(light.colors.bg, const Color(0xFFFCFCFC));
-      expect(light.colors.surface, const Color(0xFFFFFFFF));
+      expect(dark.colors.bg, const Color(0xFF000000));
+      expect(dark.colors.surface, const Color(0xFF0C0C0E));
+      expect(dark.colors.raised, const Color(0xFF141417));
+      expect(light.colors.bg, const Color(0xFFFFFFFF));
+      expect(light.colors.surface, const Color(0xFFF7F7F8));
     });
 
     test('all four product presets resolve cleanly in dark and light', () {
