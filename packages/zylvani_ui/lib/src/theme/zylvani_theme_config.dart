@@ -1,0 +1,189 @@
+import 'package:flutter/material.dart';
+
+import '../../theme/zylvani_tokens.dart' show ZylvaniDensity;
+import 'zylvani_tokens.g.dart';
+
+export '../../theme/zylvani_tokens.dart' show ZylvaniDensity;
+
+/// Corner radius scale knob for [ZylvaniThemeConfig].
+enum ZylvaniRadiusScale {
+  sharp,
+  standard,
+  rounded;
+
+  double get factor => switch (this) {
+    ZylvaniRadiusScale.sharp => 0.5,
+    ZylvaniRadiusScale.standard => 1.0,
+    ZylvaniRadiusScale.rounded => 1.35,
+  };
+}
+
+/// Approved accent slots that pass WCAG AA (>= 4.5:1) in both Mono Dark and Mono Light.
+enum ZylvaniAccent {
+  /// Default Zylvani Mono accent (Cobalt).
+  cobalt,
+
+  /// Cool cyan-slate accent for analytical tools.
+  slate,
+
+  /// Crisp emerald accent for media / status-forward tools.
+  emerald;
+
+  ({Color accent, Color hover, Color ink}) resolve(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    return switch (this) {
+      ZylvaniAccent.cobalt => dark
+          ? (
+              accent: ZylvaniSemanticColors.monoDark.accent,
+              hover: ZylvaniSemanticColors.monoDark.accentHover,
+              ink: ZylvaniSemanticColors.monoDark.accentInk,
+            )
+          : (
+              accent: ZylvaniSemanticColors.monoLight.accent,
+              hover: ZylvaniSemanticColors.monoLight.accentHover,
+              ink: ZylvaniSemanticColors.monoLight.accentInk,
+            ),
+      ZylvaniAccent.slate => dark
+          ? (
+              accent: const Color(0xFF7DD3FC),
+              hover: const Color(0xFFBAE6FD),
+              ink: const Color(0xFF0A0A0A),
+            )
+          : (
+              accent: const Color(0xFF0369A1),
+              hover: const Color(0xFF075985),
+              ink: const Color(0xFFFFFFFF),
+            ),
+      ZylvaniAccent.emerald => dark
+          ? (
+              accent: const Color(0xFF3DD68C),
+              hover: const Color(0xFF6FDDA7),
+              ink: const Color(0xFF0A0A0A),
+            )
+          : (
+              accent: const Color(0xFF157A4A),
+              hover: const Color(0xFF0F5C38),
+              ink: const Color(0xFFFFFFFF),
+            ),
+    };
+  }
+}
+
+/// Surface treatment within Mono neutrals.
+enum ZylvaniSurfaceStyle {
+  flat,
+  elevated,
+  bordered;
+}
+
+/// Page gutter width knob.
+enum ZylvaniGutterScale {
+  compact,
+  standard,
+  wide;
+
+  double get value => switch (this) {
+    ZylvaniGutterScale.compact => ZylvaniLayoutTokens.gutterCompact,
+    ZylvaniGutterScale.standard => ZylvaniLayoutTokens.gutterStandard,
+    ZylvaniGutterScale.wide => ZylvaniLayoutTokens.gutterWide,
+  };
+}
+
+/// Zylvani products with curated [ZylvaniProductPresets].
+enum ZylvaniProduct { desk, build, media, vault }
+
+/// Constrained product-level theme configuration.
+///
+/// Text, border, and status colors stay locked to Mono Dark / Mono Light to
+/// protect brand cohesion across all Zylvani products.
+@immutable
+class ZylvaniThemeConfig {
+  const ZylvaniThemeConfig({
+    this.density = ZylvaniDensity.standard,
+    this.radiusScale = ZylvaniRadiusScale.standard,
+    this.accent = ZylvaniAccent.cobalt,
+    this.surfaceStyle = ZylvaniSurfaceStyle.bordered,
+    this.gutterScale = ZylvaniGutterScale.standard,
+  });
+
+  final ZylvaniDensity density;
+  final ZylvaniRadiusScale radiusScale;
+  final ZylvaniAccent accent;
+  final ZylvaniSurfaceStyle surfaceStyle;
+  final ZylvaniGutterScale gutterScale;
+
+  ZylvaniThemeConfig copyWith({
+    ZylvaniDensity? density,
+    ZylvaniRadiusScale? radiusScale,
+    ZylvaniAccent? accent,
+    ZylvaniSurfaceStyle? surfaceStyle,
+    ZylvaniGutterScale? gutterScale,
+  }) => ZylvaniThemeConfig(
+    density: density ?? this.density,
+    radiusScale: radiusScale ?? this.radiusScale,
+    accent: accent ?? this.accent,
+    surfaceStyle: surfaceStyle ?? this.surfaceStyle,
+    gutterScale: gutterScale ?? this.gutterScale,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ZylvaniThemeConfig &&
+          density == other.density &&
+          radiusScale == other.radiusScale &&
+          accent == other.accent &&
+          surfaceStyle == other.surfaceStyle &&
+          gutterScale == other.gutterScale;
+
+  @override
+  int get hashCode =>
+      Object.hash(density, radiusScale, accent, surfaceStyle, gutterScale);
+}
+
+/// Named product presets built on top of [ZylvaniThemeConfig].
+abstract final class ZylvaniProductPresets {
+  /// Zylvani Desk: balanced operational workspace.
+  static const ZylvaniThemeConfig desk = ZylvaniThemeConfig(
+    density: ZylvaniDensity.standard,
+    radiusScale: ZylvaniRadiusScale.standard,
+    accent: ZylvaniAccent.cobalt,
+    surfaceStyle: ZylvaniSurfaceStyle.bordered,
+    gutterScale: ZylvaniGutterScale.standard,
+  );
+
+  /// Zylvani Build: dense engineering control plane.
+  static const ZylvaniThemeConfig build = ZylvaniThemeConfig(
+    density: ZylvaniDensity.compact,
+    radiusScale: ZylvaniRadiusScale.sharp,
+    accent: ZylvaniAccent.cobalt,
+    surfaceStyle: ZylvaniSurfaceStyle.flat,
+    gutterScale: ZylvaniGutterScale.compact,
+  );
+
+  /// Zylvani Media: airy, tactile media workspace.
+  static const ZylvaniThemeConfig media = ZylvaniThemeConfig(
+    density: ZylvaniDensity.comfortable,
+    radiusScale: ZylvaniRadiusScale.rounded,
+    accent: ZylvaniAccent.cobalt,
+    surfaceStyle: ZylvaniSurfaceStyle.elevated,
+    gutterScale: ZylvaniGutterScale.wide,
+  );
+
+  /// Zylvani Vault: crisp, high-precision secrets manager.
+  static const ZylvaniThemeConfig vault = ZylvaniThemeConfig(
+    density: ZylvaniDensity.compact,
+    radiusScale: ZylvaniRadiusScale.standard,
+    accent: ZylvaniAccent.cobalt,
+    surfaceStyle: ZylvaniSurfaceStyle.bordered,
+    gutterScale: ZylvaniGutterScale.standard,
+  );
+
+  static ZylvaniThemeConfig forProduct(ZylvaniProduct product) =>
+      switch (product) {
+        ZylvaniProduct.desk => desk,
+        ZylvaniProduct.build => build,
+        ZylvaniProduct.media => media,
+        ZylvaniProduct.vault => vault,
+      };
+}

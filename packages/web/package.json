@@ -1,0 +1,14 @@
+{
+  "name": "@zylvani/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generated W3C DTCG CSS custom properties for Zylvani Mono Dark & Light themes.",
+  "exports": {
+    "./zylvani-tokens.css": "./zylvani-tokens.css",
+    ".": "./zylvani-tokens.css"
+  },
+  "files": [
+    "zylvani-tokens.css",
+    "README.md"
+  ]
+}

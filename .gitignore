@@ -1,0 +1,7 @@
+.dart_tool/
+.packages
+build/
+pubspec.lock
+*.g.dart.tmp
+.DS_Store
+node_modules/

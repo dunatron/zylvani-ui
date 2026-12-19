@@ -1,0 +1,619 @@
+
+import 'package:flutter/material.dart';
+
+import '../../foundation/zylvani_layout_size.dart';
+import '../../theme/zylvani_tokens.dart';
+import '../lists/list_copy.dart';
+import '../lists/list_density.dart';
+import '../lists/list_window_end.dart';
+
+/// Which size classes keep a column.
+enum ZylvaniColumnPriority {
+  /// Primary cell: first on cards, always visible.
+  primary,
+
+  /// Key value: right-aligned, kept on cards.
+  key,
+
+  /// Shown at every width (as a labelled caption on cards).
+  normal,
+
+  /// Hidden below 900 (`hm`).
+  hideMedium,
+
+  /// Hidden on compact cards (`hc`).
+  hideCompact,
+}
+
+/// One column in a [ZylvaniDataTable].
+class ZylvaniColumn<T> {
+  const ZylvaniColumn({
+    required this.label,
+    required this.cell,
+    this.priority = ZylvaniColumnPriority.normal,
+    this.flex = 1,
+    this.width,
+    this.numeric = false,
+    this.headerTrailing,
+    this.isTime = false,
+  });
+
+  final String label;
+
+  /// Shown after the header label, e.g. a help tip.
+  final Widget? headerTrailing;
+  final Widget Function(BuildContext context, T row) cell;
+  final ZylvaniColumnPriority priority;
+  final int flex;
+  final double? width;
+  final bool numeric;
+
+  /// Phone cards put this cell on the first line.
+  final bool isTime;
+}
+
+/// Space after a right-aligned column that is followed by another column.
+const double kZylvaniColumnGutter = 16;
+
+Widget _selectionCheckbox({
+  required bool checked,
+  required ValueChanged<bool?> onChanged,
+  required String semanticsLabel,
+  String? semanticsIdentifier,
+}) {
+  final box = Checkbox(value: checked, onChanged: onChanged);
+  // Named "Select <row summary>" so it is distinct from the row's own node.
+  // Checkbox plus its own name: merge into one node (checked, tap, focus).
+  return MergeSemantics(
+    child: Semantics(
+      label: semanticsLabel,
+      identifier: semanticsIdentifier,
+      child: box,
+    ),
+  );
+}
+
+class ZylvaniDataTable<T> extends StatelessWidget {
+  const ZylvaniDataTable({
+    super.key,
+    required this.columns,
+    required this.rows,
+    this.dense = true,
+    this.loading = false,
+    this.selected = const {},
+    this.onSelect,
+    this.onTap,
+    this.empty,
+    this.rowError,
+    this.onRetry,
+    this.rowTint,
+    this.isFocused,
+    this.wrapRow,
+    this.cardBuilder,
+    this.showWindowEnd = true,
+    this.layoutSize,
+    this.rowSemanticsIdentifier,
+    this.rowSelectionSemanticsIdentifier,
+    this.rowSemanticsSummary,
+  });
+
+  /// Paints [ListWindowEnd] after the last row. Off for lists that are
+  /// not a time window (flags, experiments, segments).
+  final bool showWindowEnd;
+
+  final List<ZylvaniColumn<T>> columns;
+  final List<T> rows;
+
+  /// Single-line [ZylvaniListDensity.rowCompact] when true (default);
+  /// two-line [ZylvaniListDensity.feedRow] when false.
+  final bool dense;
+  final bool loading;
+  final Set<int> selected;
+  final void Function(int index, bool value)? onSelect;
+  final void Function(T row)? onTap;
+  final Widget? empty;
+  final String? rowError;
+  final VoidCallback? onRetry;
+
+  /// Optional tint per row (e.g. danger soft for failed invoices).
+  final Color? Function(T row)? rowTint;
+
+  /// Marks keyboard focus; focused-but-unselected rows use KeyboardFocusRing only.
+  final bool Function(T row)? isFocused;
+
+  /// Wraps each row or card, e.g. for scroll restoration keys.
+  final Widget Function(BuildContext context, T row, Widget child)? wrapRow;
+
+  /// Custom compact card body. Defaults to primary/key/caption layout.
+  /// Cards keep [ZylvaniListDensity.phoneCardMin] (48) below compact.
+  final Widget Function(BuildContext context, T row)? cardBuilder;
+
+  /// Override the size class used for cards and hideMedium columns.
+  /// Defaults to the **window**. Pass [paneSize] of the table box to opt
+  /// into pane-based density.
+  final ZylvaniLayoutSize? layoutSize;
+
+  /// Repeated walk id for each data row (when [onTap] is set).
+  final String? rowSemanticsIdentifier;
+
+  /// Repeated walk id for row selection checkboxes when [onSelect] is set.
+  final String? rowSelectionSemanticsIdentifier;
+
+  /// Short row summary for the selection checkbox name
+  /// (`Select <summary>`). Defaults to `row <n>`.
+  final String Function(T row)? rowSemanticsSummary;
+
+  double get _rowMin => ZylvaniListDensity.rowHeightFor(dense: dense);
+
+  Widget _wrap(BuildContext context, T row, Widget child) =>
+      wrapRow == null ? child : wrapRow!(context, row, child);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tColors;
+    final r = context.tRadii;
+    final size =
+        layoutSize ??
+        ZylvaniLayoutSize.fromWidth(MediaQuery.sizeOf(context).width);
+    final body = <Widget>[];
+    if (loading) {
+      for (var i = 0; i < 8; i++) {
+        body.add(_SkeletonRow(height: _rowMin));
+      }
+    } else if (rows.isEmpty && empty != null) {
+      body.add(Padding(padding: const EdgeInsets.all(24), child: empty));
+    } else {
+      for (var i = 0; i < rows.length; i++) {
+        body.add(
+          size.isCompact
+              ? cardFor(context, i)
+              : rowFor(context, i, size.isMedium),
+        );
+      }
+    }
+    if (rowError != null) body.add(errorRowFor(context));
+    final card = Container(
+      decoration: BoxDecoration(
+        color: c.bgSurface,
+        border: Border.all(color: c.border),
+        borderRadius: BorderRadius.circular(r.md),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!size.isCompact) headerFor(context, size.isMedium),
+          ...body,
+        ],
+      ),
+    );
+    // End of this window sits outside the card, after the last row.
+    if (!showWindowEnd || loading || rows.isEmpty) return card;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [card, const ListWindowEnd()],
+    );
+  }
+
+  List<ZylvaniColumn<T>> _visible(bool medium) => [
+    for (final col in columns)
+      if (!(medium && col.priority == ZylvaniColumnPriority.hideMedium)) col,
+  ];
+
+  Widget _cellBox(ZylvaniColumn<T> col, Widget child) {
+    final right = col.numeric || col.priority == ZylvaniColumnPriority.key;
+    if (col.numeric) {
+      child = DefaultTextStyle.merge(
+        style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+        child: child,
+      );
+    }
+    Widget aligned = Align(
+      alignment: right ? Alignment.centerRight : Alignment.centerLeft,
+      child: child,
+    );
+    // A right-aligned column butts against the next left-aligned one
+    // ("DurationUser"); keep a gutter unless it is the last column.
+    if (right && !identical(col, columns.last)) {
+      aligned = Padding(
+        padding: const EdgeInsets.only(right: kZylvaniColumnGutter),
+        child: aligned,
+      );
+    }
+    if (col.width != null) {
+      // Clip so a long header (e.g. Environment) cannot paint past the
+      // fixed width. Logs Environment is ZylvaniTableColumns.environment (112).
+      return SizedBox(
+        width: col.width,
+        child: ClipRect(child: aligned),
+      );
+    }
+    return Expanded(flex: col.flex, child: aligned);
+  }
+
+  Widget headerFor(BuildContext context, bool medium) {
+    final c = context.tColors;
+    final t = context.tText;
+    return Container(
+      height: ZylvaniListDensity.headerHeight,
+      color: c.bgSurface,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          if (onSelect != null) const SizedBox(width: 32),
+          for (final col in _visible(medium))
+            _cellBox(
+              col,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      col.label,
+                      overflow: TextOverflow.ellipsis,
+                      style: ZylvaniListDensity.header(t)
+                          .copyWith(color: c.fgMuted),
+                    ),
+                  ),
+                  ?col.headerTrailing,
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget rowFor(BuildContext context, int i, bool medium) {
+    final c = context.tColors;
+    final t = context.tText;
+    final row = rows[i];
+    final isSel = selected.contains(i);
+    // Material holds selected / base fill; InkWell overlay paints stateHover
+    // behind the content. No zebra striping.
+    final rowId = rowSemanticsIdentifier;
+    Widget rowBody = Material(
+      color: isSel ? c.stateSelected : (rowTint?.call(row) ?? c.bgSurface),
+      child: InkWell(
+        onTap: onTap == null ? null : () => onTap!(row),
+        overlayColor: ZylvaniStates.overlay(c),
+        child: Container(
+          constraints: BoxConstraints(minHeight: _rowMin),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: c.borderSubtle)),
+          ),
+          child: DefaultTextStyle(
+            style: ZylvaniListDensity.body(t).copyWith(color: c.fg),
+            overflow: TextOverflow.ellipsis,
+            child: Row(
+              children: [
+                if (onSelect != null)
+                  SizedBox(
+                    width: 32,
+                    child: _selectionCheckbox(
+                      checked: isSel,
+                      onChanged: (v) => onSelect!(i, v ?? false),
+                      semanticsLabel:
+                          'Select ${rowSemanticsSummary?.call(row) ?? 'row ${i + 1}'}',
+                      semanticsIdentifier: rowSelectionSemanticsIdentifier,
+                    ),
+                  ),
+                for (final col in _visible(medium))
+                  _cellBox(col, col.cell(context, row)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (rowId != null && onTap != null) {
+      // Own node with the open action. With a selection checkbox the row is
+      // not a button (no button-inside-button); the checkbox stays a child.
+      rowBody = Semantics(
+        container: true,
+        button: onSelect == null,
+        explicitChildNodes: onSelect != null,
+        identifier: rowId,
+        child: rowBody,
+      );
+    }
+    return _wrap(context, row, rowBody);
+  }
+
+  Widget cardFor(BuildContext context, int i) {
+    final c = context.tColors;
+    final t = context.tText;
+    final row = rows[i];
+    ZylvaniColumn<T>? pick(ZylvaniColumnPriority p) {
+      for (final col in columns) {
+        if (col.priority == p) return col;
+      }
+      return null;
+    }
+
+    ZylvaniColumn<T>? timeCol;
+    for (final col in columns) {
+      if (col.isTime || col.label == 'Time') {
+        timeCol = col;
+        break;
+      }
+    }
+    final primary =
+        timeCol ?? pick(ZylvaniColumnPriority.primary) ?? columns.first;
+    final key = pick(ZylvaniColumnPriority.key);
+    final rest = [
+      for (final col in columns)
+        if (col != primary &&
+            col != key &&
+            col.priority != ZylvaniColumnPriority.hideCompact &&
+            col.priority != ZylvaniColumnPriority.hideMedium)
+          col,
+    ];
+    final custom = cardBuilder;
+    final isSel = selected.contains(i);
+    return _wrap(
+      context,
+      row,
+      Material(
+        color: isSel ? c.stateSelected : (rowTint?.call(row) ?? c.bgSurface),
+        child: InkWell(
+          onTap: onTap == null ? null : () => onTap!(row),
+          overlayColor: ZylvaniStates.overlay(c),
+          onLongPress: onSelect == null
+              ? null
+              : () => onSelect!(i, !selected.contains(i)),
+          child: Container(
+            constraints: const BoxConstraints(
+              minHeight: ZylvaniListDensity.phoneCardMin,
+            ),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: c.borderSubtle)),
+            ),
+            child: DefaultTextStyle(
+              style: ZylvaniListDensity.body(t).copyWith(color: c.fg),
+              child: custom != null
+                  ? custom(context, row)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(child: primary.cell(context, row)),
+                            if (key != null) ...[
+                              const SizedBox(width: 12),
+                              key.cell(context, row),
+                            ],
+                          ],
+                        ),
+                        if (rest.isNotEmpty) const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 4,
+                          children: [
+                            for (final col in rest)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${col.label} ',
+                                    style: t.caption.copyWith(
+                                      color: c.fgSubtle,
+                                    ),
+                                  ),
+                                  DefaultTextStyle(
+                                    style: t.caption.copyWith(color: c.fgMuted),
+                                    child: col.cell(context, row),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget errorRowFor(BuildContext context) {
+    final c = context.tColors;
+    final t = context.tText;
+    return Container(
+      color: c.dangerSoft,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          Icon(Icons.error_outline, size: 16, color: c.dangerFg),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(rowError!, style: t.body.copyWith(color: c.dangerFg)),
+          ),
+          if (onRetry != null)
+            TextButton(
+              onPressed: onRetry,
+              child: const Text(ListCopy.tryAgain),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SkeletonRow extends StatelessWidget {
+  const _SkeletonRow({required this.height});
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tColors;
+    return Container(
+      height: height,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.borderSubtle)),
+      ),
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: 0.6,
+        child: Container(
+          height: 10,
+          decoration: BoxDecoration(
+            color: c.skeletonBase,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Lazy sliver form of [ZylvaniDataTable]: header + [SliverList.builder] rows.
+class ZylvaniDataTableSliver<T> extends StatelessWidget {
+  const ZylvaniDataTableSliver({
+    super.key,
+    required this.columns,
+    required this.rows,
+    this.dense = true,
+    this.loading = false,
+    this.selected = const {},
+    this.onSelect,
+    this.onTap,
+    this.empty,
+    this.rowError,
+    this.onRetry,
+    this.rowTint,
+    this.isFocused,
+    this.wrapRow,
+    this.cardBuilder,
+    this.layoutSize,
+    this.addAutomaticKeepAlives = false,
+    this.showWindowEnd = true,
+    this.rowSemanticsIdentifier,
+    this.rowSelectionSemanticsIdentifier,
+    this.rowSemanticsSummary,
+  });
+
+  final List<ZylvaniColumn<T>> columns;
+  final List<T> rows;
+  final bool dense;
+  final bool loading;
+  final Set<int> selected;
+  final void Function(int index, bool value)? onSelect;
+  final void Function(T row)? onTap;
+  final Widget? empty;
+  final String? rowError;
+  final VoidCallback? onRetry;
+  final Color? Function(T row)? rowTint;
+  final bool Function(T row)? isFocused;
+  final Widget Function(BuildContext context, T row, Widget child)? wrapRow;
+  final Widget Function(BuildContext context, T row)? cardBuilder;
+  final ZylvaniLayoutSize? layoutSize;
+  final bool addAutomaticKeepAlives;
+
+  /// When false, the caller paints [ListWindowEnd] or a Load more control.
+  final bool showWindowEnd;
+
+  final String? rowSemanticsIdentifier;
+  final String? rowSelectionSemanticsIdentifier;
+  final String Function(T row)? rowSemanticsSummary;
+
+  /// Key on the pinned column header, for pinning tests.
+  static const headerKey = ValueKey('zylvani-data-table-header');
+
+  ZylvaniDataTable<T> get _table => ZylvaniDataTable<T>(
+    columns: columns,
+    rows: rows,
+    dense: dense,
+    loading: loading,
+    selected: selected,
+    onSelect: onSelect,
+    onTap: onTap,
+    empty: empty,
+    rowError: rowError,
+    onRetry: onRetry,
+    rowTint: rowTint,
+    isFocused: isFocused,
+    wrapRow: wrapRow,
+    cardBuilder: cardBuilder,
+    layoutSize: layoutSize,
+    rowSemanticsIdentifier: rowSemanticsIdentifier,
+    rowSelectionSemanticsIdentifier: rowSelectionSemanticsIdentifier,
+    rowSemanticsSummary: rowSemanticsSummary,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.tColors;
+    final r = context.tRadii;
+    final size =
+        layoutSize ??
+        ZylvaniLayoutSize.fromWidth(MediaQuery.sizeOf(context).width);
+    final table = _table;
+    final slivers = <Widget>[];
+    if (loading) {
+      final skeletonHeight = table._rowMin;
+      slivers.add(
+        SliverList.builder(
+          addAutomaticKeepAlives: false,
+          itemCount: 8,
+          itemBuilder: (_, _) => _SkeletonRow(height: skeletonHeight),
+        ),
+      );
+    } else if (rows.isEmpty && empty != null) {
+      slivers.add(
+        SliverToBoxAdapter(
+          child: Padding(padding: const EdgeInsets.all(24), child: empty),
+        ),
+      );
+    } else {
+      slivers.add(
+        SliverList.builder(
+          addAutomaticKeepAlives: addAutomaticKeepAlives,
+          itemCount: rows.length,
+          itemBuilder: (context, i) => size.isCompact
+              ? table.cardFor(context, i)
+              : table.rowFor(context, i, size.isMedium),
+        ),
+      );
+    }
+    final windowEnd = showWindowEnd && !loading && rows.isNotEmpty;
+    if (rowError != null) {
+      slivers.add(SliverToBoxAdapter(child: table.errorRowFor(context)));
+    }
+    final card = DecoratedSliver(
+      decoration: BoxDecoration(
+        color: c.bgSurface,
+        border: Border.all(color: c.border),
+        borderRadius: BorderRadius.circular(r.md),
+      ),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          // Scroll P4b: the column header pins at the top of whichever
+          // scroll owns the rows (under any pinned page filters) instead of
+          // scrolling away with the first row.
+          if (!size.isCompact)
+            PinnedHeaderSliver(
+              child: KeyedSubtree(
+                key: ZylvaniDataTableSliver.headerKey,
+                child: table.headerFor(context, size.isMedium),
+              ),
+            ),
+          ...slivers,
+        ],
+      ),
+    );
+    if (!windowEnd) return card;
+    // End of this window sits outside the card, after the last row.
+    return SliverMainAxisGroup(
+      slivers: [
+        card,
+        const SliverToBoxAdapter(child: ListWindowEnd()),
+      ],
+    );
+  }
+}
