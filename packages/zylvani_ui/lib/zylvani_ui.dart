@@ -58,6 +58,7 @@ export 'widgets/layout/layout.dart';
 export 'widgets/lists/lists.dart';
 export 'widgets/overlays/overlays.dart';
 export 'widgets/shell/shell.dart';
+export 'widgets/slivers/slivers.dart';
 export 'widgets/states/states.dart';
 export 'widgets/tables/tables.dart';
 export 'widgets/typography/typography.dart';

@@ -1,0 +1,23 @@
+name: zylvani_ui_showcase
+description: Mountable live design-system showcase and interactive ZylvaniTheme configurator.
+version: 0.2.0
+publish_to: none
+
+environment:
+  sdk: '^3.12.0'
+  flutter: '>=3.50.1'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  go_router: '>=14.0.0 <18.0.0'
+  zylvani_ui:
+    path: ../zylvani_ui
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

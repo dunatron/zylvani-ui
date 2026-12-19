@@ -4,6 +4,8 @@ analyzer:
   errors:
     # Flutter 3.50 marks package:flutter/material.dart as deprecated pending material_ui.
     deprecated_member_use: ignore
+  exclude:
+    - build/**
 
 linter:
   rules:

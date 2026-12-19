@@ -1,0 +1,14 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Flutter 3.50 marks package:flutter/material.dart as deprecated pending material_ui.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+
+linter:
+  rules:
+    prefer_const_constructors: false
+    prefer_final_locals: true
+    avoid_print: true

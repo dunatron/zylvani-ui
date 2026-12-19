@@ -1,0 +1,173 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../src/theme/zylvani_theme.dart';
+import '../../theme/tokens/breakpoints.dart';
+import '../layout/app_breadcrumbs.dart';
+
+/// Pinned or floating page header sliver wired to [ZylvaniSliverTheme].
+///
+/// Supports breadcrumbs, title, subtitle, leading widget, trailing actions,
+/// optional bottom strip (e.g. tabs), and a hairline bottom border that
+/// appears automatically once content scrolls underneath.
+class ZylvaniSliverHeader extends StatelessWidget {
+  const ZylvaniSliverHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.breadcrumbs = const [],
+    this.leading,
+    this.actions = const [],
+    this.bottom,
+    this.pinned = true,
+    this.showBorderOnScroll = true,
+    this.alwaysShowBorder = false,
+    this.maxWidth = 1280,
+    this.backgroundColor,
+    this.padding,
+  });
+
+  final String title;
+  final String? subtitle;
+  final List<AppBreadcrumbItem> breadcrumbs;
+  final Widget? leading;
+  final List<Widget> actions;
+  final Widget? bottom;
+
+  /// When true, pins at the top of the [CustomScrollView] via
+  /// [PinnedHeaderSliver]. When false, scrolls with content.
+  final bool pinned;
+
+  /// Paints a 1px bottom border once [SliverConstraints.scrollOffset] > 0.
+  final bool showBorderOnScroll;
+
+  /// Always paints the bottom border regardless of scroll offset.
+  final bool alwaysShowBorder;
+
+  /// Matches [ZylvaniSliverPage.maxWidth] so header text aligns with content.
+  final double? maxWidth;
+
+  final Color? backgroundColor;
+  final EdgeInsetsGeometry? padding;
+
+  static const borderKey = ValueKey('zylvani-sliver-header-border');
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ZylvaniTheme.of(context);
+    final sliverTheme = theme.sliver;
+    final colors = theme.colors;
+    final type = theme.typography;
+    final bg = backgroundColor ?? sliverTheme.headerBackground;
+
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.crossAxisExtent;
+        final compact = width < ZylvaniBreakpoints.compactMax;
+        final baseGutter = compact ? 16.0 : theme.config.gutterScale.value;
+        double padX = baseGutter;
+        if (maxWidth != null && width > maxWidth! + baseGutter * 2) {
+          padX = math.max(baseGutter, (width - maxWidth!) / 2);
+        }
+
+        final showBorder =
+            alwaysShowBorder ||
+            (showBorderOnScroll && constraints.scrollOffset > 0);
+
+        final content = Material(
+          color: bg,
+          clipBehavior: Clip.none,
+          child: DecoratedBox(
+            key: borderKey,
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              border: showBorder
+                  ? Border(bottom: BorderSide(color: sliverTheme.borderColor))
+                  : null,
+            ),
+            child: Padding(
+              padding:
+                  padding ??
+                  EdgeInsets.fromLTRB(
+                    padX,
+                    compact ? 12 : 16,
+                    padX,
+                    bottom != null ? 0 : (compact ? 12 : 14),
+                  ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: math.max(0, sliverTheme.headerHeight - 24),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (breadcrumbs.isNotEmpty) ...[
+                      AppBreadcrumbs(items: breadcrumbs),
+                      const SizedBox(height: 6),
+                    ],
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (leading != null) ...[
+                          leading!,
+                          const SizedBox(width: 12),
+                        ],
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: (compact ? type.title : type.heading)
+                                    .copyWith(color: colors.text),
+                              ),
+                              if (subtitle != null &&
+                                  subtitle!.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  subtitle!,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: type.body.copyWith(
+                                    color: colors.textMuted,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (actions.isNotEmpty) ...[
+                          const SizedBox(width: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: actions,
+                          ),
+                        ],
+                      ],
+                    ),
+                    if (bottom != null) ...[
+                      const SizedBox(height: 12),
+                      bottom!,
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+        if (pinned) {
+          return PinnedHeaderSliver(child: content);
+        }
+        return SliverToBoxAdapter(child: content);
+      },
+    );
+  }
+}
