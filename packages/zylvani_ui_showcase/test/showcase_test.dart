@@ -102,6 +102,36 @@ void main() {
     expect(find.text('ZylvaniDataTable'), findsOneWidget);
   });
 
+  testWidgets('Widgets section renders v0.8.0 widgets and opens Command Palette', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final t = ZylvaniThemeData.monoDark();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: t.toMaterialTheme(),
+        home: const Scaffold(
+          body: ZylvaniDesignSystemPage(
+            initialSection: ZylvaniShowcaseSection.widgets,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Widgets & Patterns'), findsOneWidget);
+    expect(find.text('Command Palette, Popover & Toasts'), findsOneWidget);
+    expect(find.text('Bento Metric Cards & Sparklines'), findsOneWidget);
+
+    await tester.tap(find.text('Open Command Palette'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create Workspace'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('States & Motion section renders state matrix & playground without overflow', (
     tester,
   ) async {

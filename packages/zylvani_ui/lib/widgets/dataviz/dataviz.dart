@@ -7,3 +7,5 @@ export 'whiteboard_surface.dart';
 export 'widget_frame.dart';
 export 'zylvani_stepper.dart';
 export 'app_stepper.dart';
+export 'app_sparkline.dart';
+export 'app_activity_timeline.dart';

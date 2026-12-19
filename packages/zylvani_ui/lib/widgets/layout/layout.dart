@@ -40,3 +40,4 @@ export 'zylvani_layout.dart';
 export 'zylvani_popover.dart';
 export 'app_accordion.dart';
 export 'app_breadcrumb.dart';
+export 'app_split_pane.dart';

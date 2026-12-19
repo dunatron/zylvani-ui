@@ -10,6 +10,7 @@ enum ZylvaniShowcaseSection {
   slivers('slivers', 'Sliver System'),
   layouts('layouts', 'Layouts & Overlays'),
   controls('controls', 'Controls & Data'),
+  widgets('widgets', 'Widgets'),
   statesMotion('states-motion', 'States & Motion');
 
   const ZylvaniShowcaseSection(this.slug, this.label);

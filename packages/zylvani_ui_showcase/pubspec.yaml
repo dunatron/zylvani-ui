@@ -1,6 +1,6 @@
 name: zylvani_ui_showcase
 description: Mountable live design-system showcase and interactive ZylvaniTheme configurator.
-version: 0.7.0
+version: 0.8.0
 publish_to: none
 
 environment:

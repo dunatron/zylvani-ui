@@ -6,6 +6,7 @@ import 'sections/layouts_overlays_section.dart';
 import 'sections/overview_section.dart';
 import 'sections/sliver_demo_section.dart';
 import 'sections/states_motion_section.dart';
+import 'sections/widgets_section.dart';
 import 'showcase_controller.dart';
 import 'theme_configurator_panel.dart';
 
@@ -75,6 +76,7 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
     ZylvaniShowcaseSection.slivers => const SliverDemoShowcaseSection(),
     ZylvaniShowcaseSection.layouts => const LayoutsOverlaysShowcaseSection(),
     ZylvaniShowcaseSection.controls => const ControlsDataShowcaseSection(),
+    ZylvaniShowcaseSection.widgets => const WidgetsShowcaseSection(),
     ZylvaniShowcaseSection.statesMotion => StatesMotionShowcaseSection(
       controller: _controller,
     ),
