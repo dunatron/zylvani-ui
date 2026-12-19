@@ -1,6 +1,6 @@
 name: zylvani_ui
 description: Zylvani shared Flutter design system backed by W3C DTCG tokens and ZylvaniTheme.
-version: 0.14.1
+version: 0.15.0
 publish_to: none
 
 environment:
