@@ -411,6 +411,32 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
         ),
         shape: const StadiumBorder(),
       ),
+      tabBarTheme: TabBarThemeData(
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: Colors.transparent,
+        dividerHeight: 0,
+        indicator: BoxDecoration(
+          color: Color.alphaBlend(
+            colors.text.withValues(alpha: isDark ? 0.12 : 0.09),
+            colors.surface,
+          ),
+          borderRadius: BorderRadius.circular(radii.full),
+        ),
+        labelColor: colors.text,
+        unselectedLabelColor: colors.textMuted,
+        labelStyle: typography.labelSm.copyWith(fontWeight: FontWeight.w500),
+        unselectedLabelStyle: typography.labelSm.copyWith(
+          fontWeight: FontWeight.w500,
+        ),
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return Colors.transparent;
+          if (states.contains(WidgetState.hovered)) {
+            return colors.text.withValues(alpha: isDark ? 0.06 : 0.05);
+          }
+          return Colors.transparent;
+        }),
+      ),
       dividerTheme: DividerThemeData(
         color: colors.border,
         thickness: 1,

@@ -87,6 +87,18 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('showcase-tab-controls')));
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('Buttons Matrix'), findsOneWidget);
+    expect(find.text('Inputs, Forms & Chips'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Navigation, Feedback & Surfaces'),
+      400,
+      scrollable: find.descendant(of: find.byType(ZylvaniSliverPage), matching: find.byType(Scrollable)).first,
+    );
+    expect(find.text('Navigation, Feedback & Surfaces'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('ZylvaniDataTable'),
+      400,
+      scrollable: find.descendant(of: find.byType(ZylvaniSliverPage), matching: find.byType(Scrollable)).first,
+    );
     expect(find.text('ZylvaniDataTable'), findsOneWidget);
   });
 

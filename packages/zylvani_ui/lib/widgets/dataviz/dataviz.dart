@@ -6,3 +6,4 @@ export 'permission_matrix.dart';
 export 'whiteboard_surface.dart';
 export 'widget_frame.dart';
 export 'zylvani_stepper.dart';
+export 'app_stepper.dart';

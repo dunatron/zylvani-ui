@@ -1,14 +1,16 @@
 import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import '../../theme/extensions/zylvani_colors.dart';
+import '../../src/theme/zylvani_theme.dart';
+import '../../src/theme/zylvani_tokens.g.dart';
+import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
-import '../../theme/extensions/zylvani_typography.dart';
 import '../../theme/tokens/measure.dart';
-import '../data/count_badge.dart';
-import '../layout/app_scroll_row.dart';
+import '../buttons/keyboard_focus_ring.dart';
 import '../layout/zylvani_hit_area.dart';
+import '../layout/zylvani_layout.dart';
 
 /// Single tab definition for [AppTabs] and [AppTabBar].
 class AppTab {
@@ -29,12 +31,23 @@ class AppTab {
   /// Stable slug for [AppTabBar.semanticsIdentifierPrefix] derivation.
   final String? id;
 
-  /// Playwright walk id (kebab-case).
+  /// Automation walk id (kebab-case).
   final String? semanticsIdentifier;
 }
 
-/// Underline tab labels. Use inside [SliverPinnedBar] when the bar must stay
-/// visible while tab bodies scroll.
+/// Borderless sliding-pill tab bar matching [AppSegmentedControl]'s exact
+/// visual style and motion:
+/// - Full-pill (`StadiumBorder`) active tonal indicator with zero borders,
+///   strokes, underlines, or shadows
+/// - Smooth `220ms` [ZylvaniPrimitiveMotion.emphasizedCurve] sliding transition
+///   across variable-width tabs (re-measuring on resize)
+/// - Subtle `180ms` translucent hover fill on inactive tabs only (no double
+///   highlight on the active tab) and `100ms` press feedback
+/// - Constant `FontWeight.w500` across states (zero horizontal shift)
+/// - True `:focus-visible` ring via [KeyboardFocusRing] (no outline on click)
+///
+/// Use inside [SliverPinnedBar] when the bar must stay visible while tab
+/// bodies scroll.
 class AppTabBar extends StatelessWidget {
   const AppTabBar({
     super.key,
@@ -54,9 +67,11 @@ class AppTabBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onChanged;
 
-  /// Tabs never wrap. Overflow scrolls horizontally with edge fades, and the
-  /// selected tab stays visible. Every page uses this same rule.
+  /// Tabs never wrap. Overflow scrolls horizontally, and the selected tab
+  /// stays visible.
   static const compactBelow = 600.0;
+
+  static const slidingPillKey = ValueKey('zylvani-tab-bar-sliding-pill');
 
   @override
   Widget build(BuildContext context) {
@@ -70,8 +85,8 @@ class AppTabBar extends StatelessWidget {
   }
 }
 
-/// Underline tab bar with dark SaaS styling. Prefer [AppTabBar] when the bar
-/// must pin independently of the selected body.
+/// Sliding-pill tab bar paired with its active tab body. Prefer [AppTabBar]
+/// when the bar must pin independently of the selected body.
 class AppTabs extends StatelessWidget {
   const AppTabs({
     super.key,
@@ -131,7 +146,7 @@ class AppTabs extends StatelessWidget {
   }
 }
 
-class _SingleRowTabBar extends StatelessWidget {
+class _SingleRowTabBar extends StatefulWidget {
   const _SingleRowTabBar({
     required this.tabs,
     required this.selectedIndex,
@@ -144,9 +159,151 @@ class _SingleRowTabBar extends StatelessWidget {
   final ValueChanged<int> onChanged;
   final String? semanticsIdentifierPrefix;
 
+  @override
+  State<_SingleRowTabBar> createState() => _SingleRowTabBarState();
+}
+
+class _SingleRowTabBarState extends State<_SingleRowTabBar> {
+  final GlobalKey _trackKey = GlobalKey();
+  final ScrollController _scrollController = ScrollController();
+  late List<GlobalKey> _tabKeys;
+  late List<FocusNode> _nodes;
+
+  double? _pillLeft;
+  double? _pillWidth;
+  BoxConstraints? _lastConstraints;
+  bool _measureScheduled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncKeysAndNodes();
+    _scheduleMeasure();
+  }
+
+  @override
+  void didUpdateWidget(covariant _SingleRowTabBar old) {
+    super.didUpdateWidget(old);
+    if (old.tabs.length != widget.tabs.length) {
+      _disposeNodes();
+      _syncKeysAndNodes();
+      _pillLeft = null;
+      _pillWidth = null;
+      _scheduleMeasure();
+    } else if (old.selectedIndex != widget.selectedIndex ||
+        _labelsChanged(old.tabs, widget.tabs)) {
+      _scheduleMeasure();
+      _ensureSelectedVisible();
+    }
+  }
+
+  bool _labelsChanged(List<AppTab> a, List<AppTab> b) {
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].label != b[i].label || a[i].badge != b[i].badge) return true;
+    }
+    return false;
+  }
+
+  void _syncKeysAndNodes() {
+    _tabKeys = [for (var i = 0; i < widget.tabs.length; i++) GlobalKey()];
+    _nodes = [
+      for (var i = 0; i < widget.tabs.length; i++)
+        FocusNode(debugLabel: 'tab:${widget.tabs[i].label}'),
+    ];
+  }
+
+  void _disposeNodes() {
+    for (final n in _nodes) {
+      n.dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposeNodes();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scheduleMeasure() {
+    if (_measureScheduled) return;
+    _measureScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _measureScheduled = false;
+      if (!mounted) return;
+      _measureSelectedPill();
+    });
+  }
+
+  void _measureSelectedPill() {
+    final idx = widget.selectedIndex;
+    if (idx < 0 || idx >= _tabKeys.length) {
+      if (_pillLeft != null || _pillWidth != null) {
+        setState(() {
+          _pillLeft = null;
+          _pillWidth = null;
+        });
+      }
+      return;
+    }
+    final trackBox =
+        _trackKey.currentContext?.findRenderObject() as RenderBox?;
+    final tabBox =
+        _tabKeys[idx].currentContext?.findRenderObject() as RenderBox?;
+    if (trackBox == null ||
+        tabBox == null ||
+        !trackBox.attached ||
+        !tabBox.attached ||
+        !trackBox.hasSize ||
+        !tabBox.hasSize) {
+      return;
+    }
+    final origin = trackBox.globalToLocal(tabBox.localToGlobal(Offset.zero));
+    final nextLeft = origin.dx;
+    final nextWidth = tabBox.size.width;
+    if (_pillLeft != nextLeft || _pillWidth != nextWidth) {
+      setState(() {
+        _pillLeft = nextLeft;
+        _pillWidth = nextWidth;
+      });
+    }
+  }
+
+  void _ensureSelectedVisible() {
+    final idx = widget.selectedIndex;
+    if (idx < 0 || idx >= _tabKeys.length) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ctx = _tabKeys[idx].currentContext;
+      if (ctx == null) return;
+      Scrollable.ensureVisible(
+        ctx,
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
+        curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  void _move(int from, int delta) {
+    final length = widget.tabs.length;
+    var index = (from + delta) % length;
+    if (index < 0) index += length;
+    _nodes[index].requestFocus();
+    widget.onChanged(index);
+  }
+
+  void _selectEdge({required bool last}) {
+    final index = last ? widget.tabs.length - 1 : 0;
+    _nodes[index].requestFocus();
+    widget.onChanged(index);
+  }
+
   String? _tabSemanticsId(AppTab tab) {
     if (tab.semanticsIdentifier != null) return tab.semanticsIdentifier;
-    final prefix = semanticsIdentifierPrefix;
+    final prefix = widget.semanticsIdentifierPrefix;
     final slug = tab.id;
     if (prefix == null || slug == null) return null;
     return '$prefix-$slug';
@@ -154,170 +311,302 @@ class _SingleRowTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.zylvaniColors;
-    final spacing = context.zylvaniSpacing;
-    return Container(
-      key: const ValueKey('app-tab-bar-single-row'),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: colors.border)),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final compact = constraints.maxWidth < AppTabBar.compactBelow;
-          final inset = compact ? ZylvaniSpace.md : 0.0;
-          final gap = compact ? 0.0 : spacing.s6;
-          return Semantics(
-            container: true,
-            explicitChildNodes: true,
-            child: ClipRect(
-              child: AppScrollRow(
-                key: const ValueKey('app-tab-bar-scroll'),
-                inset: inset,
-                spacing: gap,
-                selectedIndex: selectedIndex < 0 ? null : selectedIndex,
-                // tabBar goes on the Row inside the scroll view, so its
-                // direct semantic children are the tabs.
-                semanticsRole: SemanticsRole.tabBar,
-                children: [
-                  for (var i = 0; i < tabs.length; i++)
-                    _TabLabel(
-                      label: tabs[i].label,
-                      badge: tabs[i].badge,
-                      selected: i == selectedIndex,
-                      compact: compact,
-                      onTap: () => onChanged(i),
-                      wrapHitArea: compact,
-                      semanticsIdentifier: _tabSemanticsId(tabs[i]),
-                    ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
+    final theme = ZylvaniTheme.of(context);
+    final colors = theme.colors;
+    final radii = context.zylvaniRadii;
+    final isDark = theme.brightness == Brightness.dark;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final phone = context.zylvaniWindowLayout.isCompact;
+    final minHeight = phone ? ZylvaniMeasure.hitTarget : null;
+
+    // Exact same tonal sliding pill fill as AppSegmentedControl:
+    // crisp warm lift with zero border, underline, or shadow.
+    final activePillColor = Color.alphaBlend(
+      colors.text.withValues(alpha: isDark ? 0.12 : 0.09),
+      colors.bg,
     );
-  }
-}
+    final hasMeasuredPill =
+        widget.selectedIndex >= 0 && _pillLeft != null && _pillWidth != null;
+    final slideDuration =
+        reducedMotion ? Duration.zero : const Duration(milliseconds: 220);
 
-String tabSemanticsLabel(String label, Widget? badge) {
-  if (badge is CountBadge) {
-    return '$label, ${badge.count}';
-  }
-  if (badge is Text) {
-    final text = badge.data?.trim();
-    if (text != null && text.isNotEmpty) {
-      return '$label, $text';
-    }
-  }
-  return label;
-}
-
-class _TabLabel extends StatelessWidget {
-  const _TabLabel({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.badge,
-    this.compact = false,
-    this.wrapHitArea = false,
-    this.semanticsIdentifier,
-  });
-
-  final String label;
-  final Widget? badge;
-  final bool selected;
-  final VoidCallback onTap;
-
-  /// Tight sides and count gap, for a [AppTabBar] bar on a phone.
-  final bool compact;
-
-  /// Phone: 44×44 hit area around the visual label.
-  final bool wrapHitArea;
-  final String? semanticsIdentifier;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.zylvaniColors;
-    final spacing = context.zylvaniSpacing;
-    final typography = context.zylvaniTypography;
-
-    final semanticsLabel = tabSemanticsLabel(label, badge);
-    final tab = Semantics(
-      role: SemanticsRole.tab,
-      selected: selected,
-      label: semanticsLabel,
-      identifier: semanticsIdentifier,
-      excludeSemantics: true,
-      // The exclusion drops the child InkWell actions; keep tap on the node.
-      onTap: onTap,
-      child: FocusableActionDetector(
-        mouseCursor: SystemMouseCursors.click,
-        actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              onTap();
-              return null;
-            },
-          ),
+    return SizedBox(
+      key: const ValueKey('app-tab-bar-single-row'),
+      child: NotificationListener<SizeChangedLayoutNotification>(
+        onNotification: (_) {
+          _scheduleMeasure();
+          return false;
         },
-        child: GestureDetector(
-          onTap: onTap,
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            // s2 sides keep seven tabs (project settings) on one row at
-            // 1280px; compact uses s1 so five issue inbox labels fit at 390.
-            padding: EdgeInsets.fromLTRB(
-              compact ? spacing.s1 : spacing.s2,
-              spacing.s3,
-              compact ? spacing.s1 : spacing.s2,
-              0,
-            ),
-            child: IntrinsicWidth(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+        child: SizeChangedLayoutNotifier(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              if (_lastConstraints != constraints) {
+                _lastConstraints = constraints;
+                _scheduleMeasure();
+              }
+              return Semantics(
+                container: true,
+                explicitChildNodes: true,
+                child: SingleChildScrollView(
+                  key: const ValueKey('app-tab-bar-scroll'),
+                  controller: _scrollController,
+                  scrollDirection: Axis.horizontal,
+                  child: Stack(
+                    key: _trackKey,
                     children: [
-                      Text(
-                        label,
-                        softWrap: false,
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        style: typography.label.copyWith(
-                          color: selected ? colors.fg : colors.fgMuted,
+                      if (hasMeasuredPill)
+                        AnimatedPositioned(
+                          key: AppTabBar.slidingPillKey,
+                          duration: slideDuration,
+                          curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                          left: _pillLeft,
+                          width: _pillWidth,
+                          top: 0,
+                          bottom: 0,
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: activePillColor,
+                                borderRadius: radii.fullAll,
+                              ),
+                            ),
+                          ),
+                        ),
+                      Semantics(
+                        role: SemanticsRole.tabBar,
+                        explicitChildNodes: true,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (var i = 0; i < widget.tabs.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 4),
+                              _PillTabItem(
+                                key: _tabKeys[i],
+                                tab: widget.tabs[i],
+                                selected: i == widget.selectedIndex,
+                                stop:
+                                    widget.selectedIndex < 0
+                                        ? i == 0
+                                        : i == widget.selectedIndex,
+                                node: _nodes[i],
+                                onTap: () => widget.onChanged(i),
+                                onArrow: (forward) =>
+                                    _move(i, forward ? 1 : -1),
+                                onHome: () => _selectEdge(last: false),
+                                onEnd: () => _selectEdge(last: true),
+                                radii: radii,
+                                minHeight: minHeight,
+                                paintFallbackSelectedFill:
+                                    !hasMeasuredPill &&
+                                    i == widget.selectedIndex,
+                                activePillColor: activePillColor,
+                                semanticsIdentifier: _tabSemanticsId(
+                                  widget.tabs[i],
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
-                      if (badge != null) ...[
-                        SizedBox(width: compact ? spacing.s1 : spacing.s2),
-                        DefaultTextStyle.merge(
-                          style: typography.caption.copyWith(
-                            color: colors.fgSubtle,
-                          ),
-                          child: IconTheme.merge(
-                            data: IconThemeData(color: colors.fgSubtle),
-                            child: badge!,
-                          ),
-                        ),
-                      ],
                     ],
                   ),
-                  SizedBox(height: spacing.s3),
-                  // Indicator follows the label, not the padded hit area,
-                  // so the last tab cannot overshoot the bar by s2 (~8 px).
-                  Container(
-                    height: 1,
-                    color: selected ? colors.fg : Colors.transparent,
-                  ),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),
     );
-    if (!wrapHitArea) return tab;
-    return ZylvaniHitArea(min: ZylvaniMeasure.hitTarget, child: tab);
+  }
+}
+
+class _PillTabItem extends StatefulWidget {
+  const _PillTabItem({
+    super.key,
+    required this.tab,
+    required this.selected,
+    required this.stop,
+    required this.node,
+    required this.onTap,
+    required this.onArrow,
+    required this.onHome,
+    required this.onEnd,
+    required this.radii,
+    required this.minHeight,
+    required this.paintFallbackSelectedFill,
+    required this.activePillColor,
+    required this.semanticsIdentifier,
+  });
+
+  final AppTab tab;
+  final bool selected;
+  final bool stop;
+  final FocusNode node;
+  final VoidCallback onTap;
+  final ValueChanged<bool> onArrow;
+  final VoidCallback onHome;
+  final VoidCallback onEnd;
+  final ZylvaniRadii radii;
+  final double? minHeight;
+  final bool paintFallbackSelectedFill;
+  final Color activePillColor;
+  final String? semanticsIdentifier;
+
+  @override
+  State<_PillTabItem> createState() => _PillTabItemState();
+}
+
+class _PillTabItemState extends State<_PillTabItem> {
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ZylvaniTheme.of(context);
+    final colors = theme.colors;
+    final type = theme.typography;
+    final isDark = theme.brightness == Brightness.dark;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+
+    final stateDuration =
+        reducedMotion ? Duration.zero : const Duration(milliseconds: 180);
+    final pressDuration =
+        reducedMotion ? Duration.zero : const Duration(milliseconds: 100);
+
+    // Subtle hover fill on inactive tabs only; never stack a second highlight
+    // on top of the active sliding pill.
+    final hoverFill = colors.text.withValues(alpha: isDark ? 0.06 : 0.05);
+    final Color bg;
+    if (widget.paintFallbackSelectedFill) {
+      bg = widget.activePillColor;
+    } else if (_hovered && !widget.selected) {
+      bg = hoverFill;
+    } else {
+      bg = Colors.transparent;
+    }
+
+    final fg = widget.selected ? colors.text : colors.textMuted;
+
+    Widget content = AnimatedContainer(
+      duration: stateDuration,
+      curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+      constraints: BoxConstraints(minHeight: widget.minHeight ?? 32),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: widget.radii.fullAll,
+      ),
+      alignment: Alignment.center,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedDefaultTextStyle(
+            duration: stateDuration,
+            curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+            style: type.labelSm.copyWith(
+              color: fg,
+              fontWeight: FontWeight.w500,
+              height: 1.2,
+            ),
+            child: Text(widget.tab.label, softWrap: false, maxLines: 1),
+          ),
+          if (widget.tab.badge != null) ...[
+            const SizedBox(width: 6),
+            widget.tab.badge!,
+          ],
+        ],
+      ),
+    );
+
+    if (widget.minHeight != null) {
+      content = ZylvaniHitArea(child: content);
+    }
+
+    final body = MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() {
+        _hovered = false;
+        _pressed = false;
+      }),
+      child: GestureDetector(
+        key:
+            widget.semanticsIdentifier != null
+                ? ValueKey(widget.semanticsIdentifier!)
+                : null,
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _pressed ? 0.98 : 1.0,
+          duration: pressDuration,
+          curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+          child: content,
+        ),
+      ),
+    );
+
+    return ListenableBuilder(
+      listenable: widget.node,
+      builder: (context, _) => Semantics(
+        role: SemanticsRole.tab,
+        selected: widget.selected,
+        button: true,
+        enabled: true,
+        focusable: widget.stop,
+        focused: widget.stop ? widget.node.hasFocus : null,
+        label: widget.tab.label,
+        identifier: widget.semanticsIdentifier,
+        excludeSemantics: true,
+        onTap: widget.onTap,
+        onFocus: widget.stop ? widget.node.requestFocus : null,
+        child: KeyboardFocusRing(
+          radius: widget.radii.fullAll,
+          child: Focus(
+            focusNode: widget.node,
+            skipTraversal: !widget.stop,
+            canRequestFocus: widget.stop,
+            includeSemantics: false,
+            onKeyEvent: (_, event) {
+              if (event is! KeyDownEvent) return KeyEventResult.ignored;
+              final keys = HardwareKeyboard.instance;
+              if (keys.isAltPressed ||
+                  keys.isMetaPressed ||
+                  keys.isControlPressed) {
+                return KeyEventResult.ignored;
+              }
+              final key = event.logicalKey;
+              if (key == LogicalKeyboardKey.arrowRight ||
+                  key == LogicalKeyboardKey.arrowDown) {
+                widget.onArrow(true);
+                return KeyEventResult.handled;
+              }
+              if (key == LogicalKeyboardKey.arrowLeft ||
+                  key == LogicalKeyboardKey.arrowUp) {
+                widget.onArrow(false);
+                return KeyEventResult.handled;
+              }
+              if (key == LogicalKeyboardKey.home) {
+                widget.onHome();
+                return KeyEventResult.handled;
+              }
+              if (key == LogicalKeyboardKey.end) {
+                widget.onEnd();
+                return KeyEventResult.handled;
+              }
+              if (key == LogicalKeyboardKey.enter ||
+                  key == LogicalKeyboardKey.space) {
+                widget.onTap();
+                return KeyEventResult.handled;
+              }
+              return KeyEventResult.ignored;
+            },
+            child: body,
+          ),
+        ),
+      ),
+    );
   }
 }

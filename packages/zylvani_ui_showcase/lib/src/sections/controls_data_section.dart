@@ -17,8 +17,10 @@ const _sampleRows = [
   _SampleRow('vault-kms', 'Security', 'Healthy', 9),
 ];
 
-/// Controls & Data Display section: buttons matrix, inputs/forms, chips/badges,
-/// [ZylvaniDataTable], [AppEmptyState], and [AppErrorState].
+/// Controls & Data Display section: buttons matrix, expanded Warm Obsidian
+/// input types, chips/badges, new widgets showcase (accordion, avatars,
+/// breadcrumbs, pagination, progress, banners, skeletons, stepper),
+/// [ZylvaniDataTable], and canonical empty/error states.
 class ControlsDataShowcaseSection extends StatefulWidget {
   const ControlsDataShowcaseSection({super.key});
 
@@ -31,7 +33,19 @@ class _ControlsDataShowcaseSectionState
     extends State<ControlsDataShowcaseSection> {
   bool _switchVal = true;
   bool _checkVal = true;
+  bool _auditAlerts = true;
+  bool _strictMode = false;
   String _selectedRole = 'Admin';
+  String _selectedRegion = 'ap-southeast-2';
+  String _deployStrategy = 'canary';
+  int _replicas = 3;
+  double _rateLimit = 65;
+  DateTime? _releaseDate = DateTime(2026, 12, 20);
+  List<String> _tags = const ['design-system', 'warm-obsidian', 'v0.7'];
+  int _currentPage = 3;
+  int _currentStep = 1;
+  bool _bannerVisible = true;
+  double _progress = 0.72;
   final Set<String> _selectedChips = {'Mono', 'Slivers'};
   final Set<int> _selectedTableRows = {0};
 
@@ -47,7 +61,7 @@ class _ControlsDataShowcaseSectionState
       header: const ZylvaniSliverHeader(
         title: 'Controls & Data Display',
         subtitle:
-            'Buttons across variants/sizes/states, form inputs, chips & badges, ZylvaniDataTable, and canonical empty/error states.',
+            'Buttons, Warm Obsidian input suite, navigation & feedback widgets, ZylvaniDataTable, and canonical states.',
       ),
       slivers: [
         ZylvaniSliverSection(
@@ -58,7 +72,10 @@ class _ControlsDataShowcaseSectionState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Variants (md)', style: type.label.copyWith(color: colors.textMuted)),
+                  Text(
+                    'Variants (md)',
+                    style: type.label.copyWith(color: colors.textMuted),
+                  ),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 10,
@@ -96,7 +113,10 @@ class _ControlsDataShowcaseSectionState
                     ],
                   ),
                   const SizedBox(height: 16),
-                  Text('Sizes', style: type.label.copyWith(color: colors.textMuted)),
+                  Text(
+                    'Sizes',
+                    style: type.label.copyWith(color: colors.textMuted),
+                  ),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 10,
@@ -127,6 +147,8 @@ class _ControlsDataShowcaseSectionState
         ),
         ZylvaniSliverSection(
           title: 'Inputs, Forms & Chips',
+          subtitle:
+              'Password, multi-line text area, searchable select, date picker, tag input, stepper, slider, radios, and toggle tiles.',
           sticky: false,
           sliver: SliverToBoxAdapter(
             child: _CardBox(
@@ -137,13 +159,62 @@ class _ControlsDataShowcaseSectionState
                     spacing: 16,
                     runSpacing: 16,
                     children: [
-                      SizedBox(
+                      const SizedBox(
                         width: 260,
                         child: TextField(
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Workspace Slug',
                             hintText: 'zylvani-core',
                           ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 260,
+                        child: AppPasswordField(
+                          label: 'API Secret',
+                          hint: 'Enter passphrase',
+                          showStrengthIndicator: true,
+                          helperText: 'Use 12+ chars for strong rating',
+                          semanticsIdentifier: 'showcase-password-field',
+                        ),
+                      ),
+                      SizedBox(
+                        width: 240,
+                        child: AppSelect<String>(
+                          label: 'Deployment Region',
+                          value: _selectedRegion,
+                          searchable: true,
+                          semanticsIdentifier: 'showcase-select-region',
+                          options: const [
+                            AppSelectOption(
+                              value: 'ap-southeast-2',
+                              label: 'Sydney (ap-southeast-2)',
+                              subtitle: '14ms latency',
+                              icon: Icons.public_rounded,
+                            ),
+                            AppSelectOption(
+                              value: 'us-west-2',
+                              label: 'Oregon (us-west-2)',
+                              subtitle: '118ms latency',
+                              icon: Icons.public_rounded,
+                            ),
+                            AppSelectOption(
+                              value: 'eu-central-1',
+                              label: 'Frankfurt (eu-central-1)',
+                              subtitle: '230ms latency',
+                              icon: Icons.public_rounded,
+                            ),
+                          ],
+                          onChanged: (v) => setState(() => _selectedRegion = v),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 220,
+                        child: AppDatePickerField(
+                          label: 'Target Release Date',
+                          value: _releaseDate,
+                          semanticsIdentifier: 'showcase-date-picker',
+                          onChanged: (d) => setState(() => _releaseDate = d),
                         ),
                       ),
                       SizedBox(
@@ -166,34 +237,127 @@ class _ControlsDataShowcaseSectionState
                   const SizedBox(height: 16),
                   Wrap(
                     spacing: 16,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                    runSpacing: 16,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Switch(
-                            value: _switchVal,
-                            onChanged: (v) => setState(() => _switchVal = v),
-                          ),
-                          const SizedBox(width: 6),
-                          Text('Strict token checks', style: type.body),
-                        ],
+                      SizedBox(
+                        width: 340,
+                        child: AppTextArea(
+                          label: 'Release Notes',
+                          hint: 'Summarize what changed in this build...',
+                          helperText: 'Shown in deployment audit log',
+                          maxLength: 280,
+                          semanticsIdentifier: 'showcase-text-area',
+                        ),
                       ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Checkbox(
-                            value: _checkVal,
-                            onChanged: (v) =>
-                                setState(() => _checkVal = v ?? false),
-                          ),
-                          Text('Auto-sync presets', style: type.body),
-                        ],
+                      SizedBox(
+                        width: 340,
+                        child: AppTagInput(
+                          label: 'Labels',
+                          tags: _tags,
+                          helperText: 'Press Enter or comma to add, Backspace to remove',
+                          semanticsIdentifier: 'showcase-tag-input',
+                          onChanged: (next) => setState(() => _tags = next),
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 24,
+                    runSpacing: 16,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      AppNumberStepper(
+                        label: 'Worker Replicas',
+                        value: _replicas,
+                        min: 1,
+                        max: 16,
+                        suffix: 'x',
+                        semanticsIdentifier: 'showcase-number-stepper',
+                        onChanged: (v) => setState(() => _replicas = v),
+                      ),
+                      SizedBox(
+                        width: 280,
+                        child: AppSlider(
+                          label: 'Rate Limit Budget',
+                          value: _rateLimit,
+                          min: 10,
+                          max: 100,
+                          valueFormatter: (v) => '${v.round()} req/s',
+                          semanticsIdentifier: 'showcase-slider',
+                          onChanged: (v) => setState(() => _rateLimit = v),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 24,
+                    runSpacing: 16,
+                    children: [
+                      SizedBox(
+                        width: 300,
+                        child: AppRadioList<String>(
+                          label: 'Rollout Strategy',
+                          value: _deployStrategy,
+                          semanticsIdentifier: 'showcase-radio-group',
+                          options: const [
+                            AppRadioOption(
+                              value: 'canary',
+                              label: 'Canary (10% traffic)',
+                              subtitle: 'Auto-promotes after 5m healthy',
+                            ),
+                            AppRadioOption(
+                              value: 'blue-green',
+                              label: 'Blue / Green',
+                              subtitle: 'Instant cutover with warm standby',
+                            ),
+                            AppRadioOption(
+                              value: 'rolling',
+                              label: 'Rolling Update',
+                              subtitle: 'Zero-downtime batch replacement',
+                            ),
+                          ],
+                          onChanged: (v) => setState(() => _deployStrategy = v),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 320,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AppSwitchTile(
+                              title: 'Strict token checks',
+                              subtitle: 'Enforce 50/50 WCAG AA contrast in CI',
+                              value: _switchVal,
+                              semanticsIdentifier: 'showcase-switch-tile',
+                              onChanged: (v) => setState(() => _switchVal = v),
+                            ),
+                            AppSwitchTile(
+                              title: 'Zero-latency audit alerts',
+                              subtitle: 'Stream policy events to live console',
+                              value: _auditAlerts,
+                              onChanged: (v) => setState(() => _auditAlerts = v),
+                            ),
+                            const SizedBox(height: 4),
+                            AppCheckboxTile(
+                              title: 'Auto-sync presets',
+                              subtitle: 'Propagate theme updates across workspaces',
+                              value: _checkVal,
+                              semanticsIdentifier: 'showcase-checkbox-tile',
+                              onChanged: (v) => setState(() => _checkVal = v),
+                            ),
+                            AppCheckboxTile(
+                              title: 'Require signed releases',
+                              value: _strictMode,
+                              onChanged: (v) => setState(() => _strictMode = v),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -213,6 +377,262 @@ class _ControlsDataShowcaseSectionState
                             }
                           }),
                         ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        ZylvaniSliverSection(
+          title: 'Navigation, Feedback & Surfaces',
+          subtitle:
+              'Breadcrumb, stepper, pagination, avatars, banners, progress bars, accordion, and skeletons.',
+          sticky: false,
+          sliver: SliverToBoxAdapter(
+            child: _CardBox(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Breadcrumb',
+                    style: type.labelSm.copyWith(color: colors.textMuted),
+                  ),
+                  const SizedBox(height: 6),
+                  AppBreadcrumb(
+                    semanticsIdentifier: 'showcase-breadcrumb',
+                    segments: [
+                      AppBreadcrumbSegment(
+                        label: 'Workspace',
+                        icon: Icons.workspaces_outline,
+                        onTap: () => showZylvaniToast(
+                          context,
+                          message: 'Navigated to Workspace',
+                        ),
+                      ),
+                      AppBreadcrumbSegment(
+                        label: 'Design System',
+                        onTap: () => showZylvaniToast(
+                          context,
+                          message: 'Navigated to Design System',
+                        ),
+                      ),
+                      const AppBreadcrumbSegment(label: 'Components v0.7'),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Multi-step Stepper',
+                    style: type.labelSm.copyWith(color: colors.textMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  AppStepper(
+                    currentStep: _currentStep,
+                    semanticsIdentifier: 'showcase-stepper',
+                    onStepTapped: (i) => setState(() => _currentStep = i),
+                    steps: const [
+                      AppStep(title: 'Configure', subtitle: 'Tokens & presets'),
+                      AppStep(title: 'Verify', subtitle: 'WCAG AA checks'),
+                      AppStep(title: 'Release', subtitle: 'Tag & deploy'),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      AppButton(
+                        label: 'Prev Step',
+                        size: AppButtonSize.sm,
+                        variant: AppButtonVariant.ghost,
+                        onPressed: _currentStep > 0
+                            ? () => setState(() => _currentStep--)
+                            : null,
+                      ),
+                      AppButton(
+                        label: 'Next Step',
+                        size: AppButtonSize.sm,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: _currentStep < 2
+                            ? () => setState(() => _currentStep++)
+                            : null,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Pagination',
+                    style: type.labelSm.copyWith(color: colors.textMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  AppPagination(
+                    currentPage: _currentPage,
+                    totalPages: 12,
+                    semanticsIdentifier: 'showcase-pagination',
+                    onPageChanged: (p) => setState(() => _currentPage = p),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Avatars & Avatar Group',
+                    style: type.labelSm.copyWith(color: colors.textMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 12,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: const [
+                      AppAvatar(
+                        initials: 'TR',
+                        size: AppAvatarSize.sm,
+                        status: AppAvatarStatus.online,
+                      ),
+                      AppAvatar(
+                        initials: 'ZV',
+                        size: AppAvatarSize.md,
+                        status: AppAvatarStatus.busy,
+                      ),
+                      AppAvatar(
+                        icon: Icons.bolt_rounded,
+                        size: AppAvatarSize.lg,
+                        status: AppAvatarStatus.away,
+                      ),
+                      AppAvatarGroup(
+                        maxVisible: 4,
+                        avatars: [
+                          AppAvatar(initials: 'AL', status: AppAvatarStatus.online),
+                          AppAvatar(initials: 'MK'),
+                          AppAvatar(initials: 'JR'),
+                          AppAvatar(initials: 'SP'),
+                          AppAvatar(initials: 'DT'),
+                          AppAvatar(initials: 'CN'),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Progress Bars',
+                    style: type.labelSm.copyWith(color: colors.textMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  AppProgressBar(
+                    label: 'Artifact compilation',
+                    value: _progress,
+                    tone: AppProgressBarTone.accent,
+                    semanticsIdentifier: 'showcase-progress-bar',
+                  ),
+                  const SizedBox(height: 10),
+                  const AppProgressBar(
+                    label: 'Syncing edge nodes',
+                    value: null,
+                    tone: AppProgressBarTone.success,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      AppButton(
+                        label: '25%',
+                        size: AppButtonSize.sm,
+                        variant: AppButtonVariant.ghost,
+                        onPressed: () => setState(() => _progress = 0.25),
+                      ),
+                      AppButton(
+                        label: '72%',
+                        size: AppButtonSize.sm,
+                        variant: AppButtonVariant.ghost,
+                        onPressed: () => setState(() => _progress = 0.72),
+                      ),
+                      AppButton(
+                        label: '100%',
+                        size: AppButtonSize.sm,
+                        variant: AppButtonVariant.ghost,
+                        onPressed: () => setState(() => _progress = 1.0),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Banners',
+                    style: type.labelSm.copyWith(color: colors.textMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  if (_bannerVisible) ...[
+                    AppBanner(
+                      tone: AppBannerTone.info,
+                      title: 'Unified sliding-pill motion enabled',
+                      body:
+                          'Tabs, segmented controls, and pagination now share the 220ms emphasized curve.',
+                      actionLabel: 'Inspect',
+                      onAction: () => showZylvaniToast(
+                        context,
+                        message: 'Inspecting motion tokens',
+                      ),
+                      onDismiss: () => setState(() => _bannerVisible = false),
+                      semanticsIdentifier: 'showcase-banner-info',
+                    ),
+                    const SizedBox(height: 8),
+                  ] else ...[
+                    AppButton(
+                      label: 'Restore Info Banner',
+                      size: AppButtonSize.sm,
+                      variant: AppButtonVariant.secondary,
+                      onPressed: () => setState(() => _bannerVisible = true),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  const AppBanner(
+                    tone: AppBannerTone.success,
+                    title: 'All 50 WCAG AA contrast pairs verified',
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Accordion',
+                    style: type.labelSm.copyWith(color: colors.textMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  AppAccordion(
+                    semanticsIdentifier: 'showcase-accordion',
+                    items: [
+                      AppAccordionItem(
+                        title: 'Warm Obsidian surface hierarchy',
+                        subtitle: 'Borderless bento layers and tonal pills',
+                        initiallyExpanded: true,
+                        body: Text(
+                          'Every interactive control uses subtle translucent hover fills, zero harsh focus outlines on pointer clicks, and constant 500-weight labels.',
+                          style: type.body.copyWith(color: colors.textMuted),
+                        ),
+                      ),
+                      AppAccordionItem(
+                        title: 'Accessibility & keyboard navigation',
+                        subtitle: 'True :focus-visible ring via ZylvaniFocusVisibility',
+                        body: Text(
+                          'Press Tab or Arrow keys to reveal the crisp 2px focus ring; pointer clicks automatically suppress focus outlines.',
+                          style: type.body.copyWith(color: colors.textMuted),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Skeleton Loaders',
+                    style: type.labelSm.copyWith(color: colors.textMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: const [
+                      AppSkeleton.circle(size: 36),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AppSkeleton.line(width: 180, height: 12),
+                            SizedBox(height: 8),
+                            AppSkeleton.line(width: 260, height: 10),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -290,15 +710,18 @@ class _ControlsDataShowcaseSectionState
           sliver: SliverToBoxAdapter(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final narrow = constraints.maxWidth < ZylvaniBreakpoints.compactMax;
+                final narrow =
+                    constraints.maxWidth < ZylvaniBreakpoints.compactMax;
                 final emptyCard = _CardBox(
                   child: AppEmptyState(
                     title: 'No projects yet',
                     body:
                         'Create a workspace project to start compiling architecture context.',
                     primaryLabel: 'New Project',
-                    onPrimary: () =>
-                        showZylvaniToast(context, message: 'Create project tapped'),
+                    onPrimary: () => showZylvaniToast(
+                      context,
+                      message: 'Create project tapped',
+                    ),
                   ),
                 );
                 final errorCard = _CardBox(
@@ -306,8 +729,10 @@ class _ControlsDataShowcaseSectionState
                     title: 'Could not load deployments',
                     body:
                         'The control plane timed out after 10 seconds. Try again or check status.',
-                    onRetry: () =>
-                        showZylvaniToast(context, message: 'Retrying request…'),
+                    onRetry: () => showZylvaniToast(
+                      context,
+                      message: 'Retrying request…',
+                    ),
                   ),
                 );
 

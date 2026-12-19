@@ -59,7 +59,6 @@ class _StatesMotionShowcaseSectionState
     final type = theme.typography;
     final radii = theme.radii;
     final card = theme.card;
-    final duration = context.zylvaniDuration(theme.motion.base);
 
     return ZylvaniSliverPage(
       topPadding: 16,
@@ -288,51 +287,21 @@ class _StatesMotionShowcaseSectionState
                         style: type.caption.copyWith(color: colors.textMuted),
                       ),
                       const SizedBox(height: 12),
-                      // Smooth sliding tab bar
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: colors.bg,
-                          borderRadius: BorderRadius.circular(radii.md),
-                          border: Border.all(color: colors.border),
-                        ),
-                        child: Wrap(
-                          spacing: 4,
-                          runSpacing: 4,
-                          children: [
-                            for (var i = 0; i < _tabLabels.length; i++)
-                              ZylvaniInteractiveSurface(
-                                key: ValueKey('motion-tab-$i'),
-                                selected: _activeTab == i,
-                                onTap: () => setState(() => _activeTab = i),
-                                borderRadius: BorderRadius.circular(radii.sm),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                restingColor: Colors.transparent,
-                                hoverColor: colors.surface,
-                                selectedColor: colors.accent,
-                                restingBorderColor: Colors.transparent,
-                                hoverBorderColor: colors.border,
-                                selectedBorderColor: colors.accent,
-                                pressScale: 0.97,
-                                child: AnimatedDefaultTextStyle(
-                                  duration: duration,
-                                  curve: Curves.easeOutCubic,
-                                  style: type.caption.copyWith(
-                                    color: _activeTab == i
-                                        ? colors.accentInk
-                                        : colors.textMuted,
-                                    fontWeight: _activeTab == i
-                                        ? FontWeight.w600
-                                        : FontWeight.w500,
-                                  ),
-                                  child: Text(_tabLabels[i]),
-                                ),
-                              ),
-                          ],
-                        ),
+                      // Unified borderless sliding-pill tab bar (matches AppSegmentedControl)
+                      AppTabBar(
+                        selectedIndex: _activeTab,
+                        onChanged: (i) {
+                          setState(() => _activeTab = i);
+                          _record('Switched tab: ${_tabLabels[i]}');
+                        },
+                        semanticsIdentifierPrefix: 'motion-tab',
+                        tabs: [
+                          for (var i = 0; i < _tabLabels.length; i++)
+                            AppTab(
+                              label: _tabLabels[i],
+                              id: '$i',
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 14),
                       Wrap(

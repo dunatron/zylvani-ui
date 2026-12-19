@@ -95,12 +95,8 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
               final theme = ZylvaniTheme.of(themedContext);
               final colors = theme.colors;
               final type = theme.typography;
-              final radii = theme.radii;
               final panelDuration = themedContext.zylvaniDuration(
                 theme.motion.moderate,
-              );
-              final tabDuration = themedContext.zylvaniDuration(
-                theme.motion.base,
               );
 
               return LayoutBuilder(
@@ -137,59 +133,22 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                               ),
                               const SizedBox(width: 16),
                               Expanded(
-                                child: SingleChildScrollView(
-                                  scrollDirection: Axis.horizontal,
-                                  child: Row(
-                                    children: [
-                                      for (final s
-                                          in ZylvaniShowcaseSection.values)
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            right: 6,
-                                          ),
-                                          child: ZylvaniInteractiveSurface(
-                                            key: ValueKey(
-                                              'showcase-tab-${s.slug}',
-                                            ),
-                                            semanticsIdentifier:
-                                                'showcase-tab-${s.slug}',
-                                            semanticLabel: s.label,
-                                            selected: _section == s,
-                                            onTap: () =>
-                                                setState(() => _section = s),
-                                            borderRadius:
-                                                BorderRadius.circular(radii.full),
-                                            borderWidth: 0,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 6,
-                                            ),
-                                            restingColor: Colors.transparent,
-                                            hoverColor: colors.text.withValues(
-                                              alpha: theme.isDark ? 0.06 : 0.05,
-                                            ),
-                                            selectedColor: Color.alphaBlend(
-                                              colors.text.withValues(
-                                                alpha: theme.isDark ? 0.12 : 0.09,
-                                              ),
-                                              colors.surface,
-                                            ),
-                                            pressScale: 0.98,
-                                            child: AnimatedDefaultTextStyle(
-                                              duration: tabDuration,
-                                              curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-                                              style: type.caption.copyWith(
-                                                color: _section == s
-                                                    ? colors.text
-                                                    : colors.textMuted,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                              child: Text(s.label),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
+                                child: AppTabBar(
+                                  selectedIndex: ZylvaniShowcaseSection.values
+                                      .indexOf(_section),
+                                  onChanged: (i) => setState(
+                                    () => _section =
+                                        ZylvaniShowcaseSection.values[i],
                                   ),
+                                  semanticsIdentifierPrefix: 'showcase-tab',
+                                  tabs: [
+                                    for (final s
+                                        in ZylvaniShowcaseSection.values)
+                                      AppTab(
+                                        label: s.label,
+                                        id: s.slug,
+                                      ),
+                                  ],
                                 ),
                               ),
                               const SizedBox(width: 8),
