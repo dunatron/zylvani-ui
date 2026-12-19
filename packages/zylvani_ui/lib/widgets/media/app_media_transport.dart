@@ -5,15 +5,51 @@ import 'package:flutter/material.dart';
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
+import '../../theme/extensions/zylvani_typography.dart';
 import '../buttons/zylvani_interactive_surface.dart';
 
 /// Local-vs-cloud sync state for an asset controlled by [AppMediaTransport].
 enum AppMediaSyncStatus { onDevice, cloudOnly, syncing }
 
+/// Semantic category for a replay event marker on [AppMediaTransport].
+enum AppMediaMarkerKind { error, click, network, navigation, marker }
+
+/// An event marker tick rendered along the [AppMediaTransport] scrubber track.
+@immutable
+class AppMediaMarker {
+  const AppMediaMarker({
+    required this.position,
+    required this.label,
+    this.kind = AppMediaMarkerKind.marker,
+    this.detail,
+  });
+
+  final Duration position;
+  final String label;
+  final AppMediaMarkerKind kind;
+  final String? detail;
+}
+
+/// An inactivity interval rendered as a hatched region on [AppMediaTransport].
+@immutable
+class AppMediaGap {
+  const AppMediaGap({
+    required this.start,
+    required this.end,
+    this.label,
+  });
+
+  final Duration start;
+  final Duration end;
+  final String? label;
+}
+
 /// Playback transport bar with Play/Pause, Skip Back / Forward, interactive
-/// waveform/timeline scrubber (`CustomPainter` + `RepaintBoundary`), tabular
-/// elapsed/total duration readout, Volume/Mute toggle, playback speed cycle
-/// pill (`1x`, `1.25x`, `1.5x`, `2x`), and a local-vs-cloud sync badge.
+/// waveform/timeline scrubber (`CustomPainter` + `RepaintBoundary`), optional
+/// replay event markers and hatched inactivity gaps, tabular elapsed/total
+/// duration readout, Volume/Mute toggle, playback speed cycle pill
+/// (`1x`, `1.25x`, `1.5x`, `2x`), optional Skip Idle toggle, and a
+/// local-vs-cloud sync badge.
 class AppMediaTransport extends StatefulWidget {
   const AppMediaTransport({
     super.key,
@@ -27,6 +63,11 @@ class AppMediaTransport extends StatefulWidget {
     this.isMuted = false,
     this.syncStatus = AppMediaSyncStatus.onDevice,
     this.skipInterval = const Duration(seconds: 15),
+    this.markers = const [],
+    this.inactiveGaps = const [],
+    this.skipInactive = false,
+    this.onSkipInactiveChanged,
+    this.onMarkerSelected,
     this.onPlayPause,
     this.onSeek,
     this.onSkipBackward,
@@ -46,6 +87,11 @@ class AppMediaTransport extends StatefulWidget {
   final bool isMuted;
   final AppMediaSyncStatus syncStatus;
   final Duration skipInterval;
+  final List<AppMediaMarker> markers;
+  final List<AppMediaGap> inactiveGaps;
+  final bool skipInactive;
+  final ValueChanged<bool>? onSkipInactiveChanged;
+  final ValueChanged<AppMediaMarker>? onMarkerSelected;
   final VoidCallback? onPlayPause;
   final ValueChanged<Duration>? onSeek;
   final VoidCallback? onSkipBackward;
@@ -62,6 +108,7 @@ class AppMediaTransport extends StatefulWidget {
 
 class _AppMediaTransportState extends State<AppMediaTransport> {
   double? _hoverProgress;
+  AppMediaMarker? _hoveredMarker;
 
   double get _progress {
     final totalMs = widget.duration.inMilliseconds;
@@ -69,8 +116,16 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
     return (widget.position.inMilliseconds / totalMs).clamp(0.0, 1.0);
   }
 
+  double _fractionFor(Duration d) {
+    final totalMs = widget.duration.inMilliseconds;
+    if (totalMs <= 0) return 0;
+    return (d.inMilliseconds / totalMs).clamp(0.0, 1.0);
+  }
+
   void _seekToOffset(Offset localPosition, double width) {
-    if (widget.onSeek == null || width <= 0 || widget.duration.inMilliseconds <= 0) {
+    if (widget.onSeek == null ||
+        width <= 0 ||
+        widget.duration.inMilliseconds <= 0) {
       return;
     }
     final ratio = (localPosition.dx / width).clamp(0.0, 1.0);
@@ -129,11 +184,30 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
     }
   }
 
+  (String label, Color fg, Color bg) _markerMeta(
+    AppMediaMarkerKind kind,
+    ZylvaniSemanticColors colors,
+  ) {
+    return switch (kind) {
+      AppMediaMarkerKind.error => ('Error', colors.error, colors.errorBg),
+      AppMediaMarkerKind.network => ('Network', colors.warn, colors.warnBg),
+      AppMediaMarkerKind.click => (
+        'Click',
+        colors.accent,
+        colors.accent.withValues(alpha: 0.16),
+      ),
+      AppMediaMarkerKind.navigation => ('Route', colors.info, colors.infoBg),
+      AppMediaMarkerKind.marker => ('Event', colors.textMuted, colors.raised),
+    };
+  }
+
   List<double> _resolvedWaveform() {
     if (widget.waveform.isNotEmpty) return widget.waveform;
     return List<double>.generate(
       48,
-      (i) => 0.25 + 0.65 * (0.5 + 0.5 * math.sin(i * 0.55) * math.cos(i * 0.23)).abs(),
+      (i) =>
+          0.25 +
+          0.65 * (0.5 + 0.5 * math.sin(i * 0.55) * math.cos(i * 0.23)).abs(),
     );
   }
 
@@ -145,25 +219,28 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
     final isDark = theme.brightness == Brightness.dark;
     final (syncLabel, syncIcon, syncFg, syncBg) = _syncMeta(colors);
     final bars = _resolvedWaveform();
+    final gapRanges = [
+      for (final g in widget.inactiveGaps)
+        (_fractionFor(g.start), _fractionFor(g.end)),
+    ];
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier ?? 'app-media-transport',
-      label:
-          'Media transport${widget.title != null ? ' for ${widget.title}' : ''}, ${widget.isPlaying ? 'playing' : 'paused'}',
-      container: true,
-      explicitChildNodes: true,
+      label: widget.title != null
+          ? 'Media transport: ${widget.title}'
+          : 'Media playback transport',
       child: Container(
         padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
         decoration: BoxDecoration(
           color: colors.surface,
-          borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.lg),
+          borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
           border: Border.all(
-            color: isDark ? colors.borderSubtle : colors.border,
+            color: isDark ? Colors.transparent : colors.borderSubtle,
           ),
         ),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           children: [
             if (widget.title != null || widget.subtitle != null) ...[
               Wrap(
@@ -173,8 +250,8 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Column(
-                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       if (widget.title != null)
                         Text(
@@ -215,7 +292,7 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
               ),
               const SizedBox(height: ZylvaniPrimitiveSpace.s3),
             ],
-            // Waveform timeline scrubber
+            // Waveform timeline scrubber + optional replay markers & gaps
             Semantics(
               label: 'Playback timeline',
               value:
@@ -223,48 +300,85 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
               slider: true,
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  return MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    onHover: (e) {
-                      if (constraints.maxWidth > 0) {
-                        setState(
-                          () => _hoverProgress =
-                              (e.localPosition.dx / constraints.maxWidth)
-                                  .clamp(0.0, 1.0),
-                        );
-                      }
-                    },
-                    onExit: (_) => setState(() => _hoverProgress = null),
-                    child: GestureDetector(
-                      key: const ValueKey('media-waveform-scrubber'),
-                      onTapDown: (d) =>
-                          _seekToOffset(d.localPosition, constraints.maxWidth),
-                      onHorizontalDragUpdate: (d) =>
-                          _seekToOffset(d.localPosition, constraints.maxWidth),
-                      child: SizedBox(
-                        height: 44,
+                  final trackWidth = constraints.maxWidth;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        height: widget.markers.isNotEmpty ? 54 : 44,
                         width: double.infinity,
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            painter: _WaveformPainter(
-                              bars: bars,
-                              progress: _progress,
-                              hoverProgress: _hoverProgress,
-                              playedColor: colors.accent,
-                              unplayedColor: colors.borderStrong,
-                              hoverColor: colors.accentHover,
-                              playheadColor: colors.text,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: widget.markers.isNotEmpty ? 10 : 0,
+                              bottom: 0,
+                              child: MouseRegion(
+                                cursor: SystemMouseCursors.click,
+                                onHover: (e) {
+                                  if (trackWidth > 0) {
+                                    setState(
+                                      () => _hoverProgress =
+                                          (e.localPosition.dx / trackWidth)
+                                              .clamp(0.0, 1.0),
+                                    );
+                                  }
+                                },
+                                onExit: (_) =>
+                                    setState(() => _hoverProgress = null),
+                                child: GestureDetector(
+                                  key: const ValueKey(
+                                    'media-waveform-scrubber',
+                                  ),
+                                  onTapDown: (d) =>
+                                      _seekToOffset(d.localPosition, trackWidth),
+                                  onHorizontalDragUpdate: (d) =>
+                                      _seekToOffset(d.localPosition, trackWidth),
+                                  child: RepaintBoundary(
+                                    child: CustomPaint(
+                                      painter: _WaveformPainter(
+                                        bars: bars,
+                                        progress: _progress,
+                                        hoverProgress: _hoverProgress,
+                                        gapRanges: gapRanges,
+                                        playedColor: colors.accent,
+                                        unplayedColor: colors.borderStrong,
+                                        hoverColor: colors.accentHover,
+                                        playheadColor: colors.text,
+                                        gapFillColor:
+                                            colors.raised.withValues(alpha: 0.7),
+                                        gapHatchColor: colors.borderStrong
+                                            .withValues(alpha: 0.65),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                            for (var i = 0; i < widget.markers.length; i++)
+                              _buildMarkerTick(
+                                index: i,
+                                marker: widget.markers[i],
+                                trackWidth: trackWidth,
+                                colors: colors,
+                              ),
+                          ],
                         ),
                       ),
-                    ),
+                      if (_hoveredMarker != null) ...[
+                        const SizedBox(height: ZylvaniPrimitiveSpace.s2),
+                        _buildMarkerReadout(_hoveredMarker!, colors, type),
+                      ],
+                    ],
                   );
                 },
               ),
             ),
             const SizedBox(height: ZylvaniPrimitiveSpace.s3),
-            // Transport controls + timecode + speed/volume
+            // Transport controls + timecode + speed/skip-idle/volume
             Wrap(
               spacing: ZylvaniPrimitiveSpace.s3,
               runSpacing: ZylvaniPrimitiveSpace.s2,
@@ -283,7 +397,8 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
                       onTap: widget.onSkipBackward ??
                           (widget.onSeek != null
                               ? () {
-                                  final next = widget.position - widget.skipInterval;
+                                  final next =
+                                      widget.position - widget.skipInterval;
                                   widget.onSeek!(
                                     next.isNegative ? Duration.zero : next,
                                   );
@@ -311,7 +426,6 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
                       ),
                       restingColor: colors.accent,
                       hoverColor: colors.accentHover,
-                      restingBorderColor: colors.accent,
                       padding: const EdgeInsets.all(10),
                       child: Icon(
                         widget.isPlaying
@@ -328,9 +442,12 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
                       onTap: widget.onSkipForward ??
                           (widget.onSeek != null
                               ? () {
-                                  final next = widget.position + widget.skipInterval;
+                                  final next =
+                                      widget.position + widget.skipInterval;
                                   widget.onSeek!(
-                                    next > widget.duration ? widget.duration : next,
+                                    next > widget.duration
+                                        ? widget.duration
+                                        : next,
                                   );
                                 }
                               : null),
@@ -362,6 +479,53 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
                   runSpacing: 6,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
+                    if (widget.onSkipInactiveChanged != null ||
+                        widget.inactiveGaps.isNotEmpty)
+                      ZylvaniInteractiveSurface(
+                        semanticsIdentifier: 'media-skip-inactive-pill',
+                        semanticLabel: 'Skip inactive periods',
+                        semanticToggled: widget.skipInactive,
+                        onTap: widget.onSkipInactiveChanged != null
+                            ? () => widget.onSkipInactiveChanged!(
+                                  !widget.skipInactive,
+                                )
+                            : null,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
+                        restingColor: widget.skipInactive
+                            ? colors.accent.withValues(alpha: 0.16)
+                            : colors.raised,
+                        hoverColor: colors.hoverOverlay,
+                        restingBorderColor: widget.skipInactive
+                            ? colors.accent
+                            : colors.borderSubtle,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.fast_forward_rounded,
+                              size: 14,
+                              color: widget.skipInactive
+                                  ? colors.accent
+                                  : colors.textMuted,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Skip idle',
+                              style: type.captionStrong.copyWith(
+                                color: widget.skipInactive
+                                    ? colors.accent
+                                    : colors.text,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ZylvaniInteractiveSurface(
                       semanticsIdentifier: 'media-speed-pill',
                       semanticLabel:
@@ -415,6 +579,103 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
       ),
     );
   }
+
+  Widget _buildMarkerTick({
+    required int index,
+    required AppMediaMarker marker,
+    required double trackWidth,
+    required ZylvaniSemanticColors colors,
+  }) {
+    final frac = _fractionFor(marker.position);
+    final (_, fg, _) = _markerMeta(marker.kind, colors);
+    final isHovered = _hoveredMarker == marker;
+    final left = (frac * trackWidth - 6).clamp(0.0, math.max(0.0, trackWidth - 12)).toDouble();
+
+    return Positioned(
+      left: left,
+      top: 0,
+      width: 12,
+      height: 16,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hoveredMarker = marker),
+        onExit: (_) {
+          if (_hoveredMarker == marker) {
+            setState(() => _hoveredMarker = null);
+          }
+        },
+        child: GestureDetector(
+          key: ValueKey('media-marker-$index'),
+          onTap: () {
+            setState(() => _hoveredMarker = marker);
+            widget.onMarkerSelected?.call(marker);
+            widget.onSeek?.call(marker.position);
+          },
+          child: Center(
+            child: Container(
+              width: isHovered ? 10 : 8,
+              height: isHovered ? 10 : 8,
+              decoration: BoxDecoration(
+                color: fg,
+                shape: BoxShape.circle,
+                border: Border.all(color: colors.surface, width: 1.5),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMarkerReadout(
+    AppMediaMarker marker,
+    ZylvaniSemanticColors colors,
+    ZylvaniTypography type,
+  ) {
+    final (kindLabel, fg, bg) = _markerMeta(marker.kind, colors);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ZylvaniPrimitiveSpace.s3,
+        vertical: ZylvaniPrimitiveSpace.s1,
+      ),
+      decoration: BoxDecoration(
+        color: colors.raised,
+        borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.sm),
+        border: Border.all(color: colors.borderSubtle),
+      ),
+      child: Wrap(
+        spacing: ZylvaniPrimitiveSpace.s2,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+            ),
+            child: Text(kindLabel, style: type.labelSm.copyWith(color: fg)),
+          ),
+          Text(
+            _formatDuration(marker.position),
+            style: type.monoSm.copyWith(
+              color: colors.textMuted,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          Text(
+            marker.label,
+            style: type.captionStrong.copyWith(color: colors.text),
+          ),
+          if (marker.detail != null)
+            Text(
+              marker.detail!,
+              style: type.caption.copyWith(color: colors.textMuted),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _WaveformPainter extends CustomPainter {
@@ -422,23 +683,54 @@ class _WaveformPainter extends CustomPainter {
     required this.bars,
     required this.progress,
     required this.hoverProgress,
+    required this.gapRanges,
     required this.playedColor,
     required this.unplayedColor,
     required this.hoverColor,
     required this.playheadColor,
+    required this.gapFillColor,
+    required this.gapHatchColor,
   });
 
   final List<double> bars;
   final double progress;
   final double? hoverProgress;
+  final List<(double, double)> gapRanges;
   final Color playedColor;
   final Color unplayedColor;
   final Color hoverColor;
   final Color playheadColor;
+  final Color gapFillColor;
+  final Color gapHatchColor;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (bars.isEmpty || size.width <= 0 || size.height <= 0) return;
+
+    // Draw hatched inactivity gaps behind the waveform bars.
+    for (final (startFrac, endFrac) in gapRanges) {
+      if (endFrac <= startFrac) continue;
+      final left = startFrac * size.width;
+      final right = endFrac * size.width;
+      final rect = Rect.fromLTRB(left, 2, right, size.height - 2);
+      canvas.save();
+      canvas.clipRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(4)),
+      );
+      canvas.drawRect(rect, Paint()..color = gapFillColor);
+      final hatchPaint = Paint()
+        ..color = gapHatchColor
+        ..strokeWidth = 1;
+      const step = 6.0;
+      for (double x = left - size.height; x < right + size.height; x += step) {
+        canvas.drawLine(
+          Offset(x, size.height),
+          Offset(x + size.height, 0),
+          hatchPaint,
+        );
+      }
+      canvas.restore();
+    }
 
     final slot = size.width / bars.length;
     final barW = math.max(2.0, slot * 0.56);
@@ -482,7 +774,10 @@ class _WaveformPainter extends CustomPainter {
     return oldDelegate.bars != bars ||
         oldDelegate.progress != progress ||
         oldDelegate.hoverProgress != hoverProgress ||
+        oldDelegate.gapRanges != gapRanges ||
         oldDelegate.playedColor != playedColor ||
-        oldDelegate.unplayedColor != unplayedColor;
+        oldDelegate.unplayedColor != unplayedColor ||
+        oldDelegate.gapFillColor != gapFillColor ||
+        oldDelegate.gapHatchColor != gapHatchColor;
   }
 }
