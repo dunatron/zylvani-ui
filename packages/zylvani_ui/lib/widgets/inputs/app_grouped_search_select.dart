@@ -5,11 +5,11 @@ import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
 import '../../theme/extensions/zylvani_typography.dart';
-import '../../theme/tokens/motion.dart';
 import '../../foundation/app_icons.dart';
 import '../layout/zylvani_popover.dart';
 import '../layout/v_gap.dart';
 import '../typography/app_text.dart';
+import '../../theme/zylvani_tokens.dart';
 
 class AppSelectGroup<T> {
   const AppSelectGroup({
@@ -203,7 +203,7 @@ class _AppGroupedSearchSelectState<T> extends State<AppGroupedSearchSelect<T>> {
                 onTap: widget.enabled ? _toggle : null,
                 borderRadius: radii.mdAll,
                 child: AnimatedContainer(
-                  duration: ZylvaniMotionTokens.fast,
+                  duration: context.tMotion.fast,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 10,
@@ -290,10 +290,7 @@ class _MenuBody<T> extends StatelessWidget {
     if (visible.isEmpty) {
       return Padding(
         padding: EdgeInsets.all(spacing.s4),
-        child: AppText.labelSm(
-          'No repositories match',
-          color: colors.fgMuted,
-        ),
+        child: AppText.labelSm('No repositories match', color: colors.fgMuted),
       );
     }
 
@@ -325,10 +322,7 @@ class _MenuBody<T> extends StatelessWidget {
                   ),
                 ),
                 if (group.subtitle != null)
-                  AppText.labelSm(
-                    group.subtitle!,
-                    color: colors.warning,
-                  ),
+                  AppText.labelSm(group.subtitle!, color: colors.warning),
               ],
             ),
           ),
@@ -362,17 +356,10 @@ class _MenuBody<T> extends StatelessWidget {
                         SizedBox(width: spacing.s2),
                       ],
                       Expanded(
-                        child: AppText.body(
-                          itemLabel(item),
-                          color: colors.fg,
-                        ),
+                        child: AppText.body(itemLabel(item), color: colors.fg),
                       ),
                       if (value == item)
-                        Icon(
-                          AppIcons.check,
-                          size: 16,
-                          color: colors.accent,
-                        ),
+                        Icon(AppIcons.check, size: 16, color: colors.accent),
                     ],
                   ),
                 ),

@@ -28,5 +28,6 @@ export 'zylvani_overlays.dart';
 export 'zylvani_skeleton_slot.dart';
 export 'zylvani_toast.dart';
 export 'app_banner.dart';
+export 'app_connection_banner.dart';
 export 'app_skeleton.dart';
 export 'app_toast.dart';

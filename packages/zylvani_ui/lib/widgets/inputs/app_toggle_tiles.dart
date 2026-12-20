@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Full-row interactive checkbox control with title, optional subtitle, Warm
 /// Obsidian animated checkbox, 180ms hover surface, and `:focus-visible`.
@@ -45,9 +46,10 @@ class _AppCheckboxTileState extends State<AppCheckboxTile> {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
     final interactive = widget.enabled && widget.onChanged != null;
 
     final hoverBg = colors.text.withValues(alpha: isDark ? 0.05 : 0.04);
@@ -101,15 +103,15 @@ class _AppCheckboxTileState extends State<AppCheckboxTile> {
                         color: !interactive
                             ? colors.muted
                             : widget.value
-                                ? colors.accent
-                                : Colors.transparent,
+                            ? colors.accent
+                            : Colors.transparent,
                         borderRadius: BorderRadius.circular(5),
                         border: Border.all(
                           color: !interactive
                               ? colors.border
                               : widget.value
-                                  ? colors.accent
-                                  : colors.borderStrong,
+                              ? colors.accent
+                              : colors.borderStrong,
                           width: 1.5,
                         ),
                       ),
@@ -201,9 +203,10 @@ class _AppSwitchTileState extends State<AppSwitchTile> {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
     final interactive = widget.enabled && widget.onChanged != null;
 
     final hoverBg = colors.text.withValues(alpha: isDark ? 0.05 : 0.04);
@@ -283,8 +286,8 @@ class _AppSwitchTileState extends State<AppSwitchTile> {
                         color: !interactive
                             ? colors.muted
                             : widget.value
-                                ? colors.accent
-                                : colors.raised,
+                            ? colors.accent
+                            : colors.raised,
                         borderRadius: BorderRadius.circular(theme.radii.full),
                         border: widget.value
                             ? null
@@ -304,8 +307,8 @@ class _AppSwitchTileState extends State<AppSwitchTile> {
                             color: !interactive
                                 ? colors.textSubtle
                                 : widget.value
-                                    ? colors.accentInk
-                                    : colors.textMuted,
+                                ? colors.accentInk
+                                : colors.textMuted,
                           ),
                         ),
                       ),

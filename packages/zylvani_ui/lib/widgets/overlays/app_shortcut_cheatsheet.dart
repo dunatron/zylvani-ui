@@ -7,6 +7,7 @@ import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/tokens/elevation.dart';
 import '../buttons/zylvani_interactive_surface.dart';
 import 'app_kbd.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// A single keyboard shortcut entry inside [AppShortcutGroup].
 @immutable
@@ -46,7 +47,7 @@ Future<void> showAppShortcutCheatsheet(
   String searchHint = 'Filter shortcuts...',
   String? semanticsIdentifier,
 }) {
-  final disableAnimations = MediaQuery.disableAnimationsOf(context);
+  final disableAnimations = zylvaniReduceMotionOf(context);
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -190,7 +191,9 @@ class _AppShortcutCheatsheetState extends State<AppShortcutCheatsheet> {
                     ZylvaniPrimitiveRadius.card,
                   ),
                   border: Border.all(color: colors.border),
-                  boxShadow: ZylvaniElevationTokens.forBrightness(theme.brightness),
+                  boxShadow: ZylvaniElevationTokens.forBrightness(
+                    theme.brightness,
+                  ),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -342,7 +345,7 @@ class _AppShortcutCheatsheetState extends State<AppShortcutCheatsheet> {
                               builder: (context, constraints) {
                                 final twoColumns =
                                     constraints.maxWidth >= 540 &&
-                                        groups.length > 1;
+                                    groups.length > 1;
                                 if (!twoColumns) {
                                   return ListView.separated(
                                     shrinkWrap: true,
@@ -374,9 +377,11 @@ class _AppShortcutCheatsheetState extends State<AppShortcutCheatsheet> {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.stretch,
                                           children: [
-                                            for (var i = 0;
-                                                i < left.length;
-                                                i++) ...[
+                                            for (
+                                              var i = 0;
+                                              i < left.length;
+                                              i++
+                                            ) ...[
                                               if (i > 0)
                                                 const SizedBox(height: 16),
                                               _ShortcutGroupCard(
@@ -392,9 +397,11 @@ class _AppShortcutCheatsheetState extends State<AppShortcutCheatsheet> {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.stretch,
                                           children: [
-                                            for (var i = 0;
-                                                i < right.length;
-                                                i++) ...[
+                                            for (
+                                              var i = 0;
+                                              i < right.length;
+                                              i++
+                                            ) ...[
                                               if (i > 0)
                                                 const SizedBox(height: 16),
                                               _ShortcutGroupCard(
@@ -489,10 +496,7 @@ class _ShortcutRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              entry.label,
-              style: type.body.copyWith(color: colors.text),
-            ),
+            Text(entry.label, style: type.body.copyWith(color: colors.text)),
             if (entry.description != null)
               Text(
                 entry.description!,

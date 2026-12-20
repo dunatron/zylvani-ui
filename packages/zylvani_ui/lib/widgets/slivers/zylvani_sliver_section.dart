@@ -6,6 +6,8 @@ import '../../foundation/app_icons.dart';
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
+import '../../theme/zylvani_tokens.dart';
 
 /// Grouped sliver section with an optional sticky header and smoothly
 /// animated collapsible body.
@@ -65,7 +67,7 @@ class _ZylvaniSliverSectionState extends State<ZylvaniSliverSection>
     with SingleTickerProviderStateMixin {
   late bool _expanded;
   late final AnimationController _controller;
-  late final Animation<double> _fadeAnimation;
+  late Animation<double> _fadeAnimation;
   bool _hovered = false;
   bool _pressed = false;
   bool _focused = false;
@@ -74,21 +76,32 @@ class _ZylvaniSliverSectionState extends State<ZylvaniSliverSection>
   void initState() {
     super.initState();
     _expanded = widget.initiallyExpanded;
-    _controller = AnimationController(
-      vsync: this,
-      value: _expanded ? 1.0 : 0.0,
-      duration: ZylvaniPrimitiveMotion.fast,
-    )..addStatusListener((status) {
-        if (mounted &&
-            (status == AnimationStatus.dismissed ||
-                status == AnimationStatus.completed)) {
-          setState(() {});
-        }
-      });
+    _controller =
+        AnimationController(
+          vsync: this,
+          value: _expanded ? 1.0 : 0.0,
+          duration: ZylvaniPrimitiveMotion.fast,
+        )..addStatusListener((status) {
+          if (mounted &&
+              (status == AnimationStatus.dismissed ||
+                  status == AnimationStatus.completed)) {
+            setState(() {});
+          }
+        });
     _fadeAnimation = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
+      curve: Curves.linear,
+      reverseCurve: Curves.linear,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _fadeAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: context.tMotion.enter,
+      reverseCurve: context.tMotion.exit,
     );
   }
 
@@ -99,7 +112,7 @@ class _ZylvaniSliverSectionState extends State<ZylvaniSliverSection>
   }
 
   void _toggle() {
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final reducedMotion = zylvaniReduceMotionOf(context);
     setState(() => _expanded = !_expanded);
     if (reducedMotion) {
       _controller.value = _expanded ? 1.0 : 0.0;
@@ -135,7 +148,7 @@ class _ZylvaniSliverSectionState extends State<ZylvaniSliverSection>
 
     final headerRow = AnimatedContainer(
       duration: fastDuration,
-      curve: Curves.easeOutCubic,
+      curve: context.tMotion.enter,
       padding: EdgeInsets.symmetric(
         horizontal: widget.collapsible ? 8 : 0,
         vertical: 10,
@@ -162,7 +175,7 @@ class _ZylvaniSliverSectionState extends State<ZylvaniSliverSection>
             AnimatedRotation(
               turns: _expanded ? 0.25 : 0.0,
               duration: baseDuration,
-              curve: Curves.easeOutCubic,
+              curve: context.tMotion.enter,
               child: Icon(
                 AppIcons.chevronRight,
                 size: 16,
@@ -210,8 +223,7 @@ class _ZylvaniSliverSectionState extends State<ZylvaniSliverSection>
                   const SizedBox(width: 8),
                   widget.badge!,
                 ],
-                if (widget.subtitle != null &&
-                    widget.subtitle!.isNotEmpty) ...[
+                if (widget.subtitle != null && widget.subtitle!.isNotEmpty) ...[
                   const SizedBox(width: 10),
                   Flexible(
                     child: Text(

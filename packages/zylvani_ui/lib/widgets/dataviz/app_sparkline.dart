@@ -6,6 +6,8 @@ import '../buttons/keyboard_focus_ring.dart';
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
+import 'app_chart_state.dart';
 
 /// Semantic tone for [AppSparkline] and [AppMetricCard].
 enum AppSparklineTone { neutral, positive, negative, accent }
@@ -24,6 +26,11 @@ class AppSparkline extends StatefulWidget {
     this.onHoverPoint,
     this.semanticsIdentifier,
     this.semanticLabel,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<double> values;
@@ -35,6 +42,23 @@ class AppSparkline extends StatefulWidget {
   final void Function(int? index, double? value)? onHoverPoint;
   final String? semanticsIdentifier;
   final String? semanticLabel;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppSparkline> createState() => _AppSparklineState();
@@ -65,6 +89,16 @@ class _AppSparklineState extends State<AppSparkline> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.values.length < 2,
+      height: widget.height,
+      emptyTitle: widget.emptyTitle ?? 'No trend',
+      emptyBody: widget.emptyBody ?? 'Need at least two points.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final isDark = theme.brightness == Brightness.dark;
@@ -79,45 +113,49 @@ class _AppSparklineState extends State<AppSparkline> {
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier,
       label: widget.semanticLabel ?? 'Sparkline chart',
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth.isFinite
-              ? constraints.maxWidth
-              : 180.0;
-          return MouseRegion(
-            cursor: widget.interactive
-                ? SystemMouseCursors.precise
-                : MouseCursor.defer,
-            onHover: (e) => _updateHover(e.localPosition, width),
-            onExit: (_) => _clearHover(),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onHorizontalDragUpdate: widget.interactive
-                  ? (d) => _updateHover(d.localPosition, width)
-                  : null,
-              onHorizontalDragEnd: widget.interactive
-                  ? (_) => _clearHover()
-                  : null,
-              child: SizedBox(
-                height: widget.height,
-                width: width,
-                child: RepaintBoundary(child: CustomPaint(
-                  painter: _SparklinePainter(
-                    values: widget.values,
-                    lineColor: lineColor,
-                    surfaceColor: colors.surface,
-                    guideColor: colors.borderStrong,
-                    strokeWidth: widget.strokeWidth,
-                    showArea: widget.showArea,
-                    hoverIndex: _hoverIndex,
-                    isDark: isDark,
+      child:
+          placeholder ??
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth.isFinite
+                  ? constraints.maxWidth
+                  : 180.0;
+              return MouseRegion(
+                cursor: widget.interactive
+                    ? SystemMouseCursors.precise
+                    : MouseCursor.defer,
+                onHover: (e) => _updateHover(e.localPosition, width),
+                onExit: (_) => _clearHover(),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onHorizontalDragUpdate: widget.interactive
+                      ? (d) => _updateHover(d.localPosition, width)
+                      : null,
+                  onHorizontalDragEnd: widget.interactive
+                      ? (_) => _clearHover()
+                      : null,
+                  child: SizedBox(
+                    height: widget.height,
+                    width: width,
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _SparklinePainter(
+                          values: widget.values,
+                          lineColor: lineColor,
+                          surfaceColor: colors.surface,
+                          guideColor: colors.borderStrong,
+                          strokeWidth: widget.strokeWidth,
+                          showArea: widget.showArea,
+                          hoverIndex: _hoverIndex,
+                          isDark: isDark,
+                        ),
+                      ),
+                    ),
                   ),
-                )),
-              ),
-            ),
-          );
-        },
-      ),
+                ),
+              );
+            },
+          ),
     );
   }
 }
@@ -178,11 +216,17 @@ class _SparklinePainter extends CustomPainter {
       const tension = 0.2;
       final cp1 = Offset(
         p1.dx + (p2.dx - p0.dx) * tension,
-        (p1.dy + (p2.dy - p0.dy) * tension).clamp(topPad, size.height - bottomPad),
+        (p1.dy + (p2.dy - p0.dy) * tension).clamp(
+          topPad,
+          size.height - bottomPad,
+        ),
       );
       final cp2 = Offset(
         p2.dx - (p3.dx - p1.dx) * tension,
-        (p2.dy - (p3.dy - p1.dy) * tension).clamp(topPad, size.height - bottomPad),
+        (p2.dy - (p3.dy - p1.dy) * tension).clamp(
+          topPad,
+          size.height - bottomPad,
+        ),
       );
       strokePath.cubicTo(cp1.dx, cp1.dy, cp2.dx, cp2.dy, p2.dx, p2.dy);
     }
@@ -237,11 +281,7 @@ class _SparklinePainter extends CustomPainter {
       );
       // Surface-cutout dot
       canvas.drawCircle(pt, 4.2, Paint()..color = surfaceColor);
-      canvas.drawCircle(
-        pt,
-        3.2,
-        Paint()..color = lineColor,
-      );
+      canvas.drawCircle(pt, 3.2, Paint()..color = lineColor);
     }
   }
 
@@ -298,7 +338,7 @@ class _AppMetricCardState extends State<AppMetricCard> {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -339,100 +379,94 @@ class _AppMetricCardState extends State<AppMetricCard> {
           color: isDark ? Colors.transparent : colors.borderSubtle,
         ),
       ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.caption.copyWith(
-                          color: colors.textMuted,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.caption.copyWith(
+                    color: colors.textMuted,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              if (widget.delta != null) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3.5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: toneColor.withValues(alpha: isDark ? 0.14 : 0.11),
+                    borderRadius: BorderRadius.circular(
+                      ZylvaniPrimitiveRadius.pill,
                     ),
-                    if (widget.delta != null) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: toneColor.withValues(
-                            alpha: isDark ? 0.14 : 0.11,
-                          ),
-                          borderRadius: BorderRadius.circular(
-                            ZylvaniPrimitiveRadius.pill,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(deltaIcon, size: 12, color: toneColor),
-                            const SizedBox(width: 3),
-                            Text(
-                              widget.delta!,
-                              style: type.captionStrong.copyWith(
-                                color: toneColor,
-                                fontSize: 11.5,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(deltaIcon, size: 12, color: toneColor),
+                      const SizedBox(width: 3),
+                      Text(
+                        widget.delta!,
+                        style: type.captionStrong.copyWith(
+                          color: toneColor,
+                          fontSize: 11.5,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  displayValue,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.display.copyWith(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: -0.6,
-                    color: colors.text,
-                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
-                if (widget.caption != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    _hoveredValue != null
-                        ? 'Scrubbing data point'
-                        : widget.caption!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.caption.copyWith(color: colors.textSubtle),
-                  ),
-                ],
-                if (widget.sparklineValues != null &&
-                    widget.sparklineValues!.length >= 2) ...[
-                  const SizedBox(height: 14),
-                  AppSparkline(
-                    values: widget.sparklineValues!,
-                    tone: widget.tone,
-                    height: 44,
-                    onHoverPoint: (_, val) {
-                      if (_hoveredValue != val) {
-                        setState(() => _hoveredValue = val);
-                      }
-                    },
-                  ),
-                ],
               ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            displayValue,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.display.copyWith(
+              fontSize: 28,
+              fontWeight: FontWeight.w500,
+              letterSpacing: -0.6,
+              color: colors.text,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
-          );
+          ),
+          if (widget.caption != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              _hoveredValue != null ? 'Scrubbing data point' : widget.caption!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: type.caption.copyWith(color: colors.textSubtle),
+            ),
+          ],
+          if (widget.sparklineValues != null &&
+              widget.sparklineValues!.length >= 2) ...[
+            const SizedBox(height: 14),
+            AppSparkline(
+              values: widget.sparklineValues!,
+              tone: widget.tone,
+              height: 44,
+              onHoverPoint: (_, val) {
+                if (_hoveredValue != val) {
+                  setState(() => _hoveredValue = val);
+                }
+              },
+            ),
+          ],
+        ],
+      ),
+    );
 
     if (interactive) {
       card = Focus(

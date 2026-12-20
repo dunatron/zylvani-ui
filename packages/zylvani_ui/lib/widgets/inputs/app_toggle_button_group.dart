@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Single toggle option inside [AppToggleButtonGroup].
 @immutable
@@ -206,7 +207,7 @@ class _TogglePillState<T> extends State<_TogglePill<T>> {
     final colors = theme.colors;
     final type = theme.typography;
     final enabled = widget.option.enabled;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -294,7 +295,7 @@ class _TogglePillState<T> extends State<_TogglePill<T>> {
             onTap: enabled ? widget.onTap : null,
             child: AnimatedScale(
               scale: _pressed ? 0.97 : 1.0,
-              duration: MediaQuery.disableAnimationsOf(context)
+              duration: zylvaniReduceMotionOf(context)
                   ? Duration.zero
                   : ZylvaniPrimitiveMotion.instant,
               curve: ZylvaniPrimitiveMotion.emphasizedCurve,

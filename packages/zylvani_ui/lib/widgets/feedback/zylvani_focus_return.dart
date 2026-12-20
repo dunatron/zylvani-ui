@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../foundation/zylvani_reduce_motion.dart';
 import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_radii.dart';
+import '../../theme/zylvani_tokens.dart';
 
 /// Brief accent outline on the control that opened an overlay, after it closes.
 void flashZylvaniFocus(FocusNode? node) {
@@ -33,7 +35,10 @@ void flashZylvaniFocus(FocusNode? node) {
     },
   );
   overlay.insert(entry);
-  Future<void>.delayed(const Duration(milliseconds: 280), () {
+  final hold = zylvaniReduceMotionOf(context)
+      ? Duration.zero
+      : ZylvaniMotion.standardMotion.slow;
+  Future<void>.delayed(hold, () {
     if (entry.mounted) entry.remove();
   });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../foundation/app_icons.dart';
 import '../../theme/zylvani_tokens.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Glyph that pairs with a badge label so meaning is not colour alone.
 class ToneGlyph extends StatelessWidget {
@@ -21,10 +22,8 @@ class ToneGlyph extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mark = switch (glyph) {
-      ZylvaniToneGlyph.dot || ZylvaniToneGlyph.info => _Dot(
-        color: color,
-        filled: true,
-      ),
+      ZylvaniToneGlyph.dot ||
+      ZylvaniToneGlyph.info => _Dot(color: color, filled: true),
       ZylvaniToneGlyph.dotHollow => _Dot(color: color, filled: false),
       ZylvaniToneGlyph.dotHalf => _HalfDot(color: color),
       ZylvaniToneGlyph.diamond => _Diamond(color: color),
@@ -62,10 +61,7 @@ class ToneGlyph extends StatelessWidget {
       ZylvaniToneGlyph.spinner => SizedBox(
         width: size,
         height: size,
-        child: CircularProgressIndicator(
-          strokeWidth: 1.5,
-          color: color,
-        ),
+        child: CircularProgressIndicator(strokeWidth: 1.5, color: color),
       ),
     };
     if (!pulse) return mark;
@@ -129,9 +125,7 @@ class _Diamond extends StatelessWidget {
       child: Container(
         width: 5,
         height: 5,
-        decoration: BoxDecoration(
-          border: Border.all(color: color, width: 1),
-        ),
+        decoration: BoxDecoration(border: Border.all(color: color, width: 1)),
       ),
     );
   }
@@ -149,8 +143,20 @@ class _Pulse extends StatefulWidget {
 class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  )..repeat(reverse: true);
+    duration: ZylvaniMotion.standardMotion.shimmerPeriod,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final period = context.tMotion.shimmerPeriod;
+    if (period == Duration.zero) {
+      _controller.stop();
+    } else {
+      _controller.duration = period;
+      if (!_controller.isAnimating) _controller.repeat(reverse: true);
+    }
+  }
 
   @override
   void dispose() {
@@ -160,7 +166,7 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final reduced = MediaQuery.disableAnimationsOf(context);
+    final reduced = zylvaniReduceMotionOf(context);
     if (reduced) return widget.child;
     return FadeTransition(
       opacity: Tween<double>(begin: 0.45, end: 1).animate(_controller),

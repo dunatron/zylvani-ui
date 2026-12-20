@@ -34,7 +34,7 @@ class _BladeLoaderState extends State<BladeLoader>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: ZylvaniMotion.standardMotion.shimmerPeriod,
     );
   }
 
@@ -71,12 +71,14 @@ class _BladeLoaderState extends State<BladeLoader>
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {
-            return RepaintBoundary(child: CustomPaint(
-              painter: _BladePainter(
-                color: color,
-                t: reduced ? 0 : _controller.value,
+            return RepaintBoundary(
+              child: CustomPaint(
+                painter: _BladePainter(
+                  color: color,
+                  t: reduced ? 0 : _controller.value,
+                ),
               ),
-            ));
+            );
           },
         ),
       ),

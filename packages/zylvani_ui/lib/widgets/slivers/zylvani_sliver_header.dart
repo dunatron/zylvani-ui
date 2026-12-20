@@ -6,6 +6,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../theme/tokens/breakpoints.dart';
 import '../layout/app_breadcrumbs.dart';
+import '../../theme/zylvani_tokens.dart';
 
 /// Pinned or floating page header sliver wired to [ZylvaniSliverTheme].
 ///
@@ -78,8 +79,7 @@ class ZylvaniSliverHeader extends StatelessWidget {
         }
 
         final scrolled = constraints.scrollOffset > 0;
-        final showBorder =
-            alwaysShowBorder || (showBorderOnScroll && scrolled);
+        final showBorder = alwaysShowBorder || (showBorderOnScroll && scrolled);
 
         final content = ZylvaniTestSemantics(
           identifier: semanticsIdentifier,
@@ -88,107 +88,107 @@ class ZylvaniSliverHeader extends StatelessWidget {
           container: true,
           explicitChildNodes: true,
           child: Material(
-          color: bg,
-          clipBehavior: Clip.none,
-          child: AnimatedContainer(
-            key: borderKey,
-            duration: duration,
-            curve: Curves.easeOutCubic,
-            decoration: BoxDecoration(
-              color: bg,
-              border: Border(
-                bottom: BorderSide(
-                  color: showBorder
-                      ? sliverTheme.borderColor
-                      : Colors.transparent,
-                ),
-              ),
-              boxShadow: (pinned && scrolled && showBorder)
-                  ? theme.elevation.e1
-                  : const [],
-            ),
-            child: Padding(
-              padding:
-                  padding ??
-                  EdgeInsets.fromLTRB(
-                    padX,
-                    compact ? 12 : 16,
-                    padX,
-                    bottom != null ? 0 : (compact ? 12 : 14),
+            color: bg,
+            clipBehavior: Clip.none,
+            child: AnimatedContainer(
+              key: borderKey,
+              duration: duration,
+              curve: context.tMotion.enter,
+              decoration: BoxDecoration(
+                color: bg,
+                border: Border(
+                  bottom: BorderSide(
+                    color: showBorder
+                        ? sliverTheme.borderColor
+                        : Colors.transparent,
                   ),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: math.max(0, sliverTheme.headerHeight - 24),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (breadcrumbs.isNotEmpty) ...[
-                      AppBreadcrumbs(items: breadcrumbs),
-                      const SizedBox(height: 6),
-                    ],
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        if (leading != null) ...[
-                          leading!,
-                          const SizedBox(width: 12),
-                        ],
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: (compact ? type.title : type.heading)
-                                    .copyWith(color: colors.text),
-                              ),
-                              if (subtitle != null &&
-                                  subtitle!.isNotEmpty) ...[
-                                const SizedBox(height: 2),
+                boxShadow: (pinned && scrolled && showBorder)
+                    ? theme.elevation.e1
+                    : const [],
+              ),
+              child: Padding(
+                padding:
+                    padding ??
+                    EdgeInsets.fromLTRB(
+                      padX,
+                      compact ? 12 : 16,
+                      padX,
+                      bottom != null ? 0 : (compact ? 12 : 14),
+                    ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: math.max(0, sliverTheme.headerHeight - 24),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (breadcrumbs.isNotEmpty) ...[
+                        AppBreadcrumbs(items: breadcrumbs),
+                        const SizedBox(height: 6),
+                      ],
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          if (leading != null) ...[
+                            leading!,
+                            const SizedBox(width: 12),
+                          ],
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
                                 Text(
-                                  subtitle!,
-                                  maxLines: 2,
+                                  title,
+                                  maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: type.caption.copyWith(
-                                    color: colors.textMuted,
-                                  ),
+                                  style: (compact ? type.title : type.heading)
+                                      .copyWith(color: colors.text),
                                 ),
+                                if (subtitle != null &&
+                                    subtitle!.isNotEmpty) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    subtitle!,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: type.caption.copyWith(
+                                      color: colors.textMuted,
+                                    ),
+                                  ),
+                                ],
                               ],
-                            ],
-                          ),
-                        ),
-                        if (actions.isNotEmpty) ...[
-                          const SizedBox(width: 12),
-                          // Actions may take at most ~60% of the header row and
-                          // wrap onto more lines on narrow screens or at large
-                          // text sizes instead of overflowing.
-                          Flexible(
-                            flex: 3,
-                            child: Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: actions,
                             ),
                           ),
+                          if (actions.isNotEmpty) ...[
+                            const SizedBox(width: 12),
+                            // Actions may take at most ~60% of the header row and
+                            // wrap onto more lines on narrow screens or at large
+                            // text sizes instead of overflowing.
+                            Flexible(
+                              flex: 3,
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: actions,
+                              ),
+                            ),
+                          ],
                         ],
+                      ),
+                      if (bottom != null) ...[
+                        const SizedBox(height: 12),
+                        bottom!,
                       ],
-                    ),
-                    if (bottom != null) ...[
-                      const SizedBox(height: 12),
-                      bottom!,
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
         );
 
         final wrappedContent = content;

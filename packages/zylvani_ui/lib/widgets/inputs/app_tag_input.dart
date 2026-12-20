@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Multi-tag input where typing + Enter or comma creates removable Warm
 /// Obsidian pill tags and Backspace on an empty input removes the last tag.
@@ -83,9 +84,10 @@ class _AppTagInputState extends State<AppTagInput> {
     final type = theme.typography;
     final input = theme.input;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
 
     final focused = _focusNode.hasFocus;
     final atLimit =
@@ -94,8 +96,8 @@ class _AppTagInputState extends State<AppTagInput> {
     final borderColor = focused
         ? input.focusedBorderColor
         : _hovered && widget.enabled
-            ? colors.borderStrong
-            : input.borderColor;
+        ? colors.borderStrong
+        : input.borderColor;
 
     final pillBg = Color.alphaBlend(
       colors.text.withValues(alpha: isDark ? 0.12 : 0.09),
@@ -135,119 +137,121 @@ class _AppTagInputState extends State<AppTagInput> {
               ),
               child: LayoutBuilder(
                 builder: (context, tagConstraints) => Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  for (var i = 0; i < widget.tags.length; i++)
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: tagConstraints.maxWidth,
-                      ),
-                      child: Container(
-                      padding: const EdgeInsets.only(
-                        left: 10,
-                        right: 6,
-                        top: 4,
-                        bottom: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: pillBg,
-                        borderRadius: BorderRadius.circular(theme.radii.full),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              widget.tags[i],
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: type.caption.copyWith(
-                                color: colors.text,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          if (widget.enabled) ...[
-                            const SizedBox(width: 4),
-                            GestureDetector(
-                              onTap: () => _removeAt(i),
-                              child: Semantics(
-                                button: true,
-                                label: 'Remove ${widget.tags[i]}',
-                                child: Icon(
-                                  Icons.close_rounded,
-                                  size: 14,
-                                  color: colors.textMuted,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    ),
-                  if (widget.enabled && !atLimit)
-                    IntrinsicWidth(
-                      stepWidth: 40,
-                      child: ConstrainedBox(
+                  spacing: 6,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (var i = 0; i < widget.tags.length; i++)
+                      ConstrainedBox(
                         constraints: BoxConstraints(
-                          minWidth: tagConstraints.maxWidth.isFinite
-                              ? math.min(120, tagConstraints.maxWidth)
-                              : 120,
+                          maxWidth: tagConstraints.maxWidth,
                         ),
-                        child: KeyboardListener(
-                          focusNode: _keyListenerFocus,
-                          onKeyEvent: (event) {
-                            if (event is KeyDownEvent &&
-                                event.logicalKey ==
-                                    LogicalKeyboardKey.backspace &&
-                                _controller.text.isEmpty &&
-                                widget.tags.isNotEmpty) {
-                              _removeAt(widget.tags.length - 1);
-                            }
-                          },
-                          child: ZylvaniTestSemantics(
-                            identifier: widget.semanticsIdentifier,
-                            label: widget.label ?? widget.hint,
-                            child: TextField(
-                              controller: _controller,
-                              focusNode: _focusNode,
-                              style: type.body.copyWith(color: colors.text),
-                              onChanged: (v) {
-                                if (v.endsWith(',')) {
-                                  _commit(v.substring(0, v.length - 1));
-                                }
-                              },
-                              onSubmitted: (v) {
-                                _commit(v);
-                                _focusNode.requestFocus();
-                              },
-                              decoration: InputDecoration(
-                                isDense: true,
-                                filled: false,
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                hintText: widget.tags.isEmpty
-                                    ? widget.hint
-                                    : 'Add...',
-                                hintStyle: type.body.copyWith(
-                                  color: colors.textSubtle,
+                        child: Container(
+                          padding: const EdgeInsets.only(
+                            left: 10,
+                            right: 6,
+                            top: 4,
+                            bottom: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: pillBg,
+                            borderRadius: BorderRadius.circular(
+                              theme.radii.full,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  widget.tags[i],
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: type.caption.copyWith(
+                                    color: colors.text,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 4,
-                                  horizontal: 2,
+                              ),
+                              if (widget.enabled) ...[
+                                const SizedBox(width: 4),
+                                GestureDetector(
+                                  onTap: () => _removeAt(i),
+                                  child: Semantics(
+                                    button: true,
+                                    label: 'Remove ${widget.tags[i]}',
+                                    child: Icon(
+                                      Icons.close_rounded,
+                                      size: 14,
+                                      color: colors.textMuted,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    if (widget.enabled && !atLimit)
+                      IntrinsicWidth(
+                        stepWidth: 40,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: tagConstraints.maxWidth.isFinite
+                                ? math.min(120, tagConstraints.maxWidth)
+                                : 120,
+                          ),
+                          child: KeyboardListener(
+                            focusNode: _keyListenerFocus,
+                            onKeyEvent: (event) {
+                              if (event is KeyDownEvent &&
+                                  event.logicalKey ==
+                                      LogicalKeyboardKey.backspace &&
+                                  _controller.text.isEmpty &&
+                                  widget.tags.isNotEmpty) {
+                                _removeAt(widget.tags.length - 1);
+                              }
+                            },
+                            child: ZylvaniTestSemantics(
+                              identifier: widget.semanticsIdentifier,
+                              label: widget.label ?? widget.hint,
+                              child: TextField(
+                                controller: _controller,
+                                focusNode: _focusNode,
+                                style: type.body.copyWith(color: colors.text),
+                                onChanged: (v) {
+                                  if (v.endsWith(',')) {
+                                    _commit(v.substring(0, v.length - 1));
+                                  }
+                                },
+                                onSubmitted: (v) {
+                                  _commit(v);
+                                  _focusNode.requestFocus();
+                                },
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  filled: false,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  hintText: widget.tags.isEmpty
+                                      ? widget.hint
+                                      : 'Add...',
+                                  hintStyle: type.body.copyWith(
+                                    color: colors.textSubtle,
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                    horizontal: 2,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
+                  ],
+                ),
               ),
             ),
           ),

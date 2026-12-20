@@ -7,6 +7,7 @@ import '../../theme/extensions/zylvani_colors.dart';
 import '../layout/zylvani_layout.dart';
 import 'keyboard_focus_ring.dart';
 import '../overlays/app_tooltip.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Icon-only button with 44px minimum tap target, distinct hover/pressed/focus
 /// states, and smooth token-driven transitions.
@@ -60,7 +61,7 @@ class _AppIconButtonState extends State<AppIconButton> {
     final zTheme = ZylvaniTheme.of(context);
     final sem = zTheme.colors;
     final colors = context.zylvaniColors;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final reducedMotion = zylvaniReduceMotionOf(context);
     final forced = widget.forcedStates ?? const <WidgetState>{};
 
     final enabled =
@@ -71,7 +72,8 @@ class _AppIconButtonState extends State<AppIconButton> {
         enabled && (_pressed || forced.contains(WidgetState.pressed));
     final forcedFocus = forced.contains(WidgetState.focused);
 
-    final fg = widget.color ??
+    final fg =
+        widget.color ??
         (!enabled
             ? colors.fgSubtle
             : (hovered || pressed ? colors.fg : colors.fgMuted));
@@ -80,7 +82,9 @@ class _AppIconButtonState extends State<AppIconButton> {
         ? (context.zylvaniWindowLayout.touchFirst ? 44.0 : 32.0)
         : 32.0;
     final radius = BorderRadius.circular(zTheme.button.radius);
-    final duration = reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
 
     final Color fill;
     if (!enabled) {
@@ -95,12 +99,12 @@ class _AppIconButtonState extends State<AppIconButton> {
 
     final Color? borderColor = widget.outlined
         ? (!enabled
-            ? colors.border
-            : pressed
-                ? sem.focusRingAlpha
-                : hovered
-                    ? sem.borderStrong
-                    : sem.ringInteractive)
+              ? colors.border
+              : pressed
+              ? sem.focusRingAlpha
+              : hovered
+              ? sem.borderStrong
+              : sem.ringInteractive)
         : null;
 
     final visualBox = AnimatedScale(
@@ -136,8 +140,9 @@ class _AppIconButtonState extends State<AppIconButton> {
       onFocusChange: (v) {
         if (_focused != v) setState(() => _focused = v);
       },
-      mouseCursor:
-          enabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
+      mouseCursor: enabled
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.forbidden,
       shortcuts: const <ShortcutActivator, Intent>{
         SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
         SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
@@ -176,10 +181,7 @@ class _AppIconButtonState extends State<AppIconButton> {
       enabled: enabled,
       label: widget.semanticsLabel ?? widget.tooltip,
       identifier: widget.semanticsIdentifier,
-      child: AppTooltip(
-        message: widget.tooltip,
-        child: interactive,
-      ),
+      child: AppTooltip(message: widget.tooltip, child: interactive),
     );
   }
 }

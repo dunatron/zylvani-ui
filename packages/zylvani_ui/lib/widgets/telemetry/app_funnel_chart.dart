@@ -6,6 +6,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
+import '../dataviz/app_chart_state.dart';
 
 /// Layout orientation for [AppFunnelChart].
 enum ZylvaniFunnelOrientation { horizontal, vertical }
@@ -41,6 +42,11 @@ class AppFunnelChart extends StatefulWidget {
     this.selectedStepId,
     this.onSelectStep,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<ZylvaniFunnelStep> steps;
@@ -50,6 +56,23 @@ class AppFunnelChart extends StatefulWidget {
   final String? selectedStepId;
   final ValueChanged<ZylvaniFunnelStep>? onSelectStep;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppFunnelChart> createState() => _AppFunnelChartState();
@@ -88,12 +111,28 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.steps.isEmpty,
+      height: 220,
+      emptyTitle: widget.emptyTitle ?? 'No steps',
+      emptyBody: widget.emptyBody ?? 'Add funnel steps to see conversion.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
-    final maxCount = widget.steps.isEmpty
-        ? 1
-        : math.max(1, widget.steps.map((s) => s.count).reduce(math.max));
+    // One reserved step keeps an empty funnel the same height as a
+    // single-step ready funnel. Extra steps grow the ready chart.
+    final layoutSteps = widget.steps.isEmpty
+        ? const [ZylvaniFunnelStep(id: 'reserve', label: 'Step', count: 1)]
+        : widget.steps;
+    final maxCount = math.max(
+      1,
+      layoutSteps.map((s) => s.count).reduce(math.max),
+    );
     final overallLabel = '${_overallConversion.toStringAsFixed(1)}%';
 
     return ZylvaniTestSemantics(
@@ -158,10 +197,17 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
               ],
             ),
             const SizedBox(height: ZylvaniPrimitiveSpace.s4),
-            if (widget.orientation == ZylvaniFunnelOrientation.horizontal)
-              _buildHorizontal(colors, type, maxCount)
+            if (placeholder != null)
+              AppChartStateView.holdSize(
+                ready: widget.orientation == ZylvaniFunnelOrientation.horizontal
+                    ? _buildHorizontal(colors, type, maxCount, layoutSteps)
+                    : _buildVertical(colors, type, maxCount, layoutSteps),
+                placeholder: placeholder,
+              )
+            else if (widget.orientation == ZylvaniFunnelOrientation.horizontal)
+              _buildHorizontal(colors, type, maxCount, layoutSteps)
             else
-              _buildVertical(colors, type, maxCount),
+              _buildVertical(colors, type, maxCount, layoutSteps),
           ],
         ),
       ),
@@ -172,14 +218,15 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
     ZylvaniSemanticColors colors,
     ZylvaniTypography type,
     int maxCount,
+    List<ZylvaniFunnelStep> steps,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < widget.steps.length; i++) ...[
+        for (var i = 0; i < steps.length; i++) ...[
           if (i > 0) const SizedBox(height: ZylvaniPrimitiveSpace.s3),
-          _buildHorizontalRow(i, colors, type, maxCount),
+          _buildHorizontalRow(i, colors, type, maxCount, steps),
         ],
       ],
     );
@@ -190,10 +237,11 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
     ZylvaniSemanticColors colors,
     ZylvaniTypography type,
     int maxCount,
+    List<ZylvaniFunnelStep> steps,
   ) {
-    final step = widget.steps[index];
+    final step = steps[index];
     final ratio = (step.count / maxCount).clamp(0.0, 1.0);
-    final prev = index > 0 ? widget.steps[index - 1] : null;
+    final prev = index > 0 ? steps[index - 1] : null;
     final stepConversion = prev != null && prev.count > 0
         ? ((step.count / prev.count) * 100).clamp(0.0, 100.0)
         : 100.0;
@@ -221,8 +269,8 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
               color: isSelected
                   ? colors.accent
                   : isHovered
-                      ? colors.borderStrong
-                      : colors.borderSubtle,
+                  ? colors.borderStrong
+                  : colors.borderSubtle,
             ),
           ),
           child: Column(
@@ -312,9 +360,7 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
                       if (step.medianDuration != null)
                         Text(
                           _formatDuration(step.medianDuration!),
-                          style: type.caption.copyWith(
-                            color: colors.textMuted,
-                          ),
+                          style: type.caption.copyWith(color: colors.textMuted),
                         ),
                     ],
                   ),
@@ -348,14 +394,15 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
     ZylvaniSemanticColors colors,
     ZylvaniTypography type,
     int maxCount,
+    List<ZylvaniFunnelStep> steps,
   ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        for (var i = 0; i < widget.steps.length; i++) ...[
+        for (var i = 0; i < steps.length; i++) ...[
           if (i > 0) const SizedBox(width: ZylvaniPrimitiveSpace.s2),
           Expanded(
-            child: _buildVerticalColumn(i, colors, type, maxCount),
+            child: _buildVerticalColumn(i, colors, type, maxCount, steps),
           ),
         ],
       ],
@@ -367,10 +414,11 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
     ZylvaniSemanticColors colors,
     ZylvaniTypography type,
     int maxCount,
+    List<ZylvaniFunnelStep> steps,
   ) {
-    final step = widget.steps[index];
+    final step = steps[index];
     final ratio = (step.count / maxCount).clamp(0.0, 1.0);
-    final prev = index > 0 ? widget.steps[index - 1] : null;
+    final prev = index > 0 ? steps[index - 1] : null;
     final stepConversion = prev != null && prev.count > 0
         ? ((step.count / prev.count) * 100).clamp(0.0, 100.0)
         : 100.0;

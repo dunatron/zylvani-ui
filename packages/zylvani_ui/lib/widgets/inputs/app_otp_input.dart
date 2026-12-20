@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Segmented N-digit Warm Obsidian verification code input with auto-advance,
 /// Backspace jump-back, full-code paste distribution, smooth 180ms active
@@ -154,7 +155,7 @@ class _AppOtpInputState extends State<AppOtpInput> {
     final colors = theme.colors;
     final type = theme.typography;
     final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -224,7 +225,7 @@ class _AppOtpInputState extends State<AppOtpInput> {
       identifier:
           '${widget.semanticsIdentifier ?? 'app-otp-input'}-cell-$index',
       label: 'Digit ${index + 1}',
-            child: AnimatedContainer(
+      child: AnimatedContainer(
         duration: duration,
         curve: ZylvaniPrimitiveMotion.emphasizedCurve,
         width: 44,

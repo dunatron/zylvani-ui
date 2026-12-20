@@ -6,16 +6,17 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import 'app_kbd.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Crisp Warm Obsidian floating tooltip with optional [shortcutKeys] pill,
-/// smooth 180ms fade + subtle scale entry, and zero Material visual noise.
+/// smooth fade + subtle scale entry on motion tokens, and zero Material visual noise.
 class AppTooltip extends StatefulWidget {
   const AppTooltip({
     super.key,
     required this.message,
     required this.child,
     this.shortcutKeys,
-    this.waitDuration = const Duration(milliseconds: 350),
+    this.waitDuration = const Duration(milliseconds: 400),
     this.preferBelow = true,
     this.verticalOffset = 8.0,
     this.semanticsIdentifier,
@@ -67,7 +68,7 @@ class _AppTooltipState extends State<AppTooltip>
 
   void _showNow() {
     if (!mounted) return;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = zylvaniReduceMotionOf(context);
     if (!_portal.isShowing) {
       _portal.show();
     }
@@ -81,14 +82,16 @@ class _AppTooltipState extends State<AppTooltip>
   void _hide() {
     _delayTimer?.cancel();
     if (!_portal.isShowing) return;
-    final reduceMotion = mounted && MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = mounted && zylvaniReduceMotionOf(context);
     if (reduceMotion) {
       _anim.value = 0.0;
       _portal.hide();
       return;
     }
     _anim.reverse().then((_) {
-      if (mounted && _anim.status == AnimationStatus.dismissed && _portal.isShowing) {
+      if (mounted &&
+          _anim.status == AnimationStatus.dismissed &&
+          _portal.isShowing) {
         _portal.hide();
       }
     });
@@ -145,7 +148,9 @@ class _AppTooltipState extends State<AppTooltip>
                     border: Border.all(color: colors.borderSubtle),
                     boxShadow: [
                       BoxShadow(
-                        color: colors.bg.withValues(alpha: isDark ? 0.55 : 0.14),
+                        color: colors.bg.withValues(
+                          alpha: isDark ? 0.55 : 0.14,
+                        ),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),

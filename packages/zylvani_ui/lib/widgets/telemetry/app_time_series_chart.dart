@@ -9,6 +9,7 @@ import '../buttons/zylvani_interactive_surface.dart';
 import '../dataviz/chart_hover_overlay.dart';
 import 'lttb_downsample.dart';
 import 'time_domain_controller.dart';
+import '../dataviz/app_chart_state.dart';
 
 /// Single metric series rendered inside [AppTimeSeriesChart].
 @immutable
@@ -53,6 +54,11 @@ class AppTimeSeriesChart extends StatefulWidget {
     this.zoomOnBrush = true,
     this.showLegend = true,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<ZylvaniTimeSeries> series;
@@ -66,6 +72,23 @@ class AppTimeSeriesChart extends StatefulWidget {
   final bool zoomOnBrush;
   final bool showLegend;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppTimeSeriesChart> createState() => _AppTimeSeriesChartState();
@@ -121,7 +144,9 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
 
   @override
   void dispose() {
-    (widget.controller ?? _internalController)?.removeListener(_onDomainChanged);
+    (widget.controller ?? _internalController)?.removeListener(
+      _onDomainChanged,
+    );
     _internalController?.dispose();
     super.dispose();
   }
@@ -199,6 +224,17 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty:
+          widget.series.isEmpty || widget.series.every((s) => s.points.isEmpty),
+      height: widget.height,
+      emptyTitle: widget.emptyTitle ?? 'No samples',
+      emptyBody: widget.emptyBody ?? 'No points in this time window.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -273,182 +309,235 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
                 ),
               ],
             ),
-            if (widget.showLegend && widget.series.isNotEmpty) ...[
+            if (widget.showLegend) ...[
               const SizedBox(height: ZylvaniPrimitiveSpace.s2),
-              Wrap(
-                spacing: ZylvaniPrimitiveSpace.s2,
-                runSpacing: ZylvaniPrimitiveSpace.s1,
-                children: [
-                  for (final s in widget.series)
-                    Builder(
-                      builder: (context) {
-                        final hidden = _hiddenSeriesIds.contains(s.id);
-                        final swatch = s.color ?? _resolveTone(s.tone, colors);
-                        return ZylvaniInteractiveSurface(
-                          onTap: () => _toggleSeries(s.id),
-                          borderRadius: BorderRadius.circular(
-                            ZylvaniPrimitiveRadius.xs,
+              if (widget.series.isEmpty)
+                ExcludeSemantics(
+                  child: Opacity(
+                    opacity: 0,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ZylvaniInteractiveSurface(
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.xs,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: ZylvaniPrimitiveSpace.s2,
+                            vertical: ZylvaniPrimitiveSpace.s05,
                           ),
-                          semanticLabel:
-                              '${hidden ? "Show" : "Hide"} ${s.label}',
-                          semanticsIdentifier: 'timeseries-legend-${s.id}',
-                          child: Opacity(
-                            opacity: hidden ? 0.42 : 1.0,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: ZylvaniPrimitiveSpace.s2,
-                                vertical: ZylvaniPrimitiveSpace.s05,
-                              ),
-                              decoration: BoxDecoration(
-                                color: colors.raised,
-                                borderRadius: BorderRadius.circular(
-                                  ZylvaniPrimitiveRadius.xs,
+                          decoration: BoxDecoration(
+                            color: colors.raised,
+                            borderRadius: BorderRadius.circular(
+                              ZylvaniPrimitiveRadius.xs,
+                            ),
+                            border: Border.all(color: colors.border),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: colors.textMuted,
+                                  shape: BoxShape.circle,
                                 ),
-                                border: Border.all(color: colors.border),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      color: swatch,
-                                      shape: BoxShape.circle,
-                                    ),
+                              const SizedBox(width: 6),
+                              Text('Series', style: type.caption),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: ZylvaniPrimitiveSpace.s2,
+                  runSpacing: ZylvaniPrimitiveSpace.s1,
+                  children: [
+                    for (final s in widget.series)
+                      Builder(
+                        builder: (context) {
+                          final hidden = _hiddenSeriesIds.contains(s.id);
+                          final swatch =
+                              s.color ?? _resolveTone(s.tone, colors);
+                          return ZylvaniInteractiveSurface(
+                            onTap: () => _toggleSeries(s.id),
+                            borderRadius: BorderRadius.circular(
+                              ZylvaniPrimitiveRadius.xs,
+                            ),
+                            semanticLabel:
+                                '${hidden ? "Show" : "Hide"} ${s.label}',
+                            semanticsIdentifier: 'timeseries-legend-${s.id}',
+                            child: Opacity(
+                              opacity: hidden ? 0.42 : 1.0,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: ZylvaniPrimitiveSpace.s2,
+                                  vertical: ZylvaniPrimitiveSpace.s05,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: colors.raised,
+                                  borderRadius: BorderRadius.circular(
+                                    ZylvaniPrimitiveRadius.xs,
                                   ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      s.label,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: type.caption.copyWith(
-                                        color: colors.text,
+                                  border: Border.all(color: colors.border),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 8,
+                                      height: 8,
+                                      decoration: BoxDecoration(
+                                        color: swatch,
+                                        shape: BoxShape.circle,
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        s.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: type.caption.copyWith(
+                                          color: colors.text,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                ],
-              ),
+                          );
+                        },
+                      ),
+                  ],
+                ),
             ],
             const SizedBox(height: ZylvaniPrimitiveSpace.s2),
             SizedBox(
               height: widget.height,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final chartWidth = constraints.maxWidth;
-                  final downsampled = <ZylvaniTimeSeries, List<ZylvaniTimePoint>>{
-                    for (final s in activeSeries)
-                      s: _prepareSeriesPoints(s, chartWidth),
-                  };
+              child:
+                  placeholder ??
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final chartWidth = constraints.maxWidth;
+                      final downsampled =
+                          <ZylvaniTimeSeries, List<ZylvaniTimePoint>>{
+                            for (final s in activeSeries)
+                              s: _prepareSeriesPoints(s, chartWidth),
+                          };
 
-                  return MouseRegion(
-                    cursor: SystemMouseCursors.precise,
-                    onHover: (e) {
-                      if (chartWidth <= 0) return;
-                      final frac = (e.localPosition.dx / chartWidth).clamp(
-                        0.0,
-                        1.0,
-                      );
-                      _domain.setHoverTime(_domain.timeForFraction(frac));
-                    },
-                    onExit: (_) => _domain.setHoverTime(null),
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onDoubleTap: _domain.resetZoom,
-                      onHorizontalDragStart: (d) {
-                        if (chartWidth <= 0) return;
-                        final t = _domain.timeForFraction(
-                          (d.localPosition.dx / chartWidth).clamp(0.0, 1.0),
-                        );
-                        _dragAnchor = t;
-                        _domain.setBrushSelection(
-                          DateTimeRange(start: t, end: t),
-                        );
-                      },
-                      onHorizontalDragUpdate: (d) {
-                        if (chartWidth <= 0 || _dragAnchor == null) return;
-                        final t = _domain.timeForFraction(
-                          (d.localPosition.dx / chartWidth).clamp(0.0, 1.0),
-                        );
-                        final start = t.isBefore(_dragAnchor!) ? t : _dragAnchor!;
-                        final end = t.isBefore(_dragAnchor!) ? _dragAnchor! : t;
-                        _domain.setBrushSelection(
-                          DateTimeRange(start: start, end: end),
-                        );
-                        _domain.setHoverTime(t);
-                      },
-                      onHorizontalDragEnd: (_) {
-                        _dragAnchor = null;
-                        if (widget.zoomOnBrush) {
-                          _domain.commitBrushZoom();
-                        }
-                      },
-                      child: ChartHoverOverlay(
-                        anchor: hoverTime == null
-                            ? null
-                            : Offset(
-                                _domain.fractionForTime(hoverTime) * chartWidth,
-                                0,
+                      return MouseRegion(
+                        cursor: SystemMouseCursors.precise,
+                        onHover: (e) {
+                          if (chartWidth <= 0) return;
+                          final frac = (e.localPosition.dx / chartWidth).clamp(
+                            0.0,
+                            1.0,
+                          );
+                          _domain.setHoverTime(_domain.timeForFraction(frac));
+                        },
+                        onExit: (_) => _domain.setHoverTime(null),
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onDoubleTap: _domain.resetZoom,
+                          onHorizontalDragStart: (d) {
+                            if (chartWidth <= 0) return;
+                            final t = _domain.timeForFraction(
+                              (d.localPosition.dx / chartWidth).clamp(0.0, 1.0),
+                            );
+                            _dragAnchor = t;
+                            _domain.setBrushSelection(
+                              DateTimeRange(start: t, end: t),
+                            );
+                          },
+                          onHorizontalDragUpdate: (d) {
+                            if (chartWidth <= 0 || _dragAnchor == null) return;
+                            final t = _domain.timeForFraction(
+                              (d.localPosition.dx / chartWidth).clamp(0.0, 1.0),
+                            );
+                            final start = t.isBefore(_dragAnchor!)
+                                ? t
+                                : _dragAnchor!;
+                            final end = t.isBefore(_dragAnchor!)
+                                ? _dragAnchor!
+                                : t;
+                            _domain.setBrushSelection(
+                              DateTimeRange(start: start, end: end),
+                            );
+                            _domain.setHoverTime(t);
+                          },
+                          onHorizontalDragEnd: (_) {
+                            _dragAnchor = null;
+                            if (widget.zoomOnBrush) {
+                              _domain.commitBrushZoom();
+                            }
+                          },
+                          child: ChartHoverOverlay(
+                            anchor: hoverTime == null
+                                ? null
+                                : Offset(
+                                    _domain.fractionForTime(hoverTime) *
+                                        chartWidth,
+                                    0,
+                                  ),
+                            tooltip: hoverTime == null
+                                ? null
+                                : ChartTooltipBubble(
+                                    title: _formatClock(hoverTime),
+                                    rows: [
+                                      for (final s in widget.series)
+                                        if (!_hiddenSeriesIds.contains(s.id))
+                                          ChartTooltipRow(
+                                            label: s.label,
+                                            value: () {
+                                              final v = _nearestValue(
+                                                s.points,
+                                                hoverTime,
+                                              );
+                                              return v == null
+                                                  ? '—'
+                                                  : _formatVal(
+                                                      v,
+                                                      s.unit ??
+                                                          widget.yAxisUnit,
+                                                    );
+                                            }(),
+                                            color:
+                                                s.color ??
+                                                _resolveTone(s.tone, colors),
+                                          ),
+                                    ],
+                                  ),
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                size: Size(chartWidth, widget.height),
+                                painter: _AppTimeSeriesPainter(
+                                  seriesPoints: downsampled,
+                                  visibleDomain: _domain.visibleDomain,
+                                  hoverTime: hoverTime,
+                                  brushSelection: _domain.brushSelection,
+                                  thresholds: widget.thresholds,
+                                  annotations: widget.annotations,
+                                  colors: colors,
+                                  textStyle: type.mono.copyWith(
+                                    fontSize: 10,
+                                    color: colors.textSubtle,
+                                  ),
+                                  resolveTone: _resolveTone,
+                                ),
                               ),
-                        tooltip: hoverTime == null
-                            ? null
-                            : ChartTooltipBubble(
-                                title: _formatClock(hoverTime),
-                                rows: [
-                                  for (final s in widget.series)
-                                    if (!_hiddenSeriesIds.contains(s.id))
-                                      ChartTooltipRow(
-                                        label: s.label,
-                                        value: () {
-                                          final v = _nearestValue(
-                                            s.points,
-                                            hoverTime,
-                                          );
-                                          return v == null
-                                              ? '—'
-                                              : _formatVal(
-                                                  v,
-                                                  s.unit ?? widget.yAxisUnit,
-                                                );
-                                        }(),
-                                        color:
-                                            s.color ??
-                                            _resolveTone(s.tone, colors),
-                                      ),
-                                ],
-                              ),
-                        child: RepaintBoundary(
-                        child: CustomPaint(
-                          size: Size(chartWidth, widget.height),
-                          painter: _AppTimeSeriesPainter(
-                            seriesPoints: downsampled,
-                            visibleDomain: _domain.visibleDomain,
-                            hoverTime: hoverTime,
-                            brushSelection: _domain.brushSelection,
-                            thresholds: widget.thresholds,
-                            annotations: widget.annotations,
-                            colors: colors,
-                            textStyle: type.mono.copyWith(
-                              fontSize: 10,
-                              color: colors.textSubtle,
                             ),
-                            resolveTone: _resolveTone,
                           ),
                         ),
-                      ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                      );
+                    },
+                  ),
             ),
             const SizedBox(height: ZylvaniPrimitiveSpace.s1),
             Row(
@@ -456,24 +545,24 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
               children: [
                 Flexible(
                   child: Text(
-                  _formatClock(_domain.visibleDomain.start),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.mono.copyWith(
-                    fontSize: 10,
-                    color: colors.textSubtle,
-                  ),
+                    _formatClock(_domain.visibleDomain.start),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.mono.copyWith(
+                      fontSize: 10,
+                      color: colors.textSubtle,
+                    ),
                   ),
                 ),
                 Flexible(
                   child: Text(
-                  _formatClock(_domain.visibleDomain.end),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.mono.copyWith(
-                    fontSize: 10,
-                    color: colors.textSubtle,
-                  ),
+                    _formatClock(_domain.visibleDomain.end),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.mono.copyWith(
+                      fontSize: 10,
+                      color: colors.textSubtle,
+                    ),
                   ),
                 ),
               ],

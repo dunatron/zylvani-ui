@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../src/theme/zylvani_tokens.g.dart';
 
 import '../../foundation/app_icons.dart';
 import '../../theme/extensions/zylvani_colors.dart';
@@ -9,6 +8,7 @@ import '../../theme/extensions/zylvani_typography.dart';
 import '../typography/app_text.dart';
 import 'h_gap.dart';
 import 'zylvani_layout.dart';
+import '../../theme/zylvani_tokens.dart';
 
 /// A card that stays closed on a title and status line, and opens to [child].
 ///
@@ -98,8 +98,8 @@ class _CollapsibleCardState extends State<CollapsibleCard> {
                         HGap.sm(),
                         AnimatedRotation(
                           turns: _open ? 0.5 : 0,
-                          duration: ZylvaniPrimitiveMotion.fast,
-                          curve: Curves.easeOutCubic,
+                          duration: context.tMotion.fast,
+                          curve: context.tMotion.enter,
                           child: Icon(
                             AppIcons.expandMore,
                             size: 20,
@@ -113,8 +113,8 @@ class _CollapsibleCardState extends State<CollapsibleCard> {
               ),
             ),
             AnimatedSize(
-              duration: ZylvaniPrimitiveMotion.fast,
-              curve: Curves.easeOutCubic,
+              duration: context.tMotion.fast,
+              curve: context.tMotion.enter,
               alignment: Alignment.topCenter,
               child: _open
                   ? Column(

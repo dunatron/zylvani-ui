@@ -4,6 +4,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/app_icon_button.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Password input with Warm Obsidian surface, smooth 180ms hover/focus border
 /// transitions, an animated visibility toggle, and an optional 4-step password
@@ -116,9 +117,10 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
     final colors = theme.colors;
     final type = theme.typography;
     final input = theme.input;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
 
     final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
     final focused = _focusNode.hasFocus;
@@ -126,10 +128,10 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
     final borderColor = hasError
         ? input.errorBorderColor
         : focused
-            ? input.focusedBorderColor
-            : _hovered && widget.enabled
-                ? colors.borderStrong
-                : input.borderColor;
+        ? input.focusedBorderColor
+        : _hovered && widget.enabled
+        ? colors.borderStrong
+        : input.borderColor;
 
     final score = widget.showStrengthIndicator
         ? _strengthScore(_controller.text)

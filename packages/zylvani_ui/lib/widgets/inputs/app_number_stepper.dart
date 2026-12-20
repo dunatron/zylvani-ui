@@ -4,6 +4,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Inline numeric stepper with pill `-` and `+` buttons, tabular-numeral
 /// readout, min/max/step bounds, disabled boundary states, and tactile press
@@ -143,17 +144,19 @@ class _StepperPillButtonState extends State<_StepperPillButton> {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final stateDuration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
-    final pressDuration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.instant;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final stateDuration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
+    final pressDuration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.instant;
 
     final bg = !widget.enabled
         ? Colors.transparent
         : _hovered
-            ? colors.text.withValues(alpha: isDark ? 0.10 : 0.08)
-            : colors.text.withValues(alpha: isDark ? 0.05 : 0.04);
+        ? colors.text.withValues(alpha: isDark ? 0.10 : 0.08)
+        : colors.text.withValues(alpha: isDark ? 0.05 : 0.04);
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier,
@@ -192,10 +195,7 @@ class _StepperPillButtonState extends State<_StepperPillButton> {
                   curve: ZylvaniPrimitiveMotion.emphasizedCurve,
                   width: 30,
                   height: 30,
-                  decoration: BoxDecoration(
-                    color: bg,
-                    shape: BoxShape.circle,
-                  ),
+                  decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
                   alignment: Alignment.center,
                   child: Icon(
                     widget.icon,

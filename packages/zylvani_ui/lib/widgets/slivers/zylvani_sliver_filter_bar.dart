@@ -6,6 +6,7 @@ import '../../foundation/app_icons.dart';
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../theme/tokens/breakpoints.dart';
+import '../../theme/zylvani_tokens.dart';
 
 /// Pinned search, filter, sort, and chip bar sliver.
 ///
@@ -83,50 +84,51 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
             width: searchWidth,
             height: theme.input.height.clamp(32.0, 44.0),
             child: Semantics(
-              identifier: searchSemanticsIdentifier ??
+              identifier:
+                  searchSemanticsIdentifier ??
                   (semanticsIdentifier != null
                       ? '$semanticsIdentifier-search'
                       : null),
               label: searchHint,
               child: TextField(
-              key: searchFieldKey,
-              controller: searchController,
-              focusNode: searchFocusNode,
-              onChanged: onSearchChanged,
-              style: type.body.copyWith(color: colors.text),
-              decoration: InputDecoration(
-                hintText: searchHint,
-                hintStyle: type.body.copyWith(color: colors.textSubtle),
-                prefixIcon: Icon(
-                  AppIcons.search,
-                  size: 16,
-                  color: colors.textMuted,
-                ),
-                prefixIconConstraints: const BoxConstraints(
-                  minWidth: 34,
-                  minHeight: 34,
-                ),
-                isDense: true,
-                filled: true,
-                fillColor: colors.bg,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(radii.sm),
-                  borderSide: BorderSide(color: colors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(radii.sm),
-                  borderSide: BorderSide(color: colors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(radii.sm),
-                  borderSide: BorderSide(color: colors.focusRing, width: 1.5),
+                key: searchFieldKey,
+                controller: searchController,
+                focusNode: searchFocusNode,
+                onChanged: onSearchChanged,
+                style: type.body.copyWith(color: colors.text),
+                decoration: InputDecoration(
+                  hintText: searchHint,
+                  hintStyle: type.body.copyWith(color: colors.textSubtle),
+                  prefixIcon: Icon(
+                    AppIcons.search,
+                    size: 16,
+                    color: colors.textMuted,
+                  ),
+                  prefixIconConstraints: const BoxConstraints(
+                    minWidth: 34,
+                    minHeight: 34,
+                  ),
+                  isDense: true,
+                  filled: true,
+                  fillColor: colors.bg,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(radii.sm),
+                    borderSide: BorderSide(color: colors.border),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(radii.sm),
+                    borderSide: BorderSide(color: colors.border),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(radii.sm),
+                    borderSide: BorderSide(color: colors.focusRing, width: 1.5),
+                  ),
                 ),
               ),
-            ),
             ),
           )
         : null;
@@ -142,8 +144,7 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
         }
 
         final scrolled = constraints.scrollOffset > 0;
-        final showBorder =
-            alwaysShowBorder || (showBorderOnScroll && scrolled);
+        final showBorder = alwaysShowBorder || (showBorderOnScroll && scrolled);
 
         final body =
             child ??
@@ -155,10 +156,7 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      ?searchField,
-                      ...filters,
-                    ],
+                    children: [?searchField, ...filters],
                   ),
                 ),
                 if (trailing.isNotEmpty) ...[
@@ -178,36 +176,36 @@ class ZylvaniSliverFilterBar extends StatelessWidget {
           container: semanticsIdentifier != null,
           explicitChildNodes: true,
           child: Material(
-          color: bg,
-          clipBehavior: Clip.none,
-          child: AnimatedContainer(
-            key: borderKey,
-            duration: duration,
-            curve: Curves.easeOutCubic,
-            decoration: BoxDecoration(
-              color: bg,
-              border: Border(
-                bottom: BorderSide(
-                  color: showBorder
-                      ? sliverTheme.borderColor
-                      : Colors.transparent,
+            color: bg,
+            clipBehavior: Clip.none,
+            child: AnimatedContainer(
+              key: borderKey,
+              duration: duration,
+              curve: context.tMotion.enter,
+              decoration: BoxDecoration(
+                color: bg,
+                border: Border(
+                  bottom: BorderSide(
+                    color: showBorder
+                        ? sliverTheme.borderColor
+                        : Colors.transparent,
+                  ),
                 ),
+                boxShadow: (pinned && scrolled && showBorder)
+                    ? theme.elevation.e1
+                    : const [],
               ),
-              boxShadow: (pinned && scrolled && showBorder)
-                  ? theme.elevation.e1
-                  : const [],
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: sliverTheme.pinnedBarHeight,
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: padX, vertical: 8),
-                child: body,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: sliverTheme.pinnedBarHeight,
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: padX, vertical: 8),
+                  child: body,
+                ),
               ),
             ),
           ),
-        ),
         );
 
         if (pinned) {

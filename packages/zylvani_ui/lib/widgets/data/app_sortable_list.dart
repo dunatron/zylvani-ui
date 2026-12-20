@@ -7,14 +7,11 @@ import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/tokens/elevation.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Builder for a single item row inside [AppSortableList].
-typedef AppSortableItemBuilder<T> = Widget Function(
-  BuildContext context,
-  T item,
-  int index,
-  bool isDragging,
-);
+typedef AppSortableItemBuilder<T> =
+    Widget Function(BuildContext context, T item, int index, bool isDragging);
 
 /// Warm Obsidian drag-to-reorder list with tactile drag handles, elevated drag
 /// feedback, subtle drop-target accent bars, and accessible keyboard
@@ -85,7 +82,7 @@ class _AppSortableListState<T> extends State<AppSortableList<T>> {
   Widget build(BuildContext context) {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final disableAnimations = zylvaniReduceMotionOf(context);
     final duration = disableAnimations
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
@@ -98,10 +95,9 @@ class _AppSortableListState<T> extends State<AppSortableList<T>> {
       child: RepaintBoundary(
         child: ReorderableListView.builder(
           shrinkWrap: widget.shrinkWrap,
-          physics: widget.physics ??
-              (widget.shrinkWrap
-                  ? const NeverScrollableScrollPhysics()
-                  : null),
+          physics:
+              widget.physics ??
+              (widget.shrinkWrap ? const NeverScrollableScrollPhysics() : null),
           padding: widget.padding ?? EdgeInsets.zero,
           buildDefaultDragHandles: false,
           itemCount: widget.items.length,
@@ -125,12 +121,11 @@ class _AppSortableListState<T> extends State<AppSortableList<T>> {
                         color: colors.accent.withValues(alpha: 0.75),
                         width: 1.5,
                       ),
-                      boxShadow: ZylvaniElevationTokens.forBrightness(theme.brightness),
+                      boxShadow: ZylvaniElevationTokens.forBrightness(
+                        theme.brightness,
+                      ),
                     ),
-                    child: Material(
-                      color: Colors.transparent,
-                      child: inner,
-                    ),
+                    child: Material(color: Colors.transparent, child: inner),
                   ),
                 );
               },
@@ -139,7 +134,8 @@ class _AppSortableListState<T> extends State<AppSortableList<T>> {
           },
           itemBuilder: (context, index) {
             final item = widget.items[index];
-            final rowKey = widget.itemKey?.call(item, index) ??
+            final rowKey =
+                widget.itemKey?.call(item, index) ??
                 ValueKey<Object>(item as Object? ?? index);
             final isDragging = _draggingIndex == index;
             return _SortableRow<T>(
@@ -286,8 +282,7 @@ class _SortableRowState<T> extends State<_SortableRow<T>> {
                           child: MouseRegion(
                             cursor: SystemMouseCursors.grab,
                             child: ZylvaniTestSemantics(
-                              label:
-                                  'Drag handle for item ${widget.index + 1}',
+                              label: 'Drag handle for item ${widget.index + 1}',
                               hint:
                                   'Drag to reorder or press Alt+Up / Alt+Down',
                               child: Padding(

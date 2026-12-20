@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Single trail segment for [AppBreadcrumb].
 class AppBreadcrumbSegment {
@@ -84,9 +85,10 @@ class _BreadcrumbPillState extends State<_BreadcrumbPill> {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
     final interactive = !widget.isCurrent && widget.segment.onTap != null;
 
     final hoverBg = colors.text.withValues(alpha: isDark ? 0.06 : 0.05);
@@ -141,16 +143,16 @@ class _BreadcrumbPillState extends State<_BreadcrumbPill> {
                     ],
                     Flexible(
                       child: Text(
-                      widget.segment.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.labelSm.copyWith(
-                        color: widget.isCurrent
-                            ? colors.text
-                            : (_hovered ? colors.text : colors.textMuted),
-                        fontWeight: FontWeight.w500,
+                        widget.segment.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.labelSm.copyWith(
+                          color: widget.isCurrent
+                              ? colors.text
+                              : (_hovered ? colors.text : colors.textMuted),
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
                     ),
                   ],
                 ),

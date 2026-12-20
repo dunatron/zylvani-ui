@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../src/theme/zylvani_theme.dart';
+import '../../theme/zylvani_tokens.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Smooth Warm Obsidian pulsing loading placeholder supporting line, box, and
-/// circle shapes while respecting `MediaQuery.disableAnimationsOf`.
+/// circle shapes while respecting `zylvaniReduceMotionOf`.
 class AppSkeleton extends StatefulWidget {
   const AppSkeleton.line({
     super.key,
@@ -19,13 +21,11 @@ class AppSkeleton extends StatefulWidget {
     this.borderRadius,
   }) : _isCircle = false;
 
-  const AppSkeleton.circle({
-    super.key,
-    required double size,
-  }) : width = size,
-       height = size,
-       _isCircle = true,
-       borderRadius = null;
+  const AppSkeleton.circle({super.key, required double size})
+    : width = size,
+      height = size,
+      _isCircle = true,
+      borderRadius = null;
 
   final double width;
   final double height;
@@ -45,8 +45,20 @@ class _AppSkeletonState extends State<AppSkeleton>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat(reverse: true);
+      duration: ZylvaniMotion.standardMotion.shimmerPeriod,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final period = context.tMotion.shimmerPeriod;
+    if (period == Duration.zero) {
+      _controller.stop();
+    } else {
+      _controller.duration = period;
+      if (!_controller.isAnimating) _controller.repeat(reverse: true);
+    }
   }
 
   @override
@@ -60,7 +72,7 @@ class _AppSkeletonState extends State<AppSkeleton>
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final reducedMotion = zylvaniReduceMotionOf(context);
 
     final base = Color.alphaBlend(
       colors.text.withValues(alpha: isDark ? 0.06 : 0.05),

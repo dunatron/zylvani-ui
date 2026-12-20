@@ -6,6 +6,7 @@ import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/app_button.dart';
 import '../buttons/app_button_variant.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Represents an active removable filter pill rendered inside [AppFilterBar].
 class AppFilterChipItem {
@@ -243,7 +244,7 @@ class _RemovableFilterPillState extends State<_RemovableFilterPill> {
   Widget build(BuildContext context) {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
     final radius = BorderRadius.circular(ZylvaniPrimitiveRadius.pill);
@@ -295,27 +296,27 @@ class _RemovableFilterPillState extends State<_RemovableFilterPill> {
                   ],
                   Flexible(
                     child: Text(
-                    widget.item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.caption.copyWith(
-                      color: colors.textSubtle,
-                      fontWeight: FontWeight.w500,
+                      widget.item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.caption.copyWith(
+                        color: colors.textSubtle,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
                   ),
                   if (widget.item.value != null) ...[
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                      widget.item.value!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.caption.copyWith(
-                        color: colors.text,
-                        fontWeight: FontWeight.w500,
+                        widget.item.value!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.typography.caption.copyWith(
+                          color: colors.text,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
                     ),
                   ],
                   if (widget.onRemove != null) ...[

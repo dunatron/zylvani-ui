@@ -11,6 +11,7 @@ import '../../theme/tokens/measure.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../layout/zylvani_hit_area.dart';
 import '../layout/zylvani_layout.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Single tab definition for [AppTabs] and [AppTabBar].
 class AppTab {
@@ -246,8 +247,7 @@ class _SingleRowTabBarState extends State<_SingleRowTabBar> {
       }
       return;
     }
-    final trackBox =
-        _trackKey.currentContext?.findRenderObject() as RenderBox?;
+    final trackBox = _trackKey.currentContext?.findRenderObject() as RenderBox?;
     final tabBox =
         _tabKeys[idx].currentContext?.findRenderObject() as RenderBox?;
     if (trackBox == null ||
@@ -278,7 +278,7 @@ class _SingleRowTabBarState extends State<_SingleRowTabBar> {
       if (ctx == null) return;
       Scrollable.ensureVisible(
         ctx,
-        duration: MediaQuery.disableAnimationsOf(context)
+        duration: zylvaniReduceMotionOf(context)
             ? Duration.zero
             : ZylvaniPrimitiveMotion.normal,
         curve: ZylvaniPrimitiveMotion.emphasizedCurve,
@@ -315,7 +315,7 @@ class _SingleRowTabBarState extends State<_SingleRowTabBar> {
     final colors = theme.colors;
     final radii = context.zylvaniRadii;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final reducedMotion = zylvaniReduceMotionOf(context);
     final phone = context.zylvaniWindowLayout.isCompact;
     final minHeight = phone ? ZylvaniMeasure.hitTarget : null;
 
@@ -327,8 +327,9 @@ class _SingleRowTabBarState extends State<_SingleRowTabBar> {
     );
     final hasMeasuredPill =
         widget.selectedIndex >= 0 && _pillLeft != null && _pillWidth != null;
-    final slideDuration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.normal;
+    final slideDuration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.normal;
 
     return SizedBox(
       key: const ValueKey('app-tab-bar-single-row'),
@@ -384,10 +385,9 @@ class _SingleRowTabBarState extends State<_SingleRowTabBar> {
                                 key: _tabKeys[i],
                                 tab: widget.tabs[i],
                                 selected: i == widget.selectedIndex,
-                                stop:
-                                    widget.selectedIndex < 0
-                                        ? i == 0
-                                        : i == widget.selectedIndex,
+                                stop: widget.selectedIndex < 0
+                                    ? i == 0
+                                    : i == widget.selectedIndex,
                                 node: _nodes[i],
                                 onTap: () => widget.onChanged(i),
                                 onArrow: (forward) =>
@@ -466,12 +466,14 @@ class _PillTabItemState extends State<_PillTabItem> {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final reducedMotion = zylvaniReduceMotionOf(context);
 
-    final stateDuration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
-    final pressDuration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.instant;
+    final stateDuration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
+    final pressDuration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.instant;
 
     // Subtle hover fill on inactive tabs only; never stack a second highlight
     // on top of the active sliding pill.
@@ -492,10 +494,7 @@ class _PillTabItemState extends State<_PillTabItem> {
       curve: ZylvaniPrimitiveMotion.emphasizedCurve,
       constraints: BoxConstraints(minHeight: widget.minHeight ?? 32),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: widget.radii.fullAll,
-      ),
+      decoration: BoxDecoration(color: bg, borderRadius: widget.radii.fullAll),
       alignment: Alignment.center,
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -530,10 +529,9 @@ class _PillTabItemState extends State<_PillTabItem> {
         _pressed = false;
       }),
       child: GestureDetector(
-        key:
-            widget.semanticsIdentifier != null
-                ? ValueKey(widget.semanticsIdentifier!)
-                : null,
+        key: widget.semanticsIdentifier != null
+            ? ValueKey(widget.semanticsIdentifier!)
+            : null,
         behavior: HitTestBehavior.opaque,
         onTapDown: (_) => setState(() => _pressed = true),
         onTapUp: (_) => setState(() => _pressed = false),

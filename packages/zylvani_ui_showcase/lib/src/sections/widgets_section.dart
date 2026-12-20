@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:zylvani_ui/telemetry.dart';
 import 'package:zylvani_ui/zylvani_ui.dart';
 import 'telemetry_showcase_card.dart';
 import 'ops_analytics_showcase_card.dart';
@@ -165,12 +166,34 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
   Color _pickedColor = ZylvaniPrimitiveColors.cobalt500;
   double _comparePosition = 0.52;
 
-  static const List<({String name, String region, String status, String latency})>
-      _v2TableRows = [
-    (name: 'edge-gateway-01', region: 'ap-southeast', status: 'Healthy', latency: '14 ms'),
-    (name: 'build-worker-04', region: 'us-west', status: 'Healthy', latency: '28 ms'),
-    (name: 'media-transcode-02', region: 'eu-central', status: 'Degraded', latency: '92 ms'),
-    (name: 'vault-signer-01', region: 'ap-southeast', status: 'Healthy', latency: '9 ms'),
+  static const List<
+    ({String name, String region, String status, String latency})
+  >
+  _v2TableRows = [
+    (
+      name: 'edge-gateway-01',
+      region: 'ap-southeast',
+      status: 'Healthy',
+      latency: '14 ms',
+    ),
+    (
+      name: 'build-worker-04',
+      region: 'us-west',
+      status: 'Healthy',
+      latency: '28 ms',
+    ),
+    (
+      name: 'media-transcode-02',
+      region: 'eu-central',
+      status: 'Degraded',
+      latency: '92 ms',
+    ),
+    (
+      name: 'vault-signer-01',
+      region: 'ap-southeast',
+      status: 'Healthy',
+      latency: '9 ms',
+    ),
   ];
 
   static const List<AppTreeNode<String>> _workbenchTree = [
@@ -189,19 +212,22 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
               id: 'app_split_pane',
               label: 'app_split_pane.dart',
               icon: Icons.vertical_split_rounded,
-              data: 'Multi-pane workbench with slide-over-top physics below minContentExtent.',
+              data:
+                  'Multi-pane workbench with slide-over-top physics below minContentExtent.',
             ),
             AppTreeNode<String>(
               id: 'app_tree_view',
               label: 'app_tree_view.dart',
               icon: Icons.account_tree_outlined,
-              data: 'Collapsible workspace tree with indent hairlines and keyboard navigation.',
+              data:
+                  'Collapsible workspace tree with indent hairlines and keyboard navigation.',
             ),
             AppTreeNode<String>(
               id: 'app_segmented_bar',
               label: 'app_segmented_bar.dart',
               icon: Icons.bar_chart_rounded,
-              data: 'Proportional breakdown bar with animated widths and tabular legend.',
+              data:
+                  'Proportional breakdown bar with animated widths and tabular legend.',
             ),
           ],
         ),
@@ -228,6 +254,7 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
     _multiSplitController.dispose();
     super.dispose();
   }
+
   Set<String> _formatToggles = {'bold', 'code'};
   Set<String> _viewToggle = {'split'};
   int _uploadCounter = 3;
@@ -364,7 +391,8 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                             icon: Icons.tune_rounded,
                             shortcutKeys: const ['⌘', 'E'],
                             onSelected: () => setState(
-                              () => _lastMenuAction = 'Selected: Edit Configuration',
+                              () => _lastMenuAction =
+                                  'Selected: Edit Configuration',
                             ),
                           ),
                           AppMenuItem(
@@ -388,7 +416,8 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                             icon: Icons.archive_outlined,
                             destructive: true,
                             onSelected: () => setState(
-                              () => _lastMenuAction = 'Selected: Archive Workspace',
+                              () => _lastMenuAction =
+                                  'Selected: Archive Workspace',
                             ),
                           ),
                         ],
@@ -410,7 +439,8 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                         onPressed: () => showAppToast(
                           context: context,
                           title: 'Deployment promoted',
-                          description: 'Release v0.8.0 is now serving 100% of traffic.',
+                          description:
+                              'Release v0.8.0 is now serving 100% of traffic.',
                           tone: AppToastTone.success,
                           actionLabel: 'Undo',
                           onAction: () => setState(
@@ -443,7 +473,9 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                         children: [
                           Text(
                             'Shortcuts: ',
-                            style: type.caption.copyWith(color: colors.textMuted),
+                            style: type.caption.copyWith(
+                              color: colors.textMuted,
+                            ),
                           ),
                           const AppShortcutHint(keys: ['⌘', 'K']),
                           const AppShortcutHint(keys: ['⇧', '⌘', 'P']),
@@ -490,8 +522,16 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                         tone: AppSparklineTone.positive,
                         semanticsIdentifier: 'metric-active-sessions',
                         sparklineValues: const [
-                          12400, 13100, 12950, 14200, 15100, 14800,
-                          16300, 16900, 17400, 18420,
+                          12400,
+                          13100,
+                          12950,
+                          14200,
+                          15100,
+                          14800,
+                          16300,
+                          16900,
+                          17400,
+                          18420,
                         ],
                         sparklineFormatter: (v) => v.round().toString(),
                       ),
@@ -506,7 +546,16 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                         tone: AppSparklineTone.accent,
                         semanticsIdentifier: 'metric-latency',
                         sparklineValues: const [
-                          34, 31, 33, 29, 28, 30, 27, 26, 25, 24,
+                          34,
+                          31,
+                          33,
+                          29,
+                          28,
+                          30,
+                          27,
+                          26,
+                          25,
+                          24,
                         ],
                         sparklineFormatter: (v) => '${v.round()} ms',
                       ),
@@ -521,7 +570,16 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                         tone: AppSparklineTone.negative,
                         semanticsIdentifier: 'metric-error-rate',
                         sparklineValues: const [
-                          0.11, 0.12, 0.10, 0.14, 0.13, 0.15, 0.19, 0.17, 0.16, 0.18,
+                          0.11,
+                          0.12,
+                          0.10,
+                          0.14,
+                          0.13,
+                          0.15,
+                          0.19,
+                          0.17,
+                          0.16,
+                          0.18,
                         ],
                         sparklineFormatter: (v) => '${v.toStringAsFixed(2)}%',
                       ),
@@ -594,11 +652,7 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                 }
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    codeBlock,
-                    const SizedBox(height: 14),
-                    kvList,
-                  ],
+                  children: [codeBlock, const SizedBox(height: 14), kvList],
                 );
               },
             ),
@@ -943,55 +997,55 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                         minContentExtent: 260,
                         child: SingleChildScrollView(
                           child: Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.description_outlined,
-                                    size: 16,
-                                    color: colors.accent,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      '$_selectedTreeId.dart',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: type.monoSm.copyWith(
-                                        color: colors.text,
-                                        fontWeight: FontWeight.w500,
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.description_outlined,
+                                      size: 16,
+                                      color: colors.accent,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        '$_selectedTreeId.dart',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: type.monoSm.copyWith(
+                                          color: colors.text,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const AppStatusPill(
-                                    tone: AppStatusTone.operational,
-                                    label: 'Synced',
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                'Slide-Over-Top Physics',
-                                style: type.label.copyWith(
-                                  color: colors.text,
-                                  fontWeight: FontWeight.w500,
+                                    const AppStatusPill(
+                                      tone: AppStatusTone.operational,
+                                      label: 'Synced',
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                'Drag either divider past a pane\'s minContentExtent (190px / 260px / 210px). Instead of crushing the inner layout, the pane locks its content width and the neighboring pane slides smoothly over top with a progressive occlusion scrim and cast edge shadow. Drag all the way to collapse to 0px, or double-click any divider to toggle.',
-                                style: type.caption.copyWith(
-                                  color: colors.textMuted,
-                                  height: 1.5,
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Slide-Over-Top Physics',
+                                  style: type.label.copyWith(
+                                    color: colors.text,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Drag either divider past a pane\'s minContentExtent (190px / 260px / 210px). Instead of crushing the inner layout, the pane locks its content width and the neighboring pane slides smoothly over top with a progressive occlusion scrim and cast edge shadow. Drag all the way to collapse to 0px, or double-click any divider to toggle.',
+                                  style: type.caption.copyWith(
+                                    color: colors.textMuted,
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                          ),
                       ),
                       AppSplitPaneItem(
                         id: 'inspector',
@@ -1001,43 +1055,44 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                         minContentExtent: 210,
                         child: SingleChildScrollView(
                           child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'INSPECTOR',
-                                style: type.caption.copyWith(
-                                  color: colors.textSubtle,
-                                  letterSpacing: 0.8,
-                                  fontWeight: FontWeight.w600,
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'INSPECTOR',
+                                  style: type.caption.copyWith(
+                                    color: colors.textSubtle,
+                                    letterSpacing: 0.8,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 10),
-                              AppKeyValueList(
-                                semanticsIdentifier: 'showcase-split-inspector',
-                                items: [
-                                  AppKeyValueItem(
-                                    label: 'Selected',
-                                    value: _selectedTreeId,
-                                    monospace: true,
-                                  ),
-                                  const AppKeyValueItem(
-                                    label: 'Min Width',
-                                    value: '210 px',
-                                    monospace: true,
-                                  ),
-                                  const AppKeyValueItem(
-                                    label: 'Snap',
-                                    value: '28 px',
-                                    monospace: true,
-                                  ),
-                                ],
-                              ),
-                            ],
+                                const SizedBox(height: 10),
+                                AppKeyValueList(
+                                  semanticsIdentifier:
+                                      'showcase-split-inspector',
+                                  items: [
+                                    AppKeyValueItem(
+                                      label: 'Selected',
+                                      value: _selectedTreeId,
+                                      monospace: true,
+                                    ),
+                                    const AppKeyValueItem(
+                                      label: 'Min Width',
+                                      value: '210 px',
+                                      monospace: true,
+                                    ),
+                                    const AppKeyValueItem(
+                                      label: 'Snap',
+                                      value: '28 px',
+                                      monospace: true,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                          ),
                       ),
                     ],
                   ),
@@ -1164,12 +1219,15 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                           await showAppModalDialog<void>(
                             context: context,
                             title: 'Publish Design Tokens',
-                            subtitle: 'Compile 192 W3C DTCG tokens for all targets.',
+                            subtitle:
+                                'Compile 192 W3C DTCG tokens for all targets.',
                             icon: Icons.rocket_launch_outlined,
                             semanticsIdentifier: 'showcase-modal-dialog',
                             body: Text(
                               'This generates Dart and CSS outputs and validates all 50 WCAG AA contrast pairs before tagging.',
-                              style: type.body.copyWith(color: colors.textMuted),
+                              style: type.body.copyWith(
+                                color: colors.textMuted,
+                              ),
                             ),
                             actions: [
                               Builder(
@@ -1401,8 +1459,7 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                       AppSurfaceCard(
                         variant: AppSurfaceCardVariant.outlined,
                         semanticsIdentifier: 'showcase-card-interactive',
-                        onTap: () =>
-                            setState(() => _interactiveCardClicks++),
+                        onTap: () => setState(() => _interactiveCardClicks++),
                         header: Text(
                           'Interactive Card',
                           style: type.label.copyWith(color: colors.text),
@@ -1531,8 +1588,9 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                           AppInlineEdit(
                             semanticsIdentifier: 'showcase-v011-inline-edit',
                             value: _inlineTitle,
-                            validator: (v) =>
-                                v.length < 3 ? 'Use at least 3 characters' : null,
+                            validator: (v) => v.length < 3
+                                ? 'Use at least 3 characters'
+                                : null,
                             onSave: (next) {
                               setState(() => _inlineTitle = next);
                               showAppToast(
@@ -1547,7 +1605,8 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                           AppDateRangePicker(
                             semanticsIdentifier: 'showcase-v011-date-range',
                             value: _selectedRange,
-                            onChanged: (r) => setState(() => _selectedRange = r),
+                            onChanged: (r) =>
+                                setState(() => _selectedRange = r),
                           ),
                         ],
                       ),
@@ -1612,7 +1671,9 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                           children: [
                             Text(
                               'AppContextMenu',
-                              style: type.label.copyWith(color: colors.textMuted),
+                              style: type.label.copyWith(
+                                color: colors.textMuted,
+                              ),
                             ),
                             const SizedBox(height: 8),
                             Text(
@@ -1663,19 +1724,23 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                                     label: 'Close',
                                     variant: AppButtonVariant.ghost,
                                     size: AppButtonSize.sm,
-                                    onPressed: () => Navigator.of(context).pop(),
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
                                   ),
                                   const SizedBox(width: 8),
                                   AppButton(
                                     label: 'Confirm',
                                     size: AppButtonSize.sm,
-                                    onPressed: () => Navigator.of(context).pop(),
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
                                   ),
                                 ],
                               ),
                               builder: (sheetCtx) => Text(
                                 'All 192 tokens, 50 WCAG AA contrast pairs, and Tier 1 primitives are verified and ready.',
-                                style: type.body.copyWith(color: colors.textMuted),
+                                style: type.body.copyWith(
+                                  color: colors.textMuted,
+                                ),
                               ),
                             ),
                           ),
@@ -1750,7 +1815,8 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                       size: AppButtonSize.sm,
                       onPressed: () => showAppToast(
                         context: context,
-                        title: 'Restart queued for ${_v2TableSelected.length} node(s)',
+                        title:
+                            'Restart queued for ${_v2TableSelected.length} node(s)',
                         tone: AppToastTone.info,
                       ),
                     ),
@@ -1786,32 +1852,33 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-        // ── Tier 2 Product Widgets (v0.12.0) ────────────────────────────────
-        Padding(
-          padding: const EdgeInsets.only(top: 28, bottom: 12),
-          child: Text(
-            'Tier 2 Product Widgets (v0.12.0)',
-            style: type.heading.copyWith(color: colors.text),
-          ),
-        ),
-        // 1. AppDiffViewer
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'AppDiffViewer (Zylvani Build)',
-                style: type.title.copyWith(color: colors.text),
+              // ── Tier 2 Product Widgets (v0.12.0) ────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.only(top: 28, bottom: 12),
+                child: Text(
+                  'Tier 2 Product Widgets (v0.12.0)',
+                  style: type.heading.copyWith(color: colors.text),
+                ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                'Unified & split diff viewer with stats pills, tabular line numbers, semantic tints, and zero-width-jump Copy Patch.',
-                style: type.body.copyWith(color: colors.textMuted),
-              ),
-              const SizedBox(height: 16),
-              AppDiffViewer.fromPatch(
-                filePath: 'packages/zylvani_build/lib/compiler/graph.dart',
-                patch: '''@@ -14,6 +14,7 @@ class ContextGraph {
+              // 1. AppDiffViewer
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'AppDiffViewer (Zylvani Build)',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Unified & split diff viewer with stats pills, tabular line numbers, semantic tints, and zero-width-jump Copy Patch.',
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 16),
+                    AppDiffViewer.fromPatch(
+                      filePath:
+                          'packages/zylvani_build/lib/compiler/graph.dart',
+                      patch: '''@@ -14,6 +14,7 @@ class ContextGraph {
    final Map<String, ModuleNode> nodes;
 -  final bool allowCycles;
 +  final bool deterministicOrder;
@@ -1822,599 +1889,649 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
 +    return (nodes.keys.toList()..sort());
    }
  }''',
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        // 2. AppLogViewer
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'AppLogViewer (Build & Desk)',
-                style: type.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Streaming monospace log console with severity pills, search filter, timestamp/follow toggles, and copy/clear actions.',
-                style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              AppLogViewer(
-                title: 'Build Worker Stream',
-                height: 220,
-                entries: _demoLogs,
-                onClear: () => setState(() => _demoLogs = []),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        // 3. AppJsonInspector
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'AppJsonInspector (Build & Desk)',
-                style: type.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Interactive collapsible JSON tree with semantic type colors, Expand/Collapse All, search highlight, and click-to-copy.',
-                style: type.body.copyWith(color: colors.textMuted),
-              ),
-              const SizedBox(height: 16),
-              const AppJsonInspector(
-                title: 'Deployment Manifest',
-                data: {
-                  'service': 'zylvani-desk',
-                  'version': '0.12.0',
-                  'healthy': true,
-                  'replicas': 3,
-                  'rollbackTarget': null,
-                  'regions': ['ap-southeast', 'us-west', 'eu-central'],
-                  'metrics': {
-                    'p95LatencyMs': 18.4,
-                    'uptimePct': 99.98,
-                  },
-                },
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        // 4. AppKanbanBoard
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'AppKanbanBoard (Desk & Build)',
-                style: type.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Multi-lane Kanban board with WIP limit warnings, drag-and-drop moves, quick-advance buttons, and per-lane add action.',
-                style: type.body.copyWith(color: colors.textMuted),
+              // 2. AppLogViewer
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'AppLogViewer (Build & Desk)',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Streaming monospace log console with severity pills, search filter, timestamp/follow toggles, and copy/clear actions.',
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 16),
+                    AppLogViewer(
+                      title: 'Build Worker Stream',
+                      height: 220,
+                      entries: _demoLogs,
+                      onClear: () => setState(() => _demoLogs = []),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              AppKanbanBoard<String>(
-                lanes: _kanbanLanes,
-                onCardMoved: (card, fromId, toId) {
-                  setState(() {
-                    _kanbanLanes = _kanbanLanes.map((lane) {
-                      if (lane.id == fromId) {
-                        return AppKanbanLane<String>(
-                          id: lane.id,
-                          title: lane.title,
-                          wipLimit: lane.wipLimit,
-                          accentColor: lane.accentColor,
-                          cards: lane.cards.where((c) => c.id != card.id).toList(),
-                        );
-                      }
-                      if (lane.id == toId) {
-                        return AppKanbanLane<String>(
-                          id: lane.id,
-                          title: lane.title,
-                          wipLimit: lane.wipLimit,
-                          accentColor: lane.accentColor,
-                          cards: [...lane.cards, card],
-                        );
-                      }
-                      return lane;
-                    }).toList();
-                  });
-                },
-                onAddCard: (laneId) {
-                  final id = 'k${_kanbanSeq++}';
-                  setState(() {
-                    _kanbanLanes = _kanbanLanes.map((lane) {
-                      if (lane.id != laneId) return lane;
-                      return AppKanbanLane<String>(
-                        id: lane.id,
-                        title: lane.title,
-                        wipLimit: lane.wipLimit,
-                        accentColor: lane.accentColor,
-                        cards: [
-                          ...lane.cards,
-                          AppKanbanCard<String>(
-                            id: id,
-                            title: 'New task #$id',
-                            subtitle: 'Added interactively',
-                            badge: 'New',
-                            data: id,
-                          ),
-                        ],
-                      );
-                    }).toList();
-                  });
-                },
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        // 5. Real Data-Viz Charts
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Data-Viz Charts — Bar, Area & Donut',
-                style: type.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'RepaintBoundary-isolated CustomPaint charts with hover scrub guides, dynamic readouts, and tabular numerals.',
-                style: type.body.copyWith(color: colors.textMuted),
+              // 3. AppJsonInspector
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'AppJsonInspector (Build & Desk)',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Interactive collapsible JSON tree with semantic type colors, Expand/Collapse All, search highlight, and click-to-copy.',
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 16),
+                    const AppJsonInspector(
+                      title: 'Deployment Manifest',
+                      data: {
+                        'service': 'zylvani-desk',
+                        'version': '0.12.0',
+                        'healthy': true,
+                        'replicas': 3,
+                        'rollbackTarget': null,
+                        'regions': ['ap-southeast', 'us-west', 'eu-central'],
+                        'metrics': {'p95LatencyMs': 18.4, 'uptimePct': 99.98},
+                      },
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              const AppBarChart(
-                seriesLabels: ['Build', 'Deploy'],
-                data: [
-                  AppBarChartDatum(label: 'Mon', values: [42, 28]),
-                  AppBarChartDatum(label: 'Tue', values: [58, 41]),
-                  AppBarChartDatum(label: 'Wed', values: [64, 52]),
-                  AppBarChartDatum(label: 'Thu', values: [49, 37]),
-                  AppBarChartDatum(label: 'Fri', values: [76, 61]),
-                ],
-              ),
-              const SizedBox(height: 24),
-              const AppAreaChart(
-                labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
-                series: [
-                  AppAreaSeries(name: 'Requests/s', values: [120, 145, 290, 410, 365, 280]),
-                  AppAreaSeries(name: 'Cache Hits', values: [98, 128, 255, 370, 330, 250]),
-                ],
-              ),
-              const SizedBox(height: 24),
-              const AppDonutChart(
-                centerLabel: 'Workloads',
-                slices: [
-                  AppDonutSlice(label: 'Zylvani Build', value: 48),
-                  AppDonutSlice(label: 'Zylvani Desk', value: 27),
-                  AppDonutSlice(label: 'Zylvani Media', value: 15),
-                  AppDonutSlice(label: 'Zylvani Vault', value: 10),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        // 6. AppMarkdownEditor
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'AppMarkdownEditor (Desk & Build)',
-                style: type.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Write / Preview / Split toolbar editor with selection-aware formatting buttons and a built-in zero-dependency Markdown preview.',
-                style: type.body.copyWith(color: colors.textMuted),
+              // 4. AppKanbanBoard
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'AppKanbanBoard (Desk & Build)',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Multi-lane Kanban board with WIP limit warnings, drag-and-drop moves, quick-advance buttons, and per-lane add action.',
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 16),
+                    AppKanbanBoard<String>(
+                      lanes: _kanbanLanes,
+                      onCardMoved: (card, fromId, toId) {
+                        setState(() {
+                          _kanbanLanes = _kanbanLanes.map((lane) {
+                            if (lane.id == fromId) {
+                              return AppKanbanLane<String>(
+                                id: lane.id,
+                                title: lane.title,
+                                wipLimit: lane.wipLimit,
+                                accentColor: lane.accentColor,
+                                cards: lane.cards
+                                    .where((c) => c.id != card.id)
+                                    .toList(),
+                              );
+                            }
+                            if (lane.id == toId) {
+                              return AppKanbanLane<String>(
+                                id: lane.id,
+                                title: lane.title,
+                                wipLimit: lane.wipLimit,
+                                accentColor: lane.accentColor,
+                                cards: [...lane.cards, card],
+                              );
+                            }
+                            return lane;
+                          }).toList();
+                        });
+                      },
+                      onAddCard: (laneId) {
+                        final id = 'k${_kanbanSeq++}';
+                        setState(() {
+                          _kanbanLanes = _kanbanLanes.map((lane) {
+                            if (lane.id != laneId) return lane;
+                            return AppKanbanLane<String>(
+                              id: lane.id,
+                              title: lane.title,
+                              wipLimit: lane.wipLimit,
+                              accentColor: lane.accentColor,
+                              cards: [
+                                ...lane.cards,
+                                AppKanbanCard<String>(
+                                  id: id,
+                                  title: 'New task #$id',
+                                  subtitle: 'Added interactively',
+                                  badge: 'New',
+                                  data: id,
+                                ),
+                              ],
+                            );
+                          }).toList();
+                        });
+                      },
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              const AppMarkdownEditor(
-                initialMode: AppMarkdownMode.split,
-                initialValue: '''## Release Notes v0.12.0
+              // 5. Real Data-Viz Charts
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'Data-Viz Charts — Bar, Area & Donut',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'RepaintBoundary-isolated CustomPaint charts with hover scrub guides, dynamic readouts, and tabular numerals.',
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 16),
+                    const AppBarChart(
+                      seriesLabels: ['Build', 'Deploy'],
+                      data: [
+                        AppBarChartDatum(label: 'Mon', values: [42, 28]),
+                        AppBarChartDatum(label: 'Tue', values: [58, 41]),
+                        AppBarChartDatum(label: 'Wed', values: [64, 52]),
+                        AppBarChartDatum(label: 'Thu', values: [49, 37]),
+                        AppBarChartDatum(label: 'Fri', values: [76, 61]),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    const AppAreaChart(
+                      labels: [
+                        '00:00',
+                        '04:00',
+                        '08:00',
+                        '12:00',
+                        '16:00',
+                        '20:00',
+                      ],
+                      series: [
+                        AppAreaSeries(
+                          name: 'Requests/s',
+                          values: [120, 145, 290, 410, 365, 280],
+                        ),
+                        AppAreaSeries(
+                          name: 'Cache Hits',
+                          values: [98, 128, 255, 370, 330, 250],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    const AppDonutChart(
+                      centerLabel: 'Workloads',
+                      slices: [
+                        AppDonutSlice(label: 'Zylvani Build', value: 48),
+                        AppDonutSlice(label: 'Zylvani Desk', value: 27),
+                        AppDonutSlice(label: 'Zylvani Media', value: 15),
+                        AppDonutSlice(label: 'Zylvani Vault', value: 10),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Chart states — loading, empty, error',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                    const SizedBox(height: 12),
+                    const AppBarChart(
+                      data: [],
+                      height: 160,
+                      semanticsIdentifier: 'showcase-bar-chart-empty',
+                    ),
+                    const SizedBox(height: 12),
+                    const AppAreaChart(
+                      series: [],
+                      labels: [],
+                      height: 160,
+                      loading: true,
+                      semanticsIdentifier: 'showcase-area-chart-loading',
+                    ),
+                    const SizedBox(height: 12),
+                    AppTimeSeriesChart(
+                      series: const [],
+                      height: 160,
+                      error: 'Query timed out after 8s.',
+                      onRetry: () {},
+                      semanticsIdentifier: 'showcase-timeseries-error',
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              // 6. AppMarkdownEditor
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'AppMarkdownEditor (Desk & Build)',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Write / Preview / Split toolbar editor with selection-aware formatting buttons and a built-in zero-dependency Markdown preview.',
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 16),
+                    const AppMarkdownEditor(
+                      initialMode: AppMarkdownMode.split,
+                      initialValue: '''## Release Notes v0.12.0
 
 Shipped **Tier 2** product widgets with *Warm Obsidian* parity:
 - `AppDiffViewer` & `AppLogViewer`
 - `AppJsonInspector` & `AppKanbanBoard`
 > Every painter is wrapped in `RepaintBoundary`.''',
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        // 7. AppSecretField
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'AppSecretField (Vault & Desk)',
-                style: type.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Masked secret input with Reveal/Hide toggle, zero-width-jump Copy, key generator trigger, and live strength meter.',
-                style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              AppSecretField(
-                label: 'Production Signing Key',
-                initialValue: 'zv_live_9f8a7b6c5d4e3f2a1b0c9d8e!',
-                showStrengthMeter: true,
-                onGenerate: () => 'zv_live_${DateTime.now().millisecondsSinceEpoch}X9!kQ',
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        // 8. AppMediaTransport
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'AppMediaTransport (Zylvani Media)',
-                style: type.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Playback transport bar with interactive waveform scrubber, tabular duration, speed cycle pill, mute toggle, and sync status badge.',
-                style: type.body.copyWith(color: colors.textMuted),
-              ),
-              const SizedBox(height: 16),
-              AppMediaTransport(
-                title: 'Studio Session — Master Take 04.wav',
-                subtitle: '48 kHz · 24-bit · Stereo',
-                duration: _mediaDuration,
-                position: _mediaPosition,
-                isPlaying: _mediaPlaying,
-                playbackSpeed: _mediaSpeed,
-                isMuted: _mediaMuted,
-                syncStatus: AppMediaSyncStatus.onDevice,
-                onPlayPause: () => setState(() => _mediaPlaying = !_mediaPlaying),
-                onSeek: (pos) => setState(() => _mediaPosition = pos),
-                onSpeedChanged: (spd) => setState(() => _mediaSpeed = spd),
-                onMuteToggled: () => setState(() => _mediaMuted = !_mediaMuted),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 28),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Tier 3 Craft & Delight (v0.13.0)',
-                style: type.headline.copyWith(color: colors.text),
-              ),
-            ),
-            const AppBadge(label: 'v0.13.0', mono: true),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'High-craft interaction primitives: drag-and-keyboard sortable lists, @/# mention autocomplete, ? keyboard shortcut cheatsheet, WCAG-aware color picker, and before/after compare slider.',
-          style: type.body.copyWith(color: colors.textMuted),
-        ),
-        const SizedBox(height: 16),
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'AppSortableList',
-                style: type.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Drag by the handle, use the compact up/down buttons, or focus a row and press Alt+Up / Alt+Down.',
-                style: type.body.copyWith(color: colors.textMuted),
+              // 7. AppSecretField
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'AppSecretField (Vault & Desk)',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Masked secret input with Reveal/Hide toggle, zero-width-jump Copy, key generator trigger, and live strength meter.',
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 16),
+                    AppSecretField(
+                      label: 'Production Signing Key',
+                      initialValue: 'zv_live_9f8a7b6c5d4e3f2a1b0c9d8e!',
+                      showStrengthMeter: true,
+                      onGenerate: () =>
+                          'zv_live_${DateTime.now().millisecondsSinceEpoch}X9!kQ',
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              AppSortableList<({String id, String title, String tag})>(
-                items: _sortableItems,
-                itemKey: (item, _) => ValueKey(item.id),
-                showMoveButtons: true,
-                onReorder: (oldIndex, newIndex) {
-                  setState(() {
-                    final moved = _sortableItems.removeAt(oldIndex);
-                    _sortableItems.insert(newIndex, moved);
-                  });
-                },
-                itemBuilder: (context, item, index, isDragging) {
-                  return Row(
-                    children: [
-                      Text(
-                        '${index + 1}.',
-                        style: type.monoSm.copyWith(
-                          color: colors.textSubtle,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          style: type.body.copyWith(
-                            color: colors.text,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(child: AppBadge(label: item.tag, quiet: true)),
-                    ],
-                  );
-                },
+              // 8. AppMediaTransport
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'AppMediaTransport (Zylvani Media)',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Playback transport bar with interactive waveform scrubber, tabular duration, speed cycle pill, mute toggle, and sync status badge.',
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 16),
+                    AppMediaTransport(
+                      title: 'Studio Session — Master Take 04.wav',
+                      subtitle: '48 kHz · 24-bit · Stereo',
+                      duration: _mediaDuration,
+                      position: _mediaPosition,
+                      isPlaying: _mediaPlaying,
+                      playbackSpeed: _mediaSpeed,
+                      isMuted: _mediaMuted,
+                      syncStatus: AppMediaSyncStatus.onDevice,
+                      onPlayPause: () =>
+                          setState(() => _mediaPlaying = !_mediaPlaying),
+                      onSeek: (pos) => setState(() => _mediaPosition = pos),
+                      onSpeedChanged: (spd) =>
+                          setState(() => _mediaSpeed = spd),
+                      onMuteToggled: () =>
+                          setState(() => _mediaMuted = !_mediaMuted),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'AppMentionInput',
-                style: type.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _lastMention,
-                style: type.body.copyWith(color: colors.textMuted),
-              ),
-              const SizedBox(height: 14),
-              AppMentionInput(
-                label: 'Release note',
-                helperText: 'Try typing @aria or #build and press Enter or Tab.',
-                triggers: const [
-                  AppMentionTrigger(
-                    symbol: '@',
-                    label: 'People',
-                    options: [
-                      AppMentionOption(
-                        id: 'aria',
-                        label: 'Aria Chen',
-                        subtitle: 'Design Systems',
-                      ),
-                      AppMentionOption(
-                        id: 'soren',
-                        label: 'Soren Lind',
-                        subtitle: 'Media Engine',
-                      ),
-                      AppMentionOption(
-                        id: 'mina',
-                        label: 'Mina Park',
-                        subtitle: 'Build Control Plane',
-                      ),
-                    ],
-                  ),
-                  AppMentionTrigger(
-                    symbol: '#',
-                    label: 'References',
-                    options: [
-                      AppMentionOption(
-                        id: 'build-142',
-                        label: 'Context Compiler v2',
-                        subtitle: 'Zylvani Build',
-                        icon: Icons.tag_rounded,
-                      ),
-                      AppMentionOption(
-                        id: 'desk-89',
-                        label: 'Warm Obsidian v0.13',
-                        subtitle: 'Zylvani Desk',
-                        icon: Icons.tag_rounded,
-                      ),
-                    ],
-                  ),
-                ],
-                onMentionSelected: (trigger, option) {
-                  setState(() {
-                    _lastMention =
-                        'Inserted ${trigger.symbol}${option.handle} (${option.label})';
-                  });
-                },
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'AppShortcutCheatsheet',
-                style: type.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Responsive ? keyboard shortcut overlay with live search filter, FocusScope trapping, and Escape dismissal.',
-                style: type.body.copyWith(color: colors.textMuted),
-              ),
-              const SizedBox(height: 14),
-              AppButton(
-                label: 'Open Shortcut Cheatsheet',
-                icon: Icons.keyboard_rounded,
-                onPressed: () {
-                  showAppShortcutCheatsheet(
-                    context,
-                    subtitle: 'Press Esc to close or type to filter.',
-                    groups: const [
-                      AppShortcutGroup(
-                        title: 'Navigation',
-                        icon: Icons.explore_outlined,
-                        entries: [
-                          AppShortcutEntry(
-                            label: 'Open command palette',
-                            keys: ['⌘', 'K'],
-                          ),
-                          AppShortcutEntry(
-                            label: 'Jump to workspace',
-                            keys: ['G', 'W'],
-                          ),
-                          AppShortcutEntry(
-                            label: 'Toggle sidebar',
-                            keys: ['⌘', 'B'],
-                          ),
-                        ],
-                      ),
-                      AppShortcutGroup(
-                        title: 'Editing & Lists',
-                        icon: Icons.tune_rounded,
-                        entries: [
-                          AppShortcutEntry(
-                            label: 'Move item up',
-                            keys: ['Alt', '↑'],
-                          ),
-                          AppShortcutEntry(
-                            label: 'Move item down',
-                            keys: ['Alt', '↓'],
-                          ),
-                          AppShortcutEntry(
-                            label: 'Show shortcuts',
-                            keys: ['?'],
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'AppColorPicker',
-                style: type.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Curated Warm Obsidian token swatches, live-validated #RRGGBB input, WCAG contrast ratio badge, and zero-width-jump Copy Hex.',
-                style: type.body.copyWith(color: colors.textMuted),
-              ),
-              const SizedBox(height: 14),
-              AppColorPicker(
-                label: 'Accent token preview',
-                value: _pickedColor,
-                onChanged: (c) => setState(() => _pickedColor = c),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+              const SizedBox(height: 28),
               Row(
                 children: [
                   Expanded(
                     child: Text(
-                      'AppCompareSlider',
-                      style: type.title.copyWith(color: colors.text),
+                      'Tier 3 Craft & Delight (v0.13.0)',
+                      style: type.headline.copyWith(color: colors.text),
                     ),
                   ),
-                  Text(
-                    '${(_comparePosition * 100).round()}%',
-                    style: type.monoSm.copyWith(
-                      color: colors.textMuted,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
+                  const AppBadge(label: 'v0.13.0', mono: true),
                 ],
               ),
               const SizedBox(height: 6),
               Text(
-                'Drag anywhere on the surface or focus and use ArrowLeft / ArrowRight / Home / End to scrub.',
+                'High-craft interaction primitives: drag-and-keyboard sortable lists, @/# mention autocomplete, ? keyboard shortcut cheatsheet, WCAG-aware color picker, and before/after compare slider.',
                 style: type.body.copyWith(color: colors.textMuted),
               ),
-              const SizedBox(height: 14),
-              AppCompareSlider(
-                position: _comparePosition,
-                onChanged: (v) => setState(() => _comparePosition = v),
-                beforeLabel: 'Wireframe',
-                afterLabel: 'Warm Obsidian',
-                height:
-                    200 *
-                    MediaQuery.textScalerOf(
-                      context,
-                    ).scale(1).clamp(1.0, 2.0),
-                before: Container(
-                  color: colors.raised,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.grid_4x4_rounded,
-                        size: 32,
-                        color: colors.textSubtle,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Draft Layout Blueprint',
-                        style: type.label.copyWith(color: colors.textMuted),
-                      ),
-                    ],
-                  ),
-                ),
-                after: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        colors.raised,
-                        colors.accent.withValues(alpha: 0.28),
-                      ],
+              const SizedBox(height: 16),
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'AppSortableList',
+                      style: type.title.copyWith(color: colors.text),
                     ),
-                  ),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.auto_awesome_rounded,
-                        size: 32,
-                        color: colors.accent,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Warm Obsidian Production Surface',
-                        style: type.label.copyWith(color: colors.text),
-                      ),
-                    ],
-                  ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Drag by the handle, use the compact up/down buttons, or focus a row and press Alt+Up / Alt+Down.',
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 16),
+                    AppSortableList<({String id, String title, String tag})>(
+                      items: _sortableItems,
+                      itemKey: (item, _) => ValueKey(item.id),
+                      showMoveButtons: true,
+                      onReorder: (oldIndex, newIndex) {
+                        setState(() {
+                          final moved = _sortableItems.removeAt(oldIndex);
+                          _sortableItems.insert(newIndex, moved);
+                        });
+                      },
+                      itemBuilder: (context, item, index, isDragging) {
+                        return Row(
+                          children: [
+                            Text(
+                              '${index + 1}.',
+                              style: type.monoSm.copyWith(
+                                color: colors.textSubtle,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                item.title,
+                                style: type.body.copyWith(
+                                  color: colors.text,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: AppBadge(label: item.tag, quiet: true),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        const TelemetryShowcaseCard(),
-        const SizedBox(height: 24),
-        const TracingTelemetryShowcaseCard(),
-        const SizedBox(height: 24),
-        const OpsAnalyticsShowcaseCard(),
+              const SizedBox(height: 16),
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'AppMentionInput',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _lastMention,
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 14),
+                    AppMentionInput(
+                      label: 'Release note',
+                      helperText:
+                          'Try typing @aria or #build and press Enter or Tab.',
+                      triggers: const [
+                        AppMentionTrigger(
+                          symbol: '@',
+                          label: 'People',
+                          options: [
+                            AppMentionOption(
+                              id: 'aria',
+                              label: 'Aria Chen',
+                              subtitle: 'Design Systems',
+                            ),
+                            AppMentionOption(
+                              id: 'soren',
+                              label: 'Soren Lind',
+                              subtitle: 'Media Engine',
+                            ),
+                            AppMentionOption(
+                              id: 'mina',
+                              label: 'Mina Park',
+                              subtitle: 'Build Control Plane',
+                            ),
+                          ],
+                        ),
+                        AppMentionTrigger(
+                          symbol: '#',
+                          label: 'References',
+                          options: [
+                            AppMentionOption(
+                              id: 'build-142',
+                              label: 'Context Compiler v2',
+                              subtitle: 'Zylvani Build',
+                              icon: Icons.tag_rounded,
+                            ),
+                            AppMentionOption(
+                              id: 'desk-89',
+                              label: 'Warm Obsidian v0.13',
+                              subtitle: 'Zylvani Desk',
+                              icon: Icons.tag_rounded,
+                            ),
+                          ],
+                        ),
+                      ],
+                      onMentionSelected: (trigger, option) {
+                        setState(() {
+                          _lastMention =
+                              'Inserted ${trigger.symbol}${option.handle} (${option.label})';
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'AppShortcutCheatsheet',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Responsive ? keyboard shortcut overlay with live search filter, FocusScope trapping, and Escape dismissal.',
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 14),
+                    AppButton(
+                      label: 'Open Shortcut Cheatsheet',
+                      icon: Icons.keyboard_rounded,
+                      onPressed: () {
+                        showAppShortcutCheatsheet(
+                          context,
+                          subtitle: 'Press Esc to close or type to filter.',
+                          groups: const [
+                            AppShortcutGroup(
+                              title: 'Navigation',
+                              icon: Icons.explore_outlined,
+                              entries: [
+                                AppShortcutEntry(
+                                  label: 'Open command palette',
+                                  keys: ['⌘', 'K'],
+                                ),
+                                AppShortcutEntry(
+                                  label: 'Jump to workspace',
+                                  keys: ['G', 'W'],
+                                ),
+                                AppShortcutEntry(
+                                  label: 'Toggle sidebar',
+                                  keys: ['⌘', 'B'],
+                                ),
+                              ],
+                            ),
+                            AppShortcutGroup(
+                              title: 'Editing & Lists',
+                              icon: Icons.tune_rounded,
+                              entries: [
+                                AppShortcutEntry(
+                                  label: 'Move item up',
+                                  keys: ['Alt', '↑'],
+                                ),
+                                AppShortcutEntry(
+                                  label: 'Move item down',
+                                  keys: ['Alt', '↓'],
+                                ),
+                                AppShortcutEntry(
+                                  label: 'Show shortcuts',
+                                  keys: ['?'],
+                                ),
+                              ],
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'AppColorPicker',
+                      style: type.title.copyWith(color: colors.text),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Curated Warm Obsidian token swatches, live-validated #RRGGBB input, WCAG contrast ratio badge, and zero-width-jump Copy Hex.',
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 14),
+                    AppColorPicker(
+                      label: 'Accent token preview',
+                      value: _pickedColor,
+                      onChanged: (c) => setState(() => _pickedColor = c),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'AppCompareSlider',
+                            style: type.title.copyWith(color: colors.text),
+                          ),
+                        ),
+                        Text(
+                          '${(_comparePosition * 100).round()}%',
+                          style: type.monoSm.copyWith(
+                            color: colors.textMuted,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Drag anywhere on the surface or focus and use ArrowLeft / ArrowRight / Home / End to scrub.',
+                      style: type.body.copyWith(color: colors.textMuted),
+                    ),
+                    const SizedBox(height: 14),
+                    AppCompareSlider(
+                      position: _comparePosition,
+                      onChanged: (v) => setState(() => _comparePosition = v),
+                      beforeLabel: 'Wireframe',
+                      afterLabel: 'Warm Obsidian',
+                      height:
+                          200 *
+                          MediaQuery.textScalerOf(
+                            context,
+                          ).scale(1).clamp(1.0, 2.0),
+                      before: Container(
+                        color: colors.raised,
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.grid_4x4_rounded,
+                              size: 32,
+                              color: colors.textSubtle,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Draft Layout Blueprint',
+                              style: type.label.copyWith(
+                                color: colors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      after: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              colors.raised,
+                              colors.accent.withValues(alpha: 0.28),
+                            ],
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.auto_awesome_rounded,
+                              size: 32,
+                              color: colors.accent,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Warm Obsidian Production Surface',
+                              style: type.label.copyWith(color: colors.text),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              const TelemetryShowcaseCard(),
+              const SizedBox(height: 24),
+              const TracingTelemetryShowcaseCard(),
+              const SizedBox(height: 24),
+              const OpsAnalyticsShowcaseCard(),
             ],
           ),
         ),

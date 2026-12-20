@@ -9,9 +9,9 @@ import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../../theme/tokens/elevation.dart';
-import '../../theme/tokens/motion.dart';
 import '../typography/app_text.dart';
 import '../feedback/zylvani_overlay_lifecycle.dart';
+import '../../theme/zylvani_tokens.dart';
 
 /// One row in an [AppSidebarPicker] overlay.
 class AppSidebarPickerItem {
@@ -278,8 +278,8 @@ class _PickerTrigger extends StatelessWidget {
             Expanded(child: labelText),
             AnimatedRotation(
               turns: isOpen ? 0.5 : 0,
-              duration: ZylvaniMotionTokens.fast,
-              curve: ZylvaniMotionTokens.easeOut,
+              duration: context.tMotion.fast,
+              curve: context.tMotion.enter,
               child: Icon(
                 AppIcons.expandMore,
                 size: 16,
@@ -301,8 +301,8 @@ class _PickerTrigger extends StatelessWidget {
         onTap: onTap,
         borderRadius: dense ? radii.smAll : radii.mdAll,
         child: AnimatedContainer(
-          duration: ZylvaniMotionTokens.fast,
-          curve: ZylvaniMotionTokens.easeOut,
+          duration: context.tMotion.fast,
+          curve: context.tMotion.enter,
           height: dense ? 28 : null,
           padding: EdgeInsets.symmetric(
             horizontal: dense ? 8 : spacing.s3,

@@ -1,23 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../../foundation/zylvani_reduce_motion.dart';
 import 'zylvani_theme_data.dart';
 
 /// Provides [ZylvaniThemeData] to a widget subtree and preserves it across
 /// route boundaries (dialogs, drawers, sheets, popovers) via [InheritedTheme].
 class ZylvaniTheme extends InheritedTheme {
-  const ZylvaniTheme({
-    super.key,
-    required this.data,
-    required super.child,
-  });
+  const ZylvaniTheme({super.key, required this.data, required super.child});
 
   final ZylvaniThemeData data;
 
   /// Returns the nearest [ZylvaniThemeData], falling back to the Material
   /// [ThemeData.extension] or default Mono theme matching current brightness.
   static ZylvaniThemeData of(BuildContext context) {
-    final inherited =
-        context.dependOnInheritedWidgetOfExactType<ZylvaniTheme>();
+    final inherited = context
+        .dependOnInheritedWidgetOfExactType<ZylvaniTheme>();
     if (inherited != null) return inherited.data;
 
     final theme = Theme.of(context);
@@ -31,8 +28,8 @@ class ZylvaniTheme extends InheritedTheme {
 
   /// Returns the nearest [ZylvaniThemeData] if one is mounted, or null.
   static ZylvaniThemeData? maybeOf(BuildContext context) {
-    final inherited =
-        context.dependOnInheritedWidgetOfExactType<ZylvaniTheme>();
+    final inherited = context
+        .dependOnInheritedWidgetOfExactType<ZylvaniTheme>();
     if (inherited != null) return inherited.data;
     return Theme.of(context).extension<ZylvaniThemeData>();
   }
@@ -56,13 +53,13 @@ class ZylvaniThemeDataTween extends Tween<ZylvaniThemeData> {
 
 /// Implicitly animates changes to [ZylvaniThemeData] (Mono Dark <-> Light,
 /// product presets, accent, density, radius scale) using
-/// [ZylvaniThemeData.lerp], respecting [MediaQuery.disableAnimationsOf].
+/// [ZylvaniThemeData.lerp], respecting reduced motion.
 class AnimatedZylvaniTheme extends ImplicitlyAnimatedWidget {
   const AnimatedZylvaniTheme({
     super.key,
     required this.data,
     required this.child,
-    super.curve = Curves.easeOutCubic,
+    super.curve = const Cubic(0.05, 0.7, 0.1, 1),
     super.duration = const Duration(milliseconds: 240),
     super.onEnd,
   });
@@ -113,7 +110,7 @@ class ZylvaniThemeOverride extends StatelessWidget {
     required this.child,
     this.animate = true,
     this.duration,
-    this.curve = Curves.easeOutCubic,
+    this.curve = const Cubic(0.05, 0.7, 0.1, 1),
   });
 
   final ZylvaniThemeData Function(ZylvaniThemeData current) apply;
@@ -125,7 +122,7 @@ class ZylvaniThemeOverride extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final next = apply(ZylvaniTheme.of(context));
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final reducedMotion = zylvaniReduceMotionOf(context);
     if (!animate || reducedMotion) {
       return Theme(
         data: next.toMaterialTheme(),
@@ -147,5 +144,5 @@ extension ZylvaniThemeContext on BuildContext {
 
   /// Returns [Duration.zero] when the platform requests reduced motion.
   Duration zylvaniDuration(Duration normal) =>
-      MediaQuery.disableAnimationsOf(this) ? Duration.zero : normal;
+      zylvaniReduceMotionOf(this) ? Duration.zero : normal;
 }

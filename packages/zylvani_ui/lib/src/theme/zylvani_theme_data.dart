@@ -83,7 +83,9 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
 
     final spacing = _spacingFor(config);
     final radii = _radiiFor(config.radiusScale);
-    final baseStyles = isDark ? ZylvaniTextStyles.dark : ZylvaniTextStyles.light;
+    final baseStyles = isDark
+        ? ZylvaniTextStyles.dark
+        : ZylvaniTextStyles.light;
     final styles = useGoogleFonts ? baseStyles.withGoogleFonts() : baseStyles;
     final typography = ZylvaniTypography(styles: styles);
     final motion = ZylvaniMotion.standardMotion;
@@ -124,8 +126,8 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       gutterDesktop: (gutter * 1.33).roundToDouble(),
       rowCompact: (ZylvaniSpacing.standard.rowCompact * d).roundToDouble(),
       rowDefault: (ZylvaniSpacing.standard.rowDefault * d).roundToDouble(),
-      rowComfortable:
-          (ZylvaniSpacing.standard.rowComfortable * d).roundToDouble(),
+      rowComfortable: (ZylvaniSpacing.standard.rowComfortable * d)
+          .roundToDouble(),
       controlSm: (ZylvaniLayoutTokens.controlHeightSm * d).roundToDouble(),
       controlMd: (ZylvaniLayoutTokens.controlHeightMd * d).roundToDouble(),
       controlLg: (ZylvaniLayoutTokens.controlHeightLg * d).roundToDouble(),
@@ -273,7 +275,7 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
-          animationDuration: const Duration(milliseconds: 180),
+          animationDuration: motion.base,
           splashFactory: NoSplash.splashFactory,
           overlayColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.pressed)) {
@@ -301,7 +303,7 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
-          animationDuration: const Duration(milliseconds: 180),
+          animationDuration: motion.base,
           splashFactory: NoSplash.splashFactory,
           foregroundColor: WidgetStatePropertyAll(colors.text),
           overlayColor: WidgetStateProperty.resolveWith((states) {
@@ -315,7 +317,9 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
           padding: WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: button.paddingX),
           ),
-          side: WidgetStatePropertyAll(BorderSide(color: colors.ringInteractive)),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: colors.ringInteractive),
+          ),
           shape: WidgetStatePropertyAll(
             button.radius >= 900
                 ? const StadiumBorder()
@@ -327,7 +331,7 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       ),
       textButtonTheme: TextButtonThemeData(
         style: ButtonStyle(
-          animationDuration: const Duration(milliseconds: 180),
+          animationDuration: motion.base,
           splashFactory: NoSplash.splashFactory,
           foregroundColor: WidgetStatePropertyAll(colors.text),
           overlayColor: WidgetStateProperty.resolveWith((states) {
@@ -342,7 +346,7 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       ),
       iconButtonTheme: IconButtonThemeData(
         style: ButtonStyle(
-          animationDuration: const Duration(milliseconds: 180),
+          animationDuration: motion.base,
           splashFactory: NoSplash.splashFactory,
           foregroundColor: WidgetStatePropertyAll(colors.textMuted),
           overlayColor: WidgetStateProperty.resolveWith((states) {
@@ -395,7 +399,9 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
       chipTheme: ChipThemeData(
         backgroundColor: colors.text.withValues(alpha: 0.04),
         selectedColor: Color.alphaBlend(
-          colors.text.withValues(alpha: brightness == Brightness.dark ? 0.14 : 0.10),
+          colors.text.withValues(
+            alpha: brightness == Brightness.dark ? 0.14 : 0.10,
+          ),
           colors.surface,
         ),
         side: BorderSide.none,

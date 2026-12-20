@@ -4,6 +4,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Represents an uploaded or in-progress file rendered beneath [AppFileDropzone].
 @immutable
@@ -65,7 +66,7 @@ class _AppFileDropzoneState extends State<AppFileDropzone> {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -117,72 +118,74 @@ class _AppFileDropzoneState extends State<AppFileDropzone> {
                 focused: _focused,
                 child: GestureDetector(
                   onTap: active ? widget.onPickFiles : null,
-                  child: RepaintBoundary(child: CustomPaint(
-                    foregroundPainter: _DashedRRectPainter(
-                      radius: ZylvaniPrimitiveRadius.card,
-                      color: dashColor,
-                      strokeWidth: 1.25,
-                      dashLength: 6,
-                      gapLength: 5,
-                    ),
-                    child: AnimatedContainer(
-                      duration: duration,
-                      curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 28,
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      foregroundPainter: _DashedRRectPainter(
+                        radius: ZylvaniPrimitiveRadius.card,
+                        color: dashColor,
+                        strokeWidth: 1.25,
+                        dashLength: 6,
+                        gapLength: 5,
                       ),
-                      decoration: BoxDecoration(
-                        color: fillColor,
-                        borderRadius: BorderRadius.circular(
-                          ZylvaniPrimitiveRadius.card,
+                      child: AnimatedContainer(
+                        duration: duration,
+                        curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 28,
+                        ),
+                        decoration: BoxDecoration(
+                          color: fillColor,
+                          borderRadius: BorderRadius.circular(
+                            ZylvaniPrimitiveRadius.card,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AnimatedContainer(
+                              duration: duration,
+                              curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: _hovered
+                                    ? colors.accent.withValues(
+                                        alpha: isDark ? 0.16 : 0.12,
+                                      )
+                                    : colors.raised,
+                              ),
+                              child: Icon(
+                                widget.icon,
+                                size: 20,
+                                color: _hovered
+                                    ? colors.accent
+                                    : colors.textMuted,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              widget.title,
+                              textAlign: TextAlign.center,
+                              style: type.body.copyWith(
+                                color: active ? colors.text : colors.textSubtle,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              widget.subtitle,
+                              textAlign: TextAlign.center,
+                              style: type.caption.copyWith(
+                                color: colors.textSubtle,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AnimatedContainer(
-                            duration: duration,
-                            curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _hovered
-                                  ? colors.accent.withValues(
-                                      alpha: isDark ? 0.16 : 0.12,
-                                    )
-                                  : colors.raised,
-                            ),
-                            child: Icon(
-                              widget.icon,
-                              size: 20,
-                              color: _hovered
-                                  ? colors.accent
-                                  : colors.textMuted,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            widget.title,
-                            textAlign: TextAlign.center,
-                            style: type.body.copyWith(
-                              color: active ? colors.text : colors.textSubtle,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            widget.subtitle,
-                            textAlign: TextAlign.center,
-                            style: type.caption.copyWith(
-                              color: colors.textSubtle,
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
-                  )),
+                  ),
                 ),
               ),
             ),
@@ -295,7 +298,9 @@ class _UploadedFileRow extends StatelessWidget {
             if (uploading) ...[
               const SizedBox(height: 8),
               ClipRRect(
-                borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+                borderRadius: BorderRadius.circular(
+                  ZylvaniPrimitiveRadius.pill,
+                ),
                 child: LinearProgressIndicator(
                   value: file.progress!.clamp(0.0, 1.0),
                   minHeight: 4,
@@ -333,7 +338,7 @@ class _DropzoneIconButtonState extends State<_DropzoneIconButton> {
   @override
   Widget build(BuildContext context) {
     final colors = ZylvaniTheme.of(context).colors;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 

@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Full-pill pagination bar with previous/next icon buttons, borderless tonal
 /// active page pill, smart ellipsis truncation, and `:focus-visible` ring.
@@ -131,11 +132,13 @@ class _PagePillButtonState extends State<_PagePillButton> {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final stateDuration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
-    final pressDuration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.instant;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final stateDuration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
+    final pressDuration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.instant;
 
     final activeBg = Color.alphaBlend(
       colors.text.withValues(alpha: isDark ? 0.12 : 0.09),
@@ -146,14 +149,14 @@ class _PagePillButtonState extends State<_PagePillButton> {
     final bg = widget.selected
         ? activeBg
         : _hovered && widget.enabled
-            ? hoverBg
-            : Colors.transparent;
+        ? hoverBg
+        : Colors.transparent;
 
     final fg = !widget.enabled
         ? colors.textSubtle
         : widget.selected
-            ? colors.text
-            : colors.textMuted;
+        ? colors.text
+        : colors.textMuted;
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier,

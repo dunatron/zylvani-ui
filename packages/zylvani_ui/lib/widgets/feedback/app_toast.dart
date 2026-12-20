@@ -6,6 +6,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Semantic tone for [AppToast] notifications.
 enum AppToastTone { neutral, info, success, warning, danger }
@@ -61,9 +62,15 @@ class AppToast extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final (accent, icon) = switch (tone) {
-      AppToastTone.neutral => (colors.textMuted, Icons.notifications_none_rounded),
+      AppToastTone.neutral => (
+        colors.textMuted,
+        Icons.notifications_none_rounded,
+      ),
       AppToastTone.info => (colors.info, Icons.info_outline_rounded),
-      AppToastTone.success => (colors.success, Icons.check_circle_outline_rounded),
+      AppToastTone.success => (
+        colors.success,
+        Icons.check_circle_outline_rounded,
+      ),
       AppToastTone.warning => (colors.warn, Icons.warning_amber_rounded),
       AppToastTone.danger => (colors.error, Icons.error_outline_rounded),
     };
@@ -173,7 +180,7 @@ class _ToastDismissButtonState extends State<_ToastDismissButton> {
   @override
   Widget build(BuildContext context) {
     final colors = ZylvaniTheme.of(context).colors;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -251,7 +258,7 @@ class _ToastActionPillState extends State<_ToastActionPill> {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -286,7 +293,9 @@ class _ToastActionPillState extends State<_ToastActionPill> {
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
               decoration: BoxDecoration(
                 color: _hovered ? colors.hoverOverlay : colors.surface,
-                borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+                borderRadius: BorderRadius.circular(
+                  ZylvaniPrimitiveRadius.pill,
+                ),
               ),
               child: Text(
                 widget.label,
@@ -306,11 +315,7 @@ class _ToastActionPillState extends State<_ToastActionPill> {
 
 /// Renders a bottom-right vertical stack of [AppToastData] notifications.
 class AppToastStack extends StatelessWidget {
-  const AppToastStack({
-    super.key,
-    required this.toasts,
-    this.onDismiss,
-  });
+  const AppToastStack({super.key, required this.toasts, this.onDismiss});
 
   final List<AppToastData> toasts;
   final ValueChanged<String>? onDismiss;
@@ -466,7 +471,7 @@ class _FloatingToastHostState extends State<_FloatingToastHost>
     if (_dismissing || !mounted) return;
     _dismissing = true;
     _timer?.cancel();
-    final disableAnim = MediaQuery.disableAnimationsOf(context);
+    final disableAnim = zylvaniReduceMotionOf(context);
     if (!disableAnim) {
       await _anim.reverse();
     }

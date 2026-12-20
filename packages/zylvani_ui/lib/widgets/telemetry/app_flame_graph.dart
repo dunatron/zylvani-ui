@@ -9,6 +9,7 @@ import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../buttons/zylvani_interactive_surface.dart';
 import 'lttb_downsample.dart';
+import '../dataviz/app_chart_state.dart';
 
 /// Orientation for [AppFlameGraph].
 enum ZylvaniFlameOrientation {
@@ -73,6 +74,11 @@ class AppFlameGraph extends StatefulWidget {
     this.valueFormatter,
     this.onZoomChanged,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final ZylvaniFlameNode root;
@@ -85,6 +91,23 @@ class AppFlameGraph extends StatefulWidget {
   final String Function(double value)? valueFormatter;
   final ValueChanged<ZylvaniFlameNode>? onZoomChanged;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppFlameGraph> createState() => _AppFlameGraphState();
@@ -145,13 +168,7 @@ class _AppFlameGraphState extends State<AppFlameGraph> {
       List<ZylvaniFlameNode> path,
     ) {
       frames.add(
-        _FlameRect(
-          node: node,
-          depth: depth,
-          x0: x0,
-          x1: x0 + span,
-          path: path,
-        ),
+        _FlameRect(node: node, depth: depth, x0: x0, x1: x0 + span, path: path),
       );
       if (node.children.isEmpty) return;
       var cursor = x0;
@@ -172,11 +189,7 @@ class _AppFlameGraphState extends State<AppFlameGraph> {
     return frames;
   }
 
-  _FlameRect? _hitTest(
-    Offset localPos,
-    Size size,
-    List<_FlameRect> frames,
-  ) {
+  _FlameRect? _hitTest(Offset localPos, Size size, List<_FlameRect> frames) {
     final rowH = widget.rowHeight;
     for (final f in frames) {
       final y = _orientation == ZylvaniFlameOrientation.icicle
@@ -210,6 +223,16 @@ class _AppFlameGraphState extends State<AppFlameGraph> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.root.children.isEmpty && widget.root.totalValue <= 0,
+      height: widget.height,
+      emptyTitle: widget.emptyTitle ?? 'No frames',
+      emptyBody: widget.emptyBody ?? 'No profile samples in this window.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -256,46 +279,58 @@ class _AppFlameGraphState extends State<AppFlameGraph> {
                 padding: const EdgeInsets.all(10),
                 child: SizedBox(
                   height: canvasHeight,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final size = Size(constraints.maxWidth, canvasHeight);
-                      return MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        onHover: (e) {
-                          final hit = _hitTest(e.localPosition, size, frames);
-                          if (hit?.node.id != _hoveredNode?.id) {
-                            setState(() => _hoveredNode = hit?.node);
-                          }
-                        },
-                        onExit: (_) => setState(() => _hoveredNode = null),
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTapUp: (d) {
-                            _focusNode.requestFocus();
-                            final hit = _hitTest(d.localPosition, size, frames);
-                            if (hit != null) {
-                              _zoomToPath(hit.path);
-                            }
-                          },
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              key: const ValueKey<String>('zylvani.telemetry.flame_graph.canvas'),
-                              size: size,
-                              painter: _FlameGraphPainter(
-                                frames: frames,
-                                orientation: _orientation,
-                                rowHeight: widget.rowHeight,
-                                searchQuery: query,
-                                hoveredId: _hoveredNode?.id,
-                                colors: colors,
-                                typography: type,
+                  child:
+                      placeholder ??
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final size = Size(constraints.maxWidth, canvasHeight);
+                          return MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            onHover: (e) {
+                              final hit = _hitTest(
+                                e.localPosition,
+                                size,
+                                frames,
+                              );
+                              if (hit?.node.id != _hoveredNode?.id) {
+                                setState(() => _hoveredNode = hit?.node);
+                              }
+                            },
+                            onExit: (_) => setState(() => _hoveredNode = null),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTapUp: (d) {
+                                _focusNode.requestFocus();
+                                final hit = _hitTest(
+                                  d.localPosition,
+                                  size,
+                                  frames,
+                                );
+                                if (hit != null) {
+                                  _zoomToPath(hit.path);
+                                }
+                              },
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  key: const ValueKey<String>(
+                                    'zylvani.telemetry.flame_graph.canvas',
+                                  ),
+                                  size: size,
+                                  painter: _FlameGraphPainter(
+                                    frames: frames,
+                                    orientation: _orientation,
+                                    rowHeight: widget.rowHeight,
+                                    searchQuery: query,
+                                    hoveredId: _hoveredNode?.id,
+                                    colors: colors,
+                                    typography: type,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                          );
+                        },
+                      ),
                 ),
               ),
               _buildReadout(colors, type),
@@ -330,12 +365,20 @@ class _AppFlameGraphState extends State<AppFlameGraph> {
                 ),
               for (var i = 0; i < _zoomPath.length; i++) ...[
                 if (i > 0)
-                  Text('/', style: type.caption.copyWith(color: colors.textSubtle)),
+                  Text(
+                    '/',
+                    style: type.caption.copyWith(color: colors.textSubtle),
+                  ),
                 ZylvaniInteractiveSurface(
                   onTap: () => _zoomToPath(_zoomPath.sublist(0, i + 1)),
-                  borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.xs),
+                  borderRadius: BorderRadius.circular(
+                    ZylvaniPrimitiveRadius.xs,
+                  ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 2,
+                    ),
                     child: Text(
                       _zoomPath[i].label,
                       style: type.caption.copyWith(
@@ -363,12 +406,19 @@ class _AppFlameGraphState extends State<AppFlameGraph> {
                       ? ZylvaniFlameOrientation.flame
                       : ZylvaniFlameOrientation.icicle;
                 }),
-                borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+                borderRadius: BorderRadius.circular(
+                  ZylvaniPrimitiveRadius.pill,
+                ),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: colors.raised,
-                    borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+                    borderRadius: BorderRadius.circular(
+                      ZylvaniPrimitiveRadius.pill,
+                    ),
                     border: Border.all(color: colors.borderSubtle),
                   ),
                   child: Text(
@@ -382,12 +432,19 @@ class _AppFlameGraphState extends State<AppFlameGraph> {
               if (_isZoomed)
                 ZylvaniInteractiveSurface(
                   onTap: _resetZoom,
-                  borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+                  borderRadius: BorderRadius.circular(
+                    ZylvaniPrimitiveRadius.pill,
+                  ),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.accent.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+                      borderRadius: BorderRadius.circular(
+                        ZylvaniPrimitiveRadius.pill,
+                      ),
                       border: Border.all(color: colors.accent),
                     ),
                     child: Text(
@@ -526,7 +583,8 @@ class _FlameGraphPainter extends CustomPainter {
       final rect = Rect.fromLTWH(left, top + 1, width, rowHeight - 2.5);
       final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(3));
 
-      final matches = !hasSearch ||
+      final matches =
+          !hasSearch ||
           f.node.label.toLowerCase().contains(searchQuery) ||
           (f.node.category?.toLowerCase().contains(searchQuery) ?? false);
 
@@ -535,8 +593,8 @@ class _FlameGraphPainter extends CustomPainter {
       final fillAlpha = !matches
           ? 0.22
           : isHovered
-              ? 0.96
-              : 0.82;
+          ? 0.96
+          : 0.82;
 
       canvas.drawRRect(
         rrect,

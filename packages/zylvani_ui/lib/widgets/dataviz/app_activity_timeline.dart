@@ -6,6 +6,7 @@ import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../badges/app_avatar.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import 'app_chart_state.dart';
 
 /// Semantic tone for an [AppTimelineEntry] status node.
 enum AppTimelineTone { neutral, info, success, warning, danger, accent }
@@ -47,6 +48,11 @@ class AppActivityTimeline extends StatelessWidget {
     required this.entries,
     this.breadcrumbMode = false,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<AppTimelineEntry> entries;
@@ -57,8 +63,42 @@ class AppActivityTimeline extends StatelessWidget {
 
   final String? semanticsIdentifier;
 
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
+
   @override
   Widget build(BuildContext context) {
+    // One reserved row keeps an empty timeline the same height as a
+    // single-entry ready timeline. Extra entries grow the ready chart.
+    final layoutEntries = entries.isEmpty
+        ? const [
+            AppTimelineEntry(id: 'reserve', title: 'Event', timestamp: '00:00'),
+          ]
+        : entries;
+    final placeholder = AppChartStateView.maybe(
+      loading: loading,
+      error: error,
+      empty: entries.isEmpty,
+      height: 72,
+      emptyTitle: emptyTitle ?? 'No activity',
+      emptyBody: emptyBody ?? 'Events will appear here as they happen.',
+      onRetry: onRetry,
+      semanticsIdentifier: semanticsIdentifier,
+    );
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -78,28 +118,54 @@ class AppActivityTimeline extends StatelessWidget {
       label: 'Activity timeline',
       container: true,
       explicitChildNodes: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < entries.length; i++)
-            breadcrumbMode
-                ? _BreadcrumbRow(
-                    entry: entries[i],
-                    nodeColor: toneColor(entries[i].tone),
-                    colors: colors,
-                    type: type,
-                  )
-                : _TimelineRow(
-                    entry: entries[i],
-                    nodeColor: toneColor(entries[i].tone),
-                    isLast: i == entries.length - 1,
-                    colors: colors,
-                    type: type,
-                    isDark: isDark,
-                  ),
-        ],
-      ),
+      child: placeholder != null
+          ? AppChartStateView.holdSize(
+              ready: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < layoutEntries.length; i++)
+                    breadcrumbMode
+                        ? _BreadcrumbRow(
+                            entry: layoutEntries[i],
+                            nodeColor: toneColor(layoutEntries[i].tone),
+                            colors: colors,
+                            type: type,
+                          )
+                        : _TimelineRow(
+                            entry: layoutEntries[i],
+                            nodeColor: toneColor(layoutEntries[i].tone),
+                            isLast: i == layoutEntries.length - 1,
+                            colors: colors,
+                            type: type,
+                            isDark: isDark,
+                          ),
+                ],
+              ),
+              placeholder: placeholder,
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < entries.length; i++)
+                  breadcrumbMode
+                      ? _BreadcrumbRow(
+                          entry: entries[i],
+                          nodeColor: toneColor(entries[i].tone),
+                          colors: colors,
+                          type: type,
+                        )
+                      : _TimelineRow(
+                          entry: entries[i],
+                          nodeColor: toneColor(entries[i].tone),
+                          isLast: i == entries.length - 1,
+                          colors: colors,
+                          type: type,
+                          isDark: isDark,
+                        ),
+              ],
+            ),
     );
   }
 }
@@ -205,14 +271,16 @@ class _TimelineRow extends StatelessWidget {
                         const SizedBox(width: 10),
                         Flexible(
                           child: Text(
-                          entry.timestamp,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: type.caption.copyWith(
-                            color: colors.textSubtle,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                            entry.timestamp,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: type.caption.copyWith(
+                              color: colors.textSubtle,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                           ),
-                        ),
                         ),
                       ],
                     ),
@@ -315,7 +383,9 @@ class _BreadcrumbRowState extends State<_BreadcrumbRow> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ZylvaniInteractiveSurface(
-              onTap: hasDetails ? () => setState(() => _expanded = !_expanded) : null,
+              onTap: hasDetails
+                  ? () => setState(() => _expanded = !_expanded)
+                  : null,
               restingColor: Colors.transparent,
               hoverColor: colors.hoverOverlay,
               restingBorderColor: Colors.transparent,
@@ -328,40 +398,40 @@ class _BreadcrumbRowState extends State<_BreadcrumbRow> {
                 children: [
                   Flexible(
                     child: Text(
-                    entry.timestamp,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.mono.copyWith(
-                      fontSize: 11,
-                      color: colors.textSubtle,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                      entry.timestamp,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.mono.copyWith(
+                        fontSize: 11,
+                        color: colors.textSubtle,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
-                  ),
                   ),
                   const SizedBox(width: ZylvaniPrimitiveSpace.s2),
                   Flexible(
                     child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: widget.nodeColor.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.xs,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: widget.nodeColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.xs,
+                        ),
+                      ),
+                      child: Text(
+                        category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.mono.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: widget.nodeColor,
+                        ),
                       ),
                     ),
-                    child: Text(
-                      category,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.mono.copyWith(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: widget.nodeColor,
-                      ),
-                    ),
-                  ),
                   ),
                   const SizedBox(width: ZylvaniPrimitiveSpace.s2),
                   Expanded(

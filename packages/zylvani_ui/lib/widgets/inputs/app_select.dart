@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Option item for [AppSelect].
 class AppSelectOption<T> {
@@ -124,7 +125,7 @@ class _AppSelectState<T> extends State<AppSelect<T>>
       _activeIndex = selectedIdx >= 0 ? selectedIdx : firstEnabled;
     });
     _portalController.show();
-    final reduced = MediaQuery.disableAnimationsOf(context);
+    final reduced = zylvaniReduceMotionOf(context);
     if (reduced) {
       _animController.value = 1.0;
     } else {
@@ -139,7 +140,7 @@ class _AppSelectState<T> extends State<AppSelect<T>>
 
   void _close() {
     if (!_isOpen) return;
-    final reduced = MediaQuery.disableAnimationsOf(context);
+    final reduced = zylvaniReduceMotionOf(context);
     setState(() {
       _isOpen = false;
       _activeIndex = -1;
@@ -198,9 +199,8 @@ class _AppSelectState<T> extends State<AppSelect<T>>
     }
     if (key == LogicalKeyboardKey.arrowUp) {
       final pos = enabledIndices.indexOf(_activeIndex);
-      final next = enabledIndices[
-        pos <= 0 ? enabledIndices.length - 1 : pos - 1
-      ];
+      final next =
+          enabledIndices[pos <= 0 ? enabledIndices.length - 1 : pos - 1];
       setState(() => _activeIndex = next);
       return KeyEventResult.handled;
     }
@@ -232,9 +232,10 @@ class _AppSelectState<T> extends State<AppSelect<T>>
     final input = theme.input;
     final radii = theme.radii;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
 
     final selectedOption = widget.options
         .where((o) => o.value == widget.value)
@@ -243,21 +244,23 @@ class _AppSelectState<T> extends State<AppSelect<T>>
     final filtered = _query.trim().isEmpty
         ? widget.options
         : widget.options
-            .where(
-              (o) =>
-                  o.label.toLowerCase().contains(_query.trim().toLowerCase()) ||
-                  (o.subtitle?.toLowerCase().contains(
-                        _query.trim().toLowerCase(),
-                      ) ??
-                      false),
-            )
-            .toList();
+              .where(
+                (o) =>
+                    o.label.toLowerCase().contains(
+                      _query.trim().toLowerCase(),
+                    ) ||
+                    (o.subtitle?.toLowerCase().contains(
+                          _query.trim().toLowerCase(),
+                        ) ??
+                        false),
+              )
+              .toList();
 
     final borderColor = _isOpen
         ? input.focusedBorderColor
         : _hovered && widget.enabled
-            ? colors.borderStrong
-            : input.borderColor;
+        ? colors.borderStrong
+        : input.borderColor;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,96 +308,102 @@ class _AppSelectState<T> extends State<AppSelect<T>>
                             scale: _scaleAnim,
                             alignment: Alignment.topCenter,
                             child: Material(
-                        color: Colors.transparent,
-                        child: Container(
-                          width: _triggerWidth.clamp(200.0, 420.0),
-                          constraints: const BoxConstraints(maxHeight: 280),
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: colors.surface,
-                            borderRadius: BorderRadius.circular(radii.md),
-                            border: Border.all(color: colors.borderStrong),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (widget.searchable) ...[
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 6),
-                                  child: TextField(
-                                    controller: _searchController,
-                                    autofocus: true,
-                                    onChanged: (v) => setState(() {
-                                      _query = v;
-                                      _activeIndex = _filteredOptions.indexWhere(
-                                        (o) => o.enabled,
-                                      );
-                                    }),
-                                    style: type.body.copyWith(
-                                      color: colors.text,
-                                    ),
-                                    decoration: InputDecoration(
-                                      isDense: true,
-                                      hintText: widget.searchHint,
-                                      prefixIcon: Icon(
-                                        Icons.search,
-                                        size: 16,
-                                        color: colors.textMuted,
-                                      ),
-                                      prefixIconConstraints:
-                                          const BoxConstraints(
-                                            minWidth: 32,
-                                            minHeight: 32,
-                                          ),
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 8,
-                                          ),
-                                    ),
+                              color: Colors.transparent,
+                              child: Container(
+                                width: _triggerWidth.clamp(200.0, 420.0),
+                                constraints: const BoxConstraints(
+                                  maxHeight: 280,
+                                ),
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: colors.surface,
+                                  borderRadius: BorderRadius.circular(radii.md),
+                                  border: Border.all(
+                                    color: colors.borderStrong,
                                   ),
                                 ),
-                              ],
-                              Flexible(
-                                child: filtered.isEmpty
-                                    ? Padding(
-                                        padding: const EdgeInsets.all(12),
-                                        child: Text(
-                                          'No matching options',
-                                          style: type.caption.copyWith(
-                                            color: colors.textMuted,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (widget.searchable) ...[
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 6,
+                                        ),
+                                        child: TextField(
+                                          controller: _searchController,
+                                          autofocus: true,
+                                          onChanged: (v) => setState(() {
+                                            _query = v;
+                                            _activeIndex = _filteredOptions
+                                                .indexWhere((o) => o.enabled);
+                                          }),
+                                          style: type.body.copyWith(
+                                            color: colors.text,
+                                          ),
+                                          decoration: InputDecoration(
+                                            isDense: true,
+                                            hintText: widget.searchHint,
+                                            prefixIcon: Icon(
+                                              Icons.search,
+                                              size: 16,
+                                              color: colors.textMuted,
+                                            ),
+                                            prefixIconConstraints:
+                                                const BoxConstraints(
+                                                  minWidth: 32,
+                                                  minHeight: 32,
+                                                ),
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                  horizontal: 10,
+                                                  vertical: 8,
+                                                ),
                                           ),
                                         ),
-                                      )
-                                    : ListView.separated(
-                                        shrinkWrap: true,
-                                        padding: EdgeInsets.zero,
-                                        itemCount: filtered.length,
-                                        separatorBuilder: (_, _) =>
-                                            const SizedBox(height: 2),
-                                        itemBuilder: (_, idx) {
-                                          final opt = filtered[idx];
-                                          final selected =
-                                              opt.value == widget.value;
-                                          return _SelectOptionRow<T>(
-                                            option: opt,
-                                            selected: selected,
-                                            highlighted: idx == _activeIndex,
-                                            isDark: isDark,
-                                            onTap: () => _select(opt),
-                                          );
-                                        },
                                       ),
+                                    ],
+                                    Flexible(
+                                      child: filtered.isEmpty
+                                          ? Padding(
+                                              padding: const EdgeInsets.all(12),
+                                              child: Text(
+                                                'No matching options',
+                                                style: type.caption.copyWith(
+                                                  color: colors.textMuted,
+                                                ),
+                                              ),
+                                            )
+                                          : ListView.separated(
+                                              shrinkWrap: true,
+                                              padding: EdgeInsets.zero,
+                                              itemCount: filtered.length,
+                                              separatorBuilder: (_, _) =>
+                                                  const SizedBox(height: 2),
+                                              itemBuilder: (_, idx) {
+                                                final opt = filtered[idx];
+                                                final selected =
+                                                    opt.value == widget.value;
+                                                return _SelectOptionRow<T>(
+                                                  option: opt,
+                                                  selected: selected,
+                                                  highlighted:
+                                                      idx == _activeIndex,
+                                                  isDark: isDark,
+                                                  onTap: () => _select(opt),
+                                                );
+                                              },
+                                            ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                ),
-                ),
                 ),
               ],
             );
@@ -529,23 +538,22 @@ class _SelectOptionRowState<T> extends State<_SelectOptionRow<T>> {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
 
     final activeBg = Color.alphaBlend(
       colors.text.withValues(alpha: widget.isDark ? 0.12 : 0.09),
       colors.surface,
     );
-    final hoverBg = colors.text.withValues(
-      alpha: widget.isDark ? 0.06 : 0.05,
-    );
+    final hoverBg = colors.text.withValues(alpha: widget.isDark ? 0.06 : 0.05);
 
     final bg = widget.selected
         ? activeBg
         : _hovered && widget.option.enabled
-            ? hoverBg
-            : Colors.transparent;
+        ? hoverBg
+        : Colors.transparent;
 
     return Semantics(
       button: true,
@@ -553,61 +561,65 @@ class _SelectOptionRowState<T> extends State<_SelectOptionRow<T>> {
       selected: widget.selected,
       label: widget.option.label,
       child: MouseRegion(
-      cursor: widget.option.enabled
-          ? SystemMouseCursors.click
-          : SystemMouseCursors.basic,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.option.enabled ? widget.onTap : null,
-        child: AnimatedContainer(
-          duration: duration,
-          curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(theme.radii.full),
-          ),
-          child: Row(
-            children: [
-              if (widget.option.icon != null) ...[
-                Icon(
-                  widget.option.icon,
-                  size: 16,
-                  color: widget.selected ? colors.text : colors.textMuted,
-                ),
-                const SizedBox(width: 8),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      widget.option.label,
-                      style: type.labelSm.copyWith(
-                        color: widget.option.enabled
-                            ? (widget.selected ? colors.text : colors.textMuted)
-                            : colors.textSubtle,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    if (widget.option.subtitle != null)
+        cursor: widget.option.enabled
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.option.enabled ? widget.onTap : null,
+          child: AnimatedContainer(
+            duration: duration,
+            curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(theme.radii.full),
+            ),
+            child: Row(
+              children: [
+                if (widget.option.icon != null) ...[
+                  Icon(
+                    widget.option.icon,
+                    size: 16,
+                    color: widget.selected ? colors.text : colors.textMuted,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       Text(
-                        widget.option.subtitle!,
-                        style: type.caption.copyWith(color: colors.textSubtle),
+                        widget.option.label,
+                        style: type.labelSm.copyWith(
+                          color: widget.option.enabled
+                              ? (widget.selected
+                                    ? colors.text
+                                    : colors.textMuted)
+                              : colors.textSubtle,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                  ],
+                      if (widget.option.subtitle != null)
+                        Text(
+                          widget.option.subtitle!,
+                          style: type.caption.copyWith(
+                            color: colors.textSubtle,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              if (widget.selected)
-                Icon(Icons.check_rounded, size: 16, color: colors.text),
-            ],
+                if (widget.selected)
+                  Icon(Icons.check_rounded, size: 16, color: colors.text),
+              ],
+            ),
           ),
         ),
       ),
-    ),
     );
   }
 }

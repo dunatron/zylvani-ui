@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Item definition for [AppAccordion].
 class AppAccordionItem {
@@ -123,7 +124,8 @@ class _AppAccordionState extends State<AppAccordion> {
               onMoveHeader: (delta) => _focusHeader(i + delta),
               onFocusFirst: () => _focusHeader(0),
               onFocusLast: () => _focusHeader(widget.items.length - 1),
-              semanticsIdentifier: widget.items[i].semanticsIdentifier ??
+              semanticsIdentifier:
+                  widget.items[i].semanticsIdentifier ??
                   (widget.semanticsIdentifier != null
                       ? '${widget.semanticsIdentifier}-$i'
                       : null),
@@ -169,11 +171,13 @@ class _AccordionPanelState extends State<_AccordionPanel> {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final stateDuration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
-    final sizeDuration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.normal;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final stateDuration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
+    final sizeDuration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.normal;
 
     final headerHover = colors.text.withValues(alpha: isDark ? 0.05 : 0.04);
 
@@ -227,68 +231,68 @@ class _AccordionPanelState extends State<_AccordionPanel> {
                     }
                     return KeyEventResult.ignored;
                   },
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  onEnter: (_) => setState(() => _hovered = true),
-                  onExit: (_) => setState(() => _hovered = false),
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: widget.onToggle,
-                    child: AnimatedContainer(
-                      duration: stateDuration,
-                      curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-                      color: _hovered ? headerHover : Colors.transparent,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      child: Row(
-                        children: [
-                          if (widget.item.leading != null) ...[
-                            widget.item.leading!,
-                            const SizedBox(width: 10),
-                          ],
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  widget.item.title,
-                                  style: type.label.copyWith(
-                                    color: colors.text,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                if (widget.item.subtitle != null)
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    onEnter: (_) => setState(() => _hovered = true),
+                    onExit: (_) => setState(() => _hovered = false),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: widget.onToggle,
+                      child: AnimatedContainer(
+                        duration: stateDuration,
+                        curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                        color: _hovered ? headerHover : Colors.transparent,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            if (widget.item.leading != null) ...[
+                              widget.item.leading!,
+                              const SizedBox(width: 10),
+                            ],
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
                                   Text(
-                                    widget.item.subtitle!,
-                                    style: type.caption.copyWith(
-                                      color: colors.textMuted,
+                                    widget.item.title,
+                                    style: type.label.copyWith(
+                                      color: colors.text,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
-                              ],
+                                  if (widget.item.subtitle != null)
+                                    Text(
+                                      widget.item.subtitle!,
+                                      style: type.caption.copyWith(
+                                        color: colors.textMuted,
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          AnimatedRotation(
-                            turns: widget.expanded ? 0.5 : 0.0,
-                            duration: sizeDuration,
-                            curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-                            child: Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              size: 18,
-                              color: colors.textMuted,
+                            const SizedBox(width: 8),
+                            AnimatedRotation(
+                              turns: widget.expanded ? 0.5 : 0.0,
+                              duration: sizeDuration,
+                              curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                              child: Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 18,
+                                color: colors.textMuted,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
           ),
           AnimatedSize(
             duration: sizeDuration,

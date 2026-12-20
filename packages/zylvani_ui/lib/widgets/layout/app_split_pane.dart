@@ -7,6 +7,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Controls which edge of a pane stays anchored when the pane shrinks below
 /// [AppSplitPaneItem.minContentExtent] and stops resizing its inner content.
@@ -155,12 +156,13 @@ class AppSplitPaneController extends ChangeNotifier {
     if (index < 0 || index >= _fractions.length || _fractions.length < 2) {
       return;
     }
-    final desired = (targetFraction ??
-            _savedOpenFractions[index] ??
-            (_initialFractions.length == _fractions.length
-                ? _initialFractions[index]
-                : 1.0 / _fractions.length))
-        .clamp(0.12, 0.75);
+    final desired =
+        (targetFraction ??
+                _savedOpenFractions[index] ??
+                (_initialFractions.length == _fractions.length
+                    ? _initialFractions[index]
+                    : 1.0 / _fractions.length))
+            .clamp(0.12, 0.75);
 
     if (_fractions[index] >= desired - 1e-3) return;
 
@@ -282,7 +284,10 @@ class AppSplitPane extends StatefulWidget {
     this.collapseSnapThreshold = 28.0,
     this.onFractionsChanged,
     this.semanticsIdentifier,
-  }) : assert(panes.length >= 2, 'AppSplitPane.multi requires at least 2 panes'),
+  }) : assert(
+         panes.length >= 2,
+         'AppSplitPane.multi requires at least 2 panes',
+       ),
        _legacyTwoPane = false,
        _legacyMinRatio = 0.0,
        _legacyMaxRatio = 1.0;
@@ -360,10 +365,7 @@ class _AppSplitPaneState extends State<AppSplitPane>
         ? (remaining > 1e-4 ? remaining / unspecifiedCount : 1.0 / count)
         : 0.0;
 
-    final raw = List<double>.generate(
-      count,
-      (i) => specified[i] ?? fillValue,
-    );
+    final raw = List<double>.generate(count, (i) => specified[i] ?? fillValue);
     return AppSplitPaneController._normalizeStatic(raw);
   }
 
@@ -408,8 +410,7 @@ class _AppSplitPaneState extends State<AppSplitPane>
 
   void _onControllerChanged() {
     final target = _controller.fractions;
-    final reduceMotion =
-        mounted && MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = mounted && zylvaniReduceMotionOf(context);
 
     if (!_controller.shouldAnimateNext ||
         reduceMotion ||
@@ -446,7 +447,9 @@ class _AppSplitPaneState extends State<AppSplitPane>
 
   double _minAllowedFraction(int index, double availableExtent) {
     if (widget._legacyTwoPane) {
-      return index == 0 ? widget._legacyMinRatio : (1.0 - widget._legacyMaxRatio);
+      return index == 0
+          ? widget._legacyMinRatio
+          : (1.0 - widget._legacyMaxRatio);
     }
     final pane = widget.panes[index];
     if (pane.collapsible) return 0.0;
@@ -674,9 +677,7 @@ class _AppSplitPaneState extends State<AppSplitPane>
             begin: isLeadingAnchor
                 ? Alignment.centerRight
                 : Alignment.centerLeft,
-            end: isLeadingAnchor
-                ? Alignment.centerLeft
-                : Alignment.centerRight,
+            end: isLeadingAnchor ? Alignment.centerLeft : Alignment.centerRight,
             colors: [
               colors.bg.withValues(alpha: occlusion * 0.58),
               colors.bg.withValues(alpha: 0.0),
@@ -686,9 +687,7 @@ class _AppSplitPaneState extends State<AppSplitPane>
             begin: isLeadingAnchor
                 ? Alignment.bottomCenter
                 : Alignment.topCenter,
-            end: isLeadingAnchor
-                ? Alignment.topCenter
-                : Alignment.bottomCenter,
+            end: isLeadingAnchor ? Alignment.topCenter : Alignment.bottomCenter,
             colors: [
               colors.bg.withValues(alpha: occlusion * 0.58),
               colors.bg.withValues(alpha: 0.0),
@@ -701,40 +700,40 @@ class _AppSplitPaneState extends State<AppSplitPane>
         width: isHorizontal ? slotExtent : null,
         height: isHorizontal ? null : slotExtent,
         child: ClipRect(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            RepaintBoundary(
-              child: OverflowBox(
-                alignment: alignment,
-                minWidth: isHorizontal ? minContent : null,
-                maxWidth: isHorizontal ? minContent : null,
-                minHeight: isHorizontal ? null : minContent,
-                maxHeight: isHorizontal ? null : minContent,
-                child: item.child,
-              ),
-            ),
-            IgnorePointer(
-              child: ColoredBox(
-                color: colors.bg.withValues(alpha: occlusion * 0.36),
-              ),
-            ),
-            Positioned(
-              left: isHorizontal && !isLeadingAnchor ? 0 : null,
-              right: isHorizontal && isLeadingAnchor ? 0 : null,
-              top: !isHorizontal && !isLeadingAnchor ? 0 : null,
-              bottom: !isHorizontal && isLeadingAnchor ? 0 : null,
-              width: isHorizontal ? shadowExtent : null,
-              height: isHorizontal ? null : shadowExtent,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(gradient: shadowGradient),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              RepaintBoundary(
+                child: OverflowBox(
+                  alignment: alignment,
+                  minWidth: isHorizontal ? minContent : null,
+                  maxWidth: isHorizontal ? minContent : null,
+                  minHeight: isHorizontal ? null : minContent,
+                  maxHeight: isHorizontal ? null : minContent,
+                  child: item.child,
                 ),
               ),
-            ),
-          ],
+              IgnorePointer(
+                child: ColoredBox(
+                  color: colors.bg.withValues(alpha: occlusion * 0.36),
+                ),
+              ),
+              Positioned(
+                left: isHorizontal && !isLeadingAnchor ? 0 : null,
+                right: isHorizontal && isLeadingAnchor ? 0 : null,
+                top: !isHorizontal && !isLeadingAnchor ? 0 : null,
+                bottom: !isHorizontal && isLeadingAnchor ? 0 : null,
+                width: isHorizontal ? shadowExtent : null,
+                height: isHorizontal ? null : shadowExtent,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(gradient: shadowGradient),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -747,7 +746,7 @@ class _AppSplitPaneState extends State<AppSplitPane>
   }) {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -758,8 +757,7 @@ class _AppSplitPaneState extends State<AppSplitPane>
     final leftCollapsed =
         !widget._legacyTwoPane && _displayedFractions[dividerIndex] <= 1e-4;
     final rightCollapsed =
-        !widget._legacyTwoPane &&
-        _displayedFractions[dividerIndex + 1] <= 1e-4;
+        !widget._legacyTwoPane && _displayedFractions[dividerIndex + 1] <= 1e-4;
     final adjacentCollapsed = leftCollapsed || rightCollapsed;
 
     final collapsedTitle = leftCollapsed
@@ -854,10 +852,7 @@ class _AppSplitPaneState extends State<AppSplitPane>
               setState(() => _draggingDivider = null);
             }
           : null,
-      child: Tooltip(
-        message: tooltipMessage,
-        child: grip,
-      ),
+      child: Tooltip(message: tooltipMessage, child: grip),
     );
 
     final mouseRegion = MouseRegion(
