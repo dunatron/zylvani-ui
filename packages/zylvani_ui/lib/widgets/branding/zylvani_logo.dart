@@ -149,45 +149,33 @@ class ZylvaniLogo extends StatelessWidget {
             ),
           );
 
-    // Scale the wordmark down (never up) when the lockup is narrower than its
-    // intrinsic width, e.g. 2x text in a compact sidebar, so it never overflows.
-    // Only when the incoming width is bounded; an unbounded parent (a
-    // horizontal scroll view) keeps the intrinsic lockup.
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final bounded = constraints.maxWidth.isFinite;
-        Widget fit(Widget child) => bounded
-            ? Flexible(
-                fit: FlexFit.loose,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: child,
-                ),
-              )
-            : child;
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            mark,
-            const SizedBox(width: 8),
-            fit(wordmark),
-        if (productName != null && productName!.isNotEmpty) ...[
-          const SizedBox(width: 6),
-              fit(
-                Text(
-                  productName!,
-                  maxLines: 1,
-                  style: typography.heading.copyWith(
-                    color: colors.textMuted,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
+    // Scale the lockup down (never up) when it is narrower than its intrinsic
+    // width, e.g. 2x text in a compact sidebar, so it never overflows. A
+    // FittedBox instead of a LayoutBuilder so parents that ask for intrinsic
+    // dimensions (such as SliverFillRemaining) keep working; with an unbounded
+    // width it keeps the intrinsic size.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          mark,
+          const SizedBox(width: 8),
+          wordmark,
+          if (productName != null && productName!.isNotEmpty) ...[
+            const SizedBox(width: 6),
+            Text(
+              productName!,
+              maxLines: 1,
+              style: typography.heading.copyWith(
+                color: colors.textMuted,
+                fontWeight: FontWeight.w400,
               ),
-            ],
+            ),
           ],
-        );
-      },
+        ],
+      ),
     );
   }
 }

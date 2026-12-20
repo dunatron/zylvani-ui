@@ -523,22 +523,22 @@ class _AppAreaChartState extends State<AppAreaChart> {
                               0,
                             )
                           : (activeScrub != null &&
-                                  activeScrub! < widget.labels.length
+                                  activeScrub < widget.labels.length
                               ? _scrubPosition
                               : null),
                       tooltip:
                           activeScrub == null ||
-                                  activeScrub! >= widget.labels.length
+                                  activeScrub >= widget.labels.length
                               ? null
                               : ChartTooltipBubble(
-                                  title: widget.labels[activeScrub!],
+                                  title: widget.labels[activeScrub],
                                   rows: [
                                     for (final e in resolvedSeries)
                                       ChartTooltipRow(
                                         label: e.series.name,
                                         value: _format(
-                                          activeScrub! < e.series.values.length
-                                              ? e.series.values[activeScrub!]
+                                          activeScrub < e.series.values.length
+                                              ? e.series.values[activeScrub]
                                               : 0.0,
                                         ),
                                         color: e.color,

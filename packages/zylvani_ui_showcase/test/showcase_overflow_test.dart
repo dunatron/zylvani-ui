@@ -30,7 +30,7 @@ void main() {
                       .map((m) => m.group(0))
                       .take(2)
                       .join(' ');
-                  overflows.add(message + ' ' + location);
+                  overflows.add('$message $location');
                 } else {
                   previous?.call(details);
                 }
