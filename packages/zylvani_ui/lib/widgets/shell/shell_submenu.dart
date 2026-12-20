@@ -16,6 +16,7 @@ import '../feedback/zylvani_list_skeleton.dart';
 import '../layout/zylvani_layout.dart';
 import 'shell_a11y.dart';
 import 'shell_nav_models.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Context submenu beside the rail (220 wide).
 ///
@@ -399,9 +400,8 @@ class _SubmenuItem extends StatelessWidget {
     if (disabled &&
         item.disabledReason != null &&
         item.disabledReason!.isNotEmpty) {
-      child = Tooltip(
+      child = AppTooltip(
         message: item.disabledReason!,
-        excludeFromSemantics: true,
         child: child,
       );
     }

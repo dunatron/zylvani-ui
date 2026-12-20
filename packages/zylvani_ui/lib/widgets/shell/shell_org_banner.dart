@@ -10,6 +10,7 @@ import '../buttons/app_button.dart';
 import '../buttons/app_button_variant.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../layout/zylvani_layout.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Org-wide banner tone between the top bar and page header.
 enum ShellOrgBannerKind { trial, overQuota, ingestPaused }
@@ -191,7 +192,7 @@ class _DismissFace extends StatelessWidget {
       ),
     );
 
-    return Tooltip(
+    return AppTooltip(
       message: 'Dismiss',
       child: Semantics(
         button: true,

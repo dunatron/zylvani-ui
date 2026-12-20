@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -132,13 +133,18 @@ class _AppTagInputState extends State<AppTagInput> {
                   width: focused ? 1.5 : input.borderWidth,
                 ),
               ),
-              child: Wrap(
+              child: LayoutBuilder(
+                builder: (context, tagConstraints) => Wrap(
                 spacing: 6,
                 runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   for (var i = 0; i < widget.tags.length; i++)
-                    Container(
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: tagConstraints.maxWidth,
+                      ),
+                      child: Container(
                       padding: const EdgeInsets.only(
                         left: 10,
                         right: 6,
@@ -152,11 +158,15 @@ class _AppTagInputState extends State<AppTagInput> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            widget.tags[i],
-                            style: type.caption.copyWith(
-                              color: colors.text,
-                              fontWeight: FontWeight.w500,
+                          Flexible(
+                            child: Text(
+                              widget.tags[i],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.caption.copyWith(
+                                color: colors.text,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                           ),
                           if (widget.enabled) ...[
@@ -177,11 +187,16 @@ class _AppTagInputState extends State<AppTagInput> {
                         ],
                       ),
                     ),
+                    ),
                   if (widget.enabled && !atLimit)
                     IntrinsicWidth(
                       stepWidth: 40,
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(minWidth: 120),
+                        constraints: BoxConstraints(
+                          minWidth: tagConstraints.maxWidth.isFinite
+                              ? math.min(120, tagConstraints.maxWidth)
+                              : 120,
+                        ),
                         child: KeyboardListener(
                           focusNode: _keyListenerFocus,
                           onKeyEvent: (event) {
@@ -232,6 +247,7 @@ class _AppTagInputState extends State<AppTagInput> {
                       ),
                     ),
                 ],
+              ),
               ),
             ),
           ),

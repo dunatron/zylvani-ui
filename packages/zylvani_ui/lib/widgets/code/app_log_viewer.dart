@@ -550,11 +550,15 @@ class _AppLogViewerState extends State<AppLogViewer> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 if (_showTimestamps) ...[
-                                  Text(
+                                  Flexible(
+                                    child: Text(
                                     _formatTimestamp(entry.timestamp),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: monoStyle.copyWith(
                                       color: colors.textSubtle,
                                     ),
+                                  ),
                                   ),
                                   const SizedBox(width: 8),
                                 ],
@@ -579,11 +583,15 @@ class _AppLogViewerState extends State<AppLogViewer> {
                                 ),
                                 const SizedBox(width: 8),
                                 if (entry.source != null) ...[
-                                  Text(
+                                  Flexible(
+                                    child: Text(
                                     '[${entry.source}]',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: monoStyle.copyWith(
                                       color: colors.accent,
                                     ),
+                                  ),
                                   ),
                                   const SizedBox(width: 8),
                                 ],

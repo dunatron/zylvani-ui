@@ -88,7 +88,13 @@ class OverviewShowcaseSection extends StatelessWidget {
             mediumColumns: 3,
             expandedColumns: 4,
             largeColumns: 4,
-            mainAxisExtent: 86,
+            // Grow tiles with the text scale so 2x text never clips vertically.
+            mainAxisExtent:
+                62 +
+                24 *
+                    MediaQuery.textScalerOf(
+                      context,
+                    ).scale(1).clamp(1.0, double.infinity),
             itemBuilder: (context, item, _) {
               final (name, color) = item;
               return Container(
@@ -124,6 +130,8 @@ class OverviewShowcaseSection extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             ZylvaniContrastCalculator.hex(color),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: type.monoSm.copyWith(
                               color: colors.textMuted,
                             ),

@@ -293,21 +293,29 @@ class _RemovableFilterPillState extends State<_RemovableFilterPill> {
                     Icon(widget.item.icon, size: 13, color: colors.textMuted),
                     const SizedBox(width: 5),
                   ],
-                  Text(
+                  Flexible(
+                    child: Text(
                     widget.item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.typography.caption.copyWith(
                       color: colors.textSubtle,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
+                  ),
                   if (widget.item.value != null) ...[
                     const SizedBox(width: 4),
-                    Text(
+                    Flexible(
+                      child: Text(
                       widget.item.value!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: theme.typography.caption.copyWith(
                         color: colors.text,
                         fontWeight: FontWeight.w500,
                       ),
+                    ),
                     ),
                   ],
                   if (widget.onRemove != null) ...[

@@ -467,11 +467,15 @@ class _OpsAnalyticsShowcaseCardState extends State<OpsAnalyticsShowcaseCard> {
                       color: _isEditingGrid ? colors.accent : colors.text,
                     ),
                     const SizedBox(width: 6),
-                    Text(
+                    Flexible(
+                      child: Text(
                       _isEditingGrid ? 'Done Editing' : 'Edit Layout',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: type.captionStrong.copyWith(
                         color: _isEditingGrid ? colors.accent : colors.text,
                       ),
+                    ),
                     ),
                   ],
                 ),

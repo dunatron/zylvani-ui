@@ -221,6 +221,7 @@ class _ControlsDataShowcaseSectionState
                         width: 220,
                         child: DropdownButtonFormField<String>(
                           initialValue: _selectedRole,
+                          isExpanded: true,
                           decoration: const InputDecoration(labelText: 'Role'),
                           items: const [
                             DropdownMenuItem(value: 'Admin', child: Text('Admin')),

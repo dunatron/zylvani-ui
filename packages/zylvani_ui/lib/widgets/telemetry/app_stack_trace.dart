@@ -189,7 +189,10 @@ class _AppStackTraceState extends State<AppStackTrace> {
                       border: Border.all(color: colors.border),
                     ),
                     padding: const EdgeInsets.all(2),
-                    child: Row(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _SegmentButton(
@@ -205,6 +208,7 @@ class _AppStackTraceState extends State<AppStackTrace> {
                           onTap: () => setState(() => _inAppOnly = false),
                         ),
                       ],
+                    ),
                     ),
                   ),
                 ],
@@ -274,11 +278,15 @@ class _AppStackTraceState extends State<AppStackTrace> {
                   color: colors.textMuted,
                 ),
                 const SizedBox(width: 6),
-                Text(
+                Flexible(
+                  child: Text(
                   expanded
                       ? 'Hide $count vendor ${count == 1 ? "frame" : "frames"}'
                       : '+$count vendor ${count == 1 ? "frame" : "frames"}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: type.caption.copyWith(color: colors.textMuted),
+                ),
                 ),
               ],
             ),

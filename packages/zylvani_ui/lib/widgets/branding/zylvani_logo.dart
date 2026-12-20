@@ -149,23 +149,45 @@ class ZylvaniLogo extends StatelessWidget {
             ),
           );
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        mark,
-        const SizedBox(width: 8),
-        wordmark,
+    // Scale the wordmark down (never up) when the lockup is narrower than its
+    // intrinsic width, e.g. 2x text in a compact sidebar, so it never overflows.
+    // Only when the incoming width is bounded; an unbounded parent (a
+    // horizontal scroll view) keeps the intrinsic lockup.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bounded = constraints.maxWidth.isFinite;
+        Widget fit(Widget child) => bounded
+            ? Flexible(
+                fit: FlexFit.loose,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: child,
+                ),
+              )
+            : child;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            mark,
+            const SizedBox(width: 8),
+            fit(wordmark),
         if (productName != null && productName!.isNotEmpty) ...[
           const SizedBox(width: 6),
-          Text(
-            productName!,
-            style: typography.heading.copyWith(
-              color: colors.textMuted,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-        ],
-      ],
+              fit(
+                Text(
+                  productName!,
+                  maxLines: 1,
+                  style: typography.heading.copyWith(
+                    color: colors.textMuted,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

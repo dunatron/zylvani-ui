@@ -139,14 +139,18 @@ class _BreadcrumbPillState extends State<_BreadcrumbPill> {
                       ),
                       const SizedBox(width: 5),
                     ],
-                    Text(
+                    Flexible(
+                      child: Text(
                       widget.segment.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: type.labelSm.copyWith(
                         color: widget.isCurrent
                             ? colors.text
                             : (_hovered ? colors.text : colors.textMuted),
                         fontWeight: FontWeight.w500,
                       ),
+                    ),
                     ),
                   ],
                 ),

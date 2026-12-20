@@ -436,18 +436,17 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             'Shortcuts: ',
                             style: type.caption.copyWith(color: colors.textMuted),
                           ),
-                          const SizedBox(width: 6),
                           const AppShortcutHint(keys: ['⌘', 'K']),
-                          const SizedBox(width: 8),
                           const AppShortcutHint(keys: ['⇧', '⌘', 'P']),
-                          const SizedBox(width: 8),
                           const AppShortcutHint(keys: ['⌥', '⏎']),
                         ],
                       ),
@@ -686,8 +685,10 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                             onChanged: (v) => setState(() => _otpValue = v),
                           ),
                           const SizedBox(height: 8),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
+                          Wrap(
+                            spacing: 12,
+                            runSpacing: 6,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
                                 'Entered: ${_otpValue.isEmpty ? '—' : _otpValue}',
@@ -698,7 +699,6 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: 12),
                               AppSelectableChip(
                                 label: const Text('Toggle Error'),
                                 selected: _otpShowError,
@@ -941,7 +941,8 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                         icon: Icons.code_rounded,
                         initialFraction: 0.50,
                         minContentExtent: 260,
-                        child: Padding(
+                        child: SingleChildScrollView(
+                          child: Padding(
                           padding: const EdgeInsets.all(18),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -990,6 +991,7 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                             ],
                           ),
                         ),
+                          ),
                       ),
                       AppSplitPaneItem(
                         id: 'inspector',
@@ -997,7 +999,8 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                         icon: Icons.tune_rounded,
                         initialFraction: 0.26,
                         minContentExtent: 210,
-                        child: Padding(
+                        child: SingleChildScrollView(
+                          child: Padding(
                           padding: const EdgeInsets.all(14),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1034,6 +1037,7 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                             ],
                           ),
                         ),
+                          ),
                       ),
                     ],
                   ),
@@ -2148,7 +2152,7 @@ Shipped **Tier 2** product widgets with *Warm Obsidian* parity:
                         ),
                       ),
                       const SizedBox(width: 8),
-                      AppBadge(label: item.tag, quiet: true),
+                      Flexible(child: AppBadge(label: item.tag, quiet: true)),
                     ],
                   );
                 },
@@ -2347,7 +2351,11 @@ Shipped **Tier 2** product widgets with *Warm Obsidian* parity:
                 onChanged: (v) => setState(() => _comparePosition = v),
                 beforeLabel: 'Wireframe',
                 afterLabel: 'Warm Obsidian',
-                height: 200,
+                height:
+                    200 *
+                    MediaQuery.textScalerOf(
+                      context,
+                    ).scale(1).clamp(1.0, 2.0),
                 before: Container(
                   color: colors.raised,
                   alignment: Alignment.center,

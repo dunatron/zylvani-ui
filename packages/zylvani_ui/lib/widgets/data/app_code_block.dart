@@ -105,7 +105,8 @@ class _AppCodeBlockState extends State<AppCodeBlock> {
               ),
               child: Row(
                 children: [
-                  Container(
+                  Flexible(
+                    child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 9,
                       vertical: 3.5,
@@ -118,18 +119,25 @@ class _AppCodeBlockState extends State<AppCodeBlock> {
                     ),
                     child: Text(
                       headerLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: type.monoSm.copyWith(
                         fontSize: 11.5,
                         color: colors.textMuted,
                         fontWeight: FontWeight.w500,
                       ),
+                  ),
                     ),
                   ),
                   if (widget.filename != null && widget.language != null) ...[
                     const SizedBox(width: 8),
-                    Text(
+                    Flexible(
+                      child: Text(
                       widget.language!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: type.caption.copyWith(color: colors.textSubtle),
+                    ),
                     ),
                   ],
                   const Spacer(),

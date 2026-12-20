@@ -203,12 +203,16 @@ class _TimelineRow extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        Text(
+                        Flexible(
+                          child: Text(
                           entry.timestamp,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: type.caption.copyWith(
                             color: colors.textSubtle,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
+                        ),
                         ),
                       ],
                     ),
@@ -322,16 +326,21 @@ class _BreadcrumbRowState extends State<_BreadcrumbRow> {
               ),
               child: Row(
                 children: [
-                  Text(
+                  Flexible(
+                    child: Text(
                     entry.timestamp,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: type.mono.copyWith(
                       fontSize: 11,
                       color: colors.textSubtle,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
+                  ),
                   const SizedBox(width: ZylvaniPrimitiveSpace.s2),
-                  Container(
+                  Flexible(
+                    child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 6,
                       vertical: 1,
@@ -344,12 +353,15 @@ class _BreadcrumbRowState extends State<_BreadcrumbRow> {
                     ),
                     child: Text(
                       category,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: type.mono.copyWith(
                         fontSize: 10,
                         fontWeight: FontWeight.w600,
                         color: widget.nodeColor,
                       ),
                     ),
+                  ),
                   ),
                   const SizedBox(width: ZylvaniPrimitiveSpace.s2),
                   Expanded(

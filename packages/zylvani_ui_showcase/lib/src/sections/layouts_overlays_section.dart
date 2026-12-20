@@ -242,13 +242,15 @@ class _LayoutsOverlaysShowcaseSectionState
                 border: Border.all(color: colors.border),
               ),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Mini sidebar
                   Container(
                     width: 188,
                     color: theme.shell.sidebarBackground,
                     padding: const EdgeInsets.all(12),
-                    child: Column(
+                    child: SingleChildScrollView(
+                      child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const ZylvaniLogo(size: 18),
@@ -284,6 +286,7 @@ class _LayoutsOverlaysShowcaseSectionState
                             ),
                           ),
                       ],
+                      ),
                     ),
                   ),
                   VerticalDivider(width: 1, color: colors.border),
@@ -291,7 +294,15 @@ class _LayoutsOverlaysShowcaseSectionState
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
-                      child: Column(
+                      child: LayoutBuilder(
+                        builder: (context, paneConstraints) =>
+                            SingleChildScrollView(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: paneConstraints.maxHeight,
+                            ),
+                            child: IntrinsicHeight(
+                              child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
@@ -304,7 +315,9 @@ class _LayoutsOverlaysShowcaseSectionState
                             style: type.body.copyWith(color: colors.textMuted),
                           ),
                           const Spacer(),
-                          Row(
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
                             children: [
                               AppButton(
                                 label: 'Inspect in Drawer',
@@ -318,6 +331,10 @@ class _LayoutsOverlaysShowcaseSectionState
                             ],
                           ),
                         ],
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

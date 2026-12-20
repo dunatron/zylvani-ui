@@ -16,6 +16,7 @@ import '../layout/app_breadcrumbs.dart';
 import '../layout/zylvani_layout.dart';
 import '../overlays/key_cap.dart';
 import 'shell_a11y.dart';
+import '../overlays/app_tooltip.dart';
 
 /// V2 shell top chrome: breadcrumbs, jump field, Ask Zylvani, bell, avatar.
 ///
@@ -319,7 +320,7 @@ class _JumpField extends StatelessWidget {
       ),
     );
 
-    return Tooltip(
+    return AppTooltip(
       message: '$hint ($shortcut)',
       child: Semantics(
         button: true,
@@ -391,7 +392,7 @@ class _AskIconButton extends StatelessWidget {
       ),
     );
 
-    return Tooltip(
+    return AppTooltip(
       message: 'Ask Zylvani',
       child: Semantics(
         button: true,
@@ -472,7 +473,7 @@ class _IconFace extends StatelessWidget {
       ),
     );
 
-    return Tooltip(
+    return AppTooltip(
       message: tooltip,
       child: Semantics(
         button: true,
@@ -572,7 +573,7 @@ class _BellButton extends StatelessWidget {
       ),
     );
 
-    return Tooltip(
+    return AppTooltip(
       message: 'Notifications',
       child: Semantics(
         button: true,
@@ -662,7 +663,7 @@ class _AvatarButton extends StatelessWidget {
       ),
     );
 
-    return Tooltip(
+    return AppTooltip(
       message: 'Account',
       child: Semantics(
         button: true,

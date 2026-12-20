@@ -55,15 +55,21 @@ class AppDivider extends StatelessWidget {
       );
     }
 
-    final labelWidget = Padding(
+    // Flexible so a long label shrinks (and ellipsizes) instead of pushing the
+    // divider row past its width on narrow layouts or at large text sizes.
+    final labelWidget = Flexible(
+      child: Padding(
       padding: EdgeInsets.symmetric(horizontal: spacing),
       child: Text(
         label!,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: theme.typography.caption.copyWith(
           color: colors.textSubtle,
           letterSpacing: 0.4,
           fontWeight: FontWeight.w500,
         ),
+      ),
       ),
     );
 

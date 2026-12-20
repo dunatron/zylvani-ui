@@ -292,9 +292,13 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
                       children: [
                         Icon(syncIcon, size: 14, color: syncFg),
                         const SizedBox(width: 5),
-                        Text(
-                          syncLabel,
-                          style: type.labelSm.copyWith(color: syncFg),
+                        Flexible(
+                          child: Text(
+                            syncLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: type.labelSm.copyWith(color: syncFg),
+                          ),
                         ),
                       ],
                     ),
@@ -522,13 +526,17 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
                                   : colors.textMuted,
                             ),
                             const SizedBox(width: 4),
-                            Text(
+                            Flexible(
+                              child: Text(
                               'Skip idle',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: type.captionStrong.copyWith(
                                 color: widget.skipInactive
                                     ? colors.accent
                                     : colors.text,
                               ),
+                            ),
                             ),
                           ],
                         ),

@@ -100,11 +100,13 @@ class AppBadge extends StatelessWidget {
                 ),
                 const SizedBox(width: glyphGap),
               ],
-              Text(
+              Flexible(
+                child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: textStyle,
+              ),
               ),
             ],
           ),

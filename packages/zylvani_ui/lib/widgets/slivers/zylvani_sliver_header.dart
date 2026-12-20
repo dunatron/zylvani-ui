@@ -164,11 +164,17 @@ class ZylvaniSliverHeader extends StatelessWidget {
                         ),
                         if (actions.isNotEmpty) ...[
                           const SizedBox(width: 12),
-                          Wrap(
+                          // Actions may take at most ~60% of the header row and
+                          // wrap onto more lines on narrow screens or at large
+                          // text sizes instead of overflowing.
+                          Flexible(
+                            flex: 3,
+                            child: Wrap(
                             spacing: 8,
                             runSpacing: 8,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: actions,
+                            ),
                           ),
                         ],
                       ],

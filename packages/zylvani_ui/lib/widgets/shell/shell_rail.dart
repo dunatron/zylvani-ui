@@ -13,6 +13,7 @@ import '../buttons/keyboard_focus_ring.dart';
 import '../layout/zylvani_layout.dart';
 import 'shell_a11y.dart';
 import 'shell_nav_models.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Global icon rail: brand mark, primary destinations, bottom-anchored items.
 ///
@@ -183,7 +184,7 @@ class ShellRail extends StatelessWidget {
         ),
       ),
     );
-    return Tooltip(
+    return AppTooltip(
       message: 'Zylvani',
       child: Semantics(
         button: true,
@@ -331,9 +332,8 @@ class _RailItem extends StatelessWidget {
 
     final reason = item.disabledReason;
     if (disabled && reason != null && reason.isNotEmpty) {
-      child = Tooltip(
+      child = AppTooltip(
         message: reason,
-        excludeFromSemantics: true,
         child: child,
       );
     }

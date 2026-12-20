@@ -125,15 +125,22 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                           child: Row(
                             children: [
                               const ZylvaniMark(size: 20, semanticsIdentifier: 'showcase-brand-mark'),
-                              const SizedBox(width: 10),
-                              Text(
-                                'Design System',
-                                style: type.label.copyWith(
-                                  color: colors.text,
-                                  fontWeight: FontWeight.w600,
+                              // On narrow screens (phones, 2x text) the brand
+                              // label yields so the section tabs keep room and
+                              // the bar never overflows.
+                              if (constraints.maxWidth >= 600) ...[
+                                const SizedBox(width: 10),
+                                Text(
+                                  'Design System',
+                                  style: type.label.copyWith(
+                                    color: colors.text,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
+                              ],
+                              SizedBox(
+                                width: constraints.maxWidth >= 600 ? 16 : 10,
                               ),
-                              const SizedBox(width: 16),
                               Expanded(
                                 child: AppTabBar(
                                   selectedIndex: ZylvaniShowcaseSection.values

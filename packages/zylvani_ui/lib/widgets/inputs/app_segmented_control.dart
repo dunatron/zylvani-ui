@@ -305,7 +305,13 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
                 }
                 final bounded =
                     widget.expanded && constraints.maxWidth.isFinite;
-                return Stack(
+                // A non-expanded control keeps its intrinsic width, but when
+                // the options are wider than the space available (narrow
+                // screens, large text) it scrolls horizontally instead of
+                // overflowing.
+                final scrollWhenTight =
+                    !widget.expanded && constraints.maxWidth.isFinite;
+                final track = Stack(
                   key: _trackKey,
                   clipBehavior: Clip.none,
                   children: [
@@ -336,6 +342,11 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
                       ],
                     ),
                   ],
+                );
+                if (!scrollWhenTight) return track;
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: track,
                 );
               },
             ),

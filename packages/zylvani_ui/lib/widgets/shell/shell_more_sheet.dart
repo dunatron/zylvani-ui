@@ -10,6 +10,7 @@ import '../layout/zylvani_layout.dart';
 import 'shell_a11y.dart';
 import 'shell_nav_models.dart';
 import 'submenu_org_switcher.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Phone More sheet: scrim, caption heading, [ZylvaniMeasure.sheetRow] rows,
 /// and an org switcher.
@@ -238,9 +239,8 @@ class _SheetRow extends StatelessWidget {
     if (disabled &&
         item.disabledReason != null &&
         item.disabledReason!.isNotEmpty) {
-      child = Tooltip(
+      child = AppTooltip(
         message: item.disabledReason!,
-        excludeFromSemantics: true,
         child: child,
       );
     }

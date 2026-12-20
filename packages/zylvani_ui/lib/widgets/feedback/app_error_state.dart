@@ -175,14 +175,18 @@ class _AppErrorStateState extends State<AppErrorState> {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  Text(
+                  Flexible(
+                    child: Text(
                     _showDetails
                         ? 'Hide technical details'
                         : 'Technical details',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.typography.caption.copyWith(
                       color: theme.colors.textMuted,
                       fontWeight: FontWeight.w500,
                     ),
+                  ),
                   ),
                 ],
               ),

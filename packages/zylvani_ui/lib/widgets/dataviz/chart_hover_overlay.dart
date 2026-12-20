@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../src/theme/zylvani_theme.dart';
@@ -33,6 +34,62 @@ class ChartHoverOverlay extends StatefulWidget {
 class _ChartHoverOverlayState extends State<ChartHoverOverlay> {
   final OverlayPortalController _portal = OverlayPortalController();
   final LayerLink _link = LayerLink();
+  final GlobalKey _targetKey = GlobalKey();
+  ScrollNotificationObserverState? _scrollObserver;
+  bool _targetVisible = true;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final observer = ScrollNotificationObserver.maybeOf(context);
+    if (observer != _scrollObserver) {
+      _scrollObserver?.removeListener(_onScroll);
+      _scrollObserver = observer;
+      _scrollObserver?.addListener(_onScroll);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollObserver?.removeListener(_onScroll);
+    super.dispose();
+  }
+
+  /// The readout lives in the root overlay, outside any scroll viewport's
+  /// clip, so it must hide itself once its chart is scrolled out of view.
+  void _onScroll(ScrollNotification notification) {
+    final visible = _computeVisible();
+    if (visible != _targetVisible && mounted) {
+      setState(() => _targetVisible = visible);
+    }
+  }
+
+  bool _computeVisible() {
+    final target = _targetKey.currentContext?.findRenderObject();
+    if (target is! RenderBox || !target.attached || !target.hasSize) {
+      return true;
+    }
+    final rect = target.localToGlobal(Offset.zero) & target.size;
+    Rect clip = Offset.zero & MediaQuery.sizeOf(context);
+    RenderObject? node = target.parent;
+    while (node != null) {
+      if (node is RenderAbstractViewport ||
+          (node is RenderBox && node.hasSize && _clips(node))) {
+        final box = node as RenderBox;
+        final r = box.localToGlobal(Offset.zero) & box.size;
+        clip = clip.intersect(r);
+      }
+      node = node.parent;
+    }
+    return rect.overlaps(clip);
+  }
+
+  static bool _clips(RenderBox box) =>
+      box is RenderClipRect ||
+      box is RenderClipRRect ||
+      box is RenderClipPath ||
+      box is RenderPhysicalModel ||
+      box is RenderPhysicalShape;
 
   /// The portal is shown once, after the first frame, and stays shown for the
   /// lifetime of this state. Showing or hiding an [OverlayPortal] marks the
@@ -63,6 +120,7 @@ class _ChartHoverOverlayState extends State<ChartHoverOverlay> {
     final anchor = widget.anchor;
     final tooltip = widget.tooltip;
     if (anchor == null || tooltip == null) return const SizedBox.shrink();
+    if (!_targetVisible) return const SizedBox.shrink();
     return Positioned.fill(
       child: IgnorePointer(
         child: CompositedTransformFollower(
@@ -84,7 +142,10 @@ class _ChartHoverOverlayState extends State<ChartHoverOverlay> {
     return OverlayPortal(
       controller: _portal,
       overlayChildBuilder: _buildOverlay,
-      child: CompositedTransformTarget(link: _link, child: widget.child),
+      child: KeyedSubtree(
+        key: _targetKey,
+        child: CompositedTransformTarget(link: _link, child: widget.child),
+      ),
     );
   }
 }

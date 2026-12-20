@@ -527,27 +527,40 @@ class ZylvaniDataTable<T> extends StatelessWidget {
                           ],
                         ),
                         if (rest.isNotEmpty) const SizedBox(height: 6),
-                        Wrap(
+                        LayoutBuilder(
+                          builder: (context, restConstraints) => Wrap(
                           spacing: 12,
                           runSpacing: 4,
                           children: [
                             for (final col in rest)
-                              Row(
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  maxWidth: restConstraints.maxWidth,
+                                ),
+                                child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(
+                                  Flexible(
+                                    child: Text(
                                     '${col.label} ',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: t.caption.copyWith(
                                       color: c.fgSubtle,
                                     ),
                                   ),
-                                  DefaultTextStyle(
+                                  ),
+                                  Flexible(
+                                    child: DefaultTextStyle(
                                     style: t.caption.copyWith(color: c.fgMuted),
                                     child: col.cell(context, row),
                                   ),
+                                  ),
                                 ],
                               ),
+                              ),
                           ],
+                        ),
                         ),
                       ],
                     ),

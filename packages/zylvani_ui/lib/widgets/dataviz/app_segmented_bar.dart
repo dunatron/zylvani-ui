@@ -228,12 +228,16 @@ class _AppSegmentedBarState extends State<AppSegmentedBar> {
                 ),
               ),
               const SizedBox(width: 7),
-              Text(
+              Flexible(
+                child: Text(
                 segment.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: theme.typography.caption.copyWith(
                   color: hovered ? colors.text : colors.textMuted,
                   fontWeight: FontWeight.w500,
                 ),
+              ),
               ),
               const SizedBox(width: 6),
               Text(

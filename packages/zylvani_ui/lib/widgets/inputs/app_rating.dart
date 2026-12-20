@@ -109,7 +109,10 @@ class _AppRatingState extends State<AppRating> {
         onExit: (_) {
           if (_hoverStar != null) setState(() => _hoverStar = null);
         },
-        child: Row(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 1; i <= widget.maxRating; i++)
@@ -143,6 +146,7 @@ class _AppRatingState extends State<AppRating> {
               ),
             ],
           ],
+        ),
         ),
       ),
     ),

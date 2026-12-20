@@ -178,7 +178,8 @@ class _KeyValueRowState extends State<_KeyValueRow> {
                       ),
                       if (widget.item.badge != null) ...[
                         const SizedBox(width: 8),
-                        Container(
+                        Flexible(
+                          child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 2.5,
@@ -196,11 +197,14 @@ class _KeyValueRowState extends State<_KeyValueRow> {
                           ),
                           child: Text(
                             widget.item.badge!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: type.captionStrong.copyWith(
                               color: colors.textMuted,
                               fontSize: 11,
                             ),
                           ),
+                        ),
                         ),
                       ],
                     ],
@@ -208,7 +212,11 @@ class _KeyValueRowState extends State<_KeyValueRow> {
                 ),
                 if (widget.item.secret) ...[
                   const SizedBox(width: 8),
-                  _MiniActionPill(
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: _MiniActionPill(
                     label: _revealed ? 'Hide' : 'Reveal',
                     icon: _revealed
                         ? Icons.visibility_off_outlined
@@ -219,10 +227,16 @@ class _KeyValueRowState extends State<_KeyValueRow> {
                         : null,
                     onTap: () => setState(() => _revealed = !_revealed),
                   ),
+                    ),
+                  ),
                 ],
                 if (widget.item.copyable) ...[
                   const SizedBox(width: 6),
-                  _MiniActionPill(
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: _MiniActionPill(
                     label: _copied ? 'Copied' : 'Copy',
                     icon: _copied
                         ? Icons.check_rounded
@@ -233,6 +247,8 @@ class _KeyValueRowState extends State<_KeyValueRow> {
                         ? '${widget.item.semanticsIdentifier}-copy'
                         : null,
                     onTap: _copy,
+                  ),
+                    ),
                   ),
                 ],
               ],

@@ -336,7 +336,10 @@ class _AppSecretFieldState extends State<AppSecretField> {
                           horizontal: 10,
                           vertical: 5,
                         ),
-                        child: Row(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
@@ -350,6 +353,7 @@ class _AppSecretFieldState extends State<AppSecretField> {
                               style: type.labelSm.copyWith(color: colors.text),
                             ),
                           ],
+                        ),
                         ),
                       ),
                   ],

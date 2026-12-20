@@ -118,7 +118,10 @@ class _AppStatusPillState extends State<AppStatusPill>
             ),
           ),
         ),
-        child: Row(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
@@ -169,6 +172,7 @@ class _AppStatusPillState extends State<AppStatusPill>
               ),
             ),
           ],
+        ),
         ),
       ),
     );

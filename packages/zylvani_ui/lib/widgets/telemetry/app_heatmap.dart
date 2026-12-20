@@ -565,7 +565,25 @@ class _HeatmapPainter extends CustomPainter {
     }
 
     // X-axis labels (sparse).
-    final step = math.max(1, (cols / 4).ceil());
+    // Space labels by their actual rendered width (which grows with text
+    // scale) so neighbouring labels keep a gap instead of colliding.
+    var labelW = 0.0;
+    for (final label in timeLabels) {
+      final m = TextPainter(
+        text: TextSpan(
+          text: label,
+          style: typography.monoSm.copyWith(
+            fontSize: 10,
+            color: colors.textSubtle,
+          ),
+        ),
+        maxLines: 1,
+        textDirection: TextDirection.ltr,
+      )..layout();
+      labelW = math.max(labelW, m.width);
+    }
+    final byWidth = cellW <= 0 ? 1 : ((labelW + 12) / cellW).ceil();
+    final step = math.max(math.max(1, (cols / 4).ceil()), byWidth);
     for (var c = 0; c < cols; c += step) {
       final tp = TextPainter(
         text: TextSpan(

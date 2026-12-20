@@ -214,23 +214,29 @@ class _AppColorPickerState extends State<AppColorPicker> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Column(
+                    Flexible(
+                      child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (widget.label != null)
                           Text(
                             widget.label!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: type.label.copyWith(color: colors.text),
                           ),
                         Text(
                           hexText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: type.monoSm.copyWith(
                             color: colors.textMuted,
                             fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                       ],
+                    ),
                     ),
                   ],
                 ),
@@ -441,15 +447,22 @@ class _CopyHexButton extends StatelessWidget {
             color: copied ? colors.success : colors.textMuted,
           ),
           const SizedBox(width: 6),
-          Stack(
+          Flexible(
+            child: Stack(
             alignment: Alignment.centerLeft,
             children: [
               Opacity(
                 opacity: 0,
                 child: Text('Copied Hex', style: labelStyle),
               ),
-              Text(copied ? 'Copied Hex' : 'Copy Hex', style: labelStyle),
+              Text(
+                copied ? 'Copied Hex' : 'Copy Hex',
+                style: labelStyle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ],
+          ),
           ),
         ],
       ),

@@ -132,13 +132,17 @@ class _AppCopyChipState extends State<AppCopyChip> {
                     ),
                     const SizedBox(width: 6),
                   ],
-                  Text(
+                  Flexible(
+                    child: Text(
                     label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.typography.caption.copyWith(
                       fontFamily: ZylvaniPrimitiveTypography.monoFamily,
                       color: _copied ? colors.success : colors.text,
                       fontWeight: FontWeight.w500,
                     ),
+                  ),
                   ),
                   const SizedBox(width: 8),
                   Builder(

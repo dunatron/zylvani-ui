@@ -203,7 +203,10 @@ class _AppMarkdownEditorState extends State<AppMarkdownEditor> {
                       ),
                       border: Border.all(color: colors.borderSubtle),
                     ),
-                    child: Row(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _MdModePill(
@@ -225,6 +228,7 @@ class _AppMarkdownEditorState extends State<AppMarkdownEditor> {
                           onTap: () => _setMode(AppMarkdownMode.split),
                         ),
                       ],
+                    ),
                     ),
                   ),
                 ],

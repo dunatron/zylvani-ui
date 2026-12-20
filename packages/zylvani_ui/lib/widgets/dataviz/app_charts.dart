@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
@@ -46,6 +47,46 @@ class AppBarChart extends StatefulWidget {
 class _AppBarChartState extends State<AppBarChart> {
   int? _hoveredIndex;
   Offset? _hoverPosition;
+  int? _keyboardIndex;
+  double _chartWidth = 0;
+
+  void _moveKeyboard(int delta) {
+    if (widget.data.isEmpty) return;
+    final current = _keyboardIndex ?? (delta > 0 ? -1 : widget.data.length);
+    setState(() {
+      _keyboardIndex = (current + delta).clamp(0, widget.data.length - 1);
+    });
+  }
+
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.arrowDown) {
+      _moveKeyboard(1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowUp) {
+      _moveKeyboard(-1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.home && widget.data.isNotEmpty) {
+      setState(() => _keyboardIndex = 0);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.end && widget.data.isNotEmpty) {
+      setState(() => _keyboardIndex = widget.data.length - 1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.escape && _keyboardIndex != null) {
+      setState(() => _keyboardIndex = null);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
 
   String _format(double v) =>
       widget.valueFormatter?.call(v) ??
@@ -76,10 +117,20 @@ class _AppBarChartState extends State<AppBarChart> {
     final type = theme.typography;
     final palette = _palette(colors);
 
-    final hovered =
-        _hoveredIndex != null && _hoveredIndex! < widget.data.length
-            ? widget.data[_hoveredIndex!]
-            : null;
+    final keyboardActive =
+        _hoveredIndex == null &&
+        _keyboardIndex != null &&
+        _keyboardIndex! < widget.data.length;
+    final activeIndex = _hoveredIndex ?? (keyboardActive ? _keyboardIndex : null);
+    final hovered = activeIndex != null && activeIndex < widget.data.length
+        ? widget.data[activeIndex]
+        : null;
+    final readoutAnchor = keyboardActive && _chartWidth > 0
+        ? Offset(
+            (activeIndex! + 0.5) * _chartWidth / widget.data.length,
+            0,
+          )
+        : (hovered != null ? _hoverPosition : null);
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier ?? 'app-bar-chart',
@@ -118,6 +169,7 @@ class _AppBarChartState extends State<AppBarChart> {
             height: widget.height,
             child: LayoutBuilder(
               builder: (context, constraints) {
+                _chartWidth = constraints.maxWidth;
                 return MouseRegion(
                   onHover: (e) =>
                       _updateHover(e.localPosition, constraints.maxWidth),
@@ -125,8 +177,17 @@ class _AppBarChartState extends State<AppBarChart> {
                   child: GestureDetector(
                     onTapDown: (d) =>
                         _updateHover(d.localPosition, constraints.maxWidth),
-                    child: ChartHoverOverlay(
-                      anchor: hovered != null ? _hoverPosition : null,
+                    child: Focus(
+                      onFocusChange: (focused) => setState(() {
+                        if (focused && widget.data.isNotEmpty) {
+                          _keyboardIndex ??= 0;
+                        } else if (!focused) {
+                          _keyboardIndex = null;
+                        }
+                      }),
+                      onKeyEvent: _handleKey,
+                      child: ChartHoverOverlay(
+                      anchor: readoutAnchor,
                       tooltip: hovered == null
                           ? null
                           : ChartTooltipBubble(
@@ -150,11 +211,12 @@ class _AppBarChartState extends State<AppBarChart> {
                           palette: palette,
                           gridColor: colors.borderSubtle,
                           hoverBgColor: colors.hoverOverlay,
-                          hoveredIndex: _hoveredIndex,
+                          hoveredIndex: activeIndex,
                         ),
                       ),
                     ),
                     ),
+                      ),
                   ),
                 );
               },
@@ -171,9 +233,9 @@ class _AppBarChartState extends State<AppBarChart> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: type.caption.copyWith(
-                      color: _hoveredIndex == i ? colors.text : colors.textMuted,
+                      color: activeIndex == i ? colors.text : colors.textMuted,
                       fontWeight:
-                          _hoveredIndex == i ? FontWeight.w600 : FontWeight.w400,
+                          activeIndex == i ? FontWeight.w600 : FontWeight.w400,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -317,6 +379,48 @@ class AppAreaChart extends StatefulWidget {
 class _AppAreaChartState extends State<AppAreaChart> {
   int? _scrubIndex;
   Offset? _scrubPosition;
+  int? _keyboardIndex;
+  double _chartWidth = 0;
+
+  void _moveKeyboard(int delta) {
+    final count = widget.labels.length;
+    if (count == 0) return;
+    final current = _keyboardIndex ?? (delta > 0 ? -1 : count);
+    setState(() {
+      _keyboardIndex = (current + delta).clamp(0, count - 1);
+    });
+  }
+
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final count = widget.labels.length;
+    if (key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.arrowDown) {
+      _moveKeyboard(1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowUp) {
+      _moveKeyboard(-1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.home && count > 0) {
+      setState(() => _keyboardIndex = 0);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.end && count > 0) {
+      setState(() => _keyboardIndex = count - 1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.escape && _keyboardIndex != null) {
+      setState(() => _keyboardIndex = null);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
 
   String _format(double v) =>
       widget.valueFormatter?.call(v) ??
@@ -353,6 +457,12 @@ class _AppAreaChartState extends State<AppAreaChart> {
         ),
     ];
 
+    final keyboardActive =
+        _scrubIndex == null &&
+        _keyboardIndex != null &&
+        _keyboardIndex! < widget.labels.length;
+    final activeScrub = _scrubIndex ?? (keyboardActive ? _keyboardIndex : null);
+
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier ?? 'app-area-chart',
       label: 'Area chart with ${widget.series.length} series',
@@ -383,6 +493,7 @@ class _AppAreaChartState extends State<AppAreaChart> {
             height: widget.height,
             child: LayoutBuilder(
               builder: (context, constraints) {
+                _chartWidth = constraints.maxWidth;
                 return MouseRegion(
                   onHover: (e) =>
                       _updateScrub(e.localPosition, constraints.maxWidth),
@@ -392,25 +503,42 @@ class _AppAreaChartState extends State<AppAreaChart> {
                         _updateScrub(d.localPosition, constraints.maxWidth),
                     onHorizontalDragUpdate: (d) =>
                         _updateScrub(d.localPosition, constraints.maxWidth),
-                    child: ChartHoverOverlay(
-                      anchor:
-                          _scrubIndex != null &&
-                                  _scrubIndex! < widget.labels.length
+                    child: Focus(
+                      onFocusChange: (focused) => setState(() {
+                        if (focused && widget.labels.isNotEmpty) {
+                          _keyboardIndex ??= 0;
+                        } else if (!focused) {
+                          _keyboardIndex = null;
+                        }
+                      }),
+                      onKeyEvent: _handleKey,
+                      child: ChartHoverOverlay(
+                      anchor: keyboardActive && _chartWidth > 0
+                          ? Offset(
+                              widget.labels.length == 1
+                                  ? _chartWidth / 2
+                                  : activeScrub! *
+                                        _chartWidth /
+                                        (widget.labels.length - 1),
+                              0,
+                            )
+                          : (activeScrub != null &&
+                                  activeScrub! < widget.labels.length
                               ? _scrubPosition
-                              : null,
+                              : null),
                       tooltip:
-                          _scrubIndex == null ||
-                                  _scrubIndex! >= widget.labels.length
+                          activeScrub == null ||
+                                  activeScrub! >= widget.labels.length
                               ? null
                               : ChartTooltipBubble(
-                                  title: widget.labels[_scrubIndex!],
+                                  title: widget.labels[activeScrub!],
                                   rows: [
                                     for (final e in resolvedSeries)
                                       ChartTooltipRow(
                                         label: e.series.name,
                                         value: _format(
-                                          _scrubIndex! < e.series.values.length
-                                              ? e.series.values[_scrubIndex!]
+                                          activeScrub! < e.series.values.length
+                                              ? e.series.values[activeScrub!]
                                               : 0.0,
                                         ),
                                         color: e.color,
@@ -426,35 +554,48 @@ class _AppAreaChartState extends State<AppAreaChart> {
                           gridColor: colors.borderSubtle,
                           guideColor: colors.borderStrong,
                           surfaceColor: colors.surface,
-                          scrubIndex: _scrubIndex,
+                          scrubIndex: activeScrub,
                         ),
                       ),
                     ),
                     ),
+                      ),
                   ),
                 );
               },
             ),
           ),
           const SizedBox(height: ZylvaniPrimitiveSpace.s2),
-          Row(
+          LayoutBuilder(
+            builder: (context, labelConstraints) {
+              // Thin out axis labels on narrow charts so neighbouring labels
+              // never collide; the first and last labels always stay.
+              final count = widget.labels.length;
+              final scale = MediaQuery.textScalerOf(context).scale(1);
+              final perLabel = count == 0 ? 1.0 : labelConstraints.maxWidth / count;
+              final step = perLabel <= 0
+                  ? 1
+                  : math.max(1, (56 * scale / perLabel).ceil());
+              return Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               for (int i = 0; i < widget.labels.length; i++)
                 Flexible(
                   child: Text(
-                    widget.labels[i],
+                    _showAxisLabel(i, count, step) ? widget.labels[i] : '',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: type.caption.copyWith(
-                      color: _scrubIndex == i ? colors.text : colors.textMuted,
+                      color: activeScrub == i ? colors.text : colors.textMuted,
                       fontWeight:
-                          _scrubIndex == i ? FontWeight.w600 : FontWeight.w400,
+                          activeScrub == i ? FontWeight.w600 : FontWeight.w400,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),
             ],
+              );
+            },
           ),
         ],
       ),
@@ -628,6 +769,44 @@ class AppDonutChart extends StatefulWidget {
 class _AppDonutChartState extends State<AppDonutChart> {
   int? _activeIndex;
 
+  void _moveKeyboard(int delta) {
+    final count = widget.slices.length;
+    if (count == 0) return;
+    final current = _activeIndex ?? (delta > 0 ? -1 : count);
+    setState(() => _activeIndex = (current + delta).clamp(0, count - 1));
+  }
+
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final count = widget.slices.length;
+    if (key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.arrowDown) {
+      _moveKeyboard(1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowUp) {
+      _moveKeyboard(-1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.home && count > 0) {
+      setState(() => _activeIndex = 0);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.end && count > 0) {
+      setState(() => _activeIndex = count - 1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.escape && _activeIndex != null) {
+      setState(() => _activeIndex = null);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
   String _format(double v) =>
       widget.valueFormatter?.call(v) ??
       (v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1));
@@ -705,7 +884,16 @@ class _AppDonutChartState extends State<AppDonutChart> {
               onExit: (_) => setState(() => _activeIndex = null),
               child: GestureDetector(
                 onTapDown: (d) => _hitTest(d.localPosition),
-                child: Stack(
+                child: Focus(
+                  onFocusChange: (focused) => setState(() {
+                    if (focused && widget.slices.isNotEmpty) {
+                      _activeIndex ??= 0;
+                    } else if (!focused) {
+                      _activeIndex = null;
+                    }
+                  }),
+                  onKeyEvent: _handleKey,
+                  child: Stack(
                   alignment: Alignment.center,
                   children: [
                     RepaintBoundary(
@@ -747,6 +935,7 @@ class _AppDonutChartState extends State<AppDonutChart> {
                     ),
                   ],
                 ),
+                  ),
               ),
             ),
           ),
@@ -908,7 +1097,10 @@ class _LegendItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ZylvaniTheme.of(context);
-    return Row(
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
@@ -927,6 +1119,15 @@ class _LegendItem extends StatelessWidget {
           ),
         ),
       ],
+    ),
     );
   }
+}
+
+/// Whether axis label [i] of [count] is drawn when only every [step]th label
+/// fits. First and last always show; labels too close to the last are skipped.
+bool _showAxisLabel(int i, int count, int step) {
+  if (step <= 1 || i == 0 || i == count - 1) return true;
+  if (i % step != 0) return false;
+  return count - 1 - i >= step;
 }

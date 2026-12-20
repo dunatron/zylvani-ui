@@ -6,6 +6,7 @@ import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_colors.dart';
 import '../layout/zylvani_layout.dart';
 import 'keyboard_focus_ring.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Icon-only button with 44px minimum tap target, distinct hover/pressed/focus
 /// states, and smooth token-driven transitions.
@@ -175,9 +176,8 @@ class _AppIconButtonState extends State<AppIconButton> {
       enabled: enabled,
       label: widget.semanticsLabel ?? widget.tooltip,
       identifier: widget.semanticsIdentifier,
-      child: Tooltip(
+      child: AppTooltip(
         message: widget.tooltip,
-        excludeFromSemantics: true,
         child: interactive,
       ),
     );

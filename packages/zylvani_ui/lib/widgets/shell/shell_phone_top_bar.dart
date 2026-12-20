@@ -11,6 +11,7 @@ import '../branding/zylvani_logo.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../layout/zylvani_layout.dart';
 import 'shell_a11y.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Phone top chrome (< 600): lead control, page title, search and Ask.
 ///
@@ -242,7 +243,7 @@ class _IconHit extends StatelessWidget {
       ),
     );
 
-    return Tooltip(
+    return AppTooltip(
       message: tooltip,
       child: Semantics(
         button: true,

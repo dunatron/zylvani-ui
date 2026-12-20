@@ -318,10 +318,14 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
                                     ),
                                   ),
                                   const SizedBox(width: 6),
-                                  Text(
-                                    s.label,
-                                    style: type.caption.copyWith(
-                                      color: colors.text,
+                                  Flexible(
+                                    child: Text(
+                                      s.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: type.caption.copyWith(
+                                        color: colors.text,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -450,18 +454,26 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                Flexible(
+                  child: Text(
                   _formatClock(_domain.visibleDomain.start),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: type.mono.copyWith(
                     fontSize: 10,
                     color: colors.textSubtle,
                   ),
+                  ),
                 ),
-                Text(
+                Flexible(
+                  child: Text(
                   _formatClock(_domain.visibleDomain.end),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: type.mono.copyWith(
                     fontSize: 10,
                     color: colors.textSubtle,
+                  ),
                   ),
                 ),
               ],

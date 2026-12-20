@@ -274,7 +274,8 @@ class _AppTreeViewState<T> extends State<AppTreeView<T>> {
                   ),
                   if (node.badge != null) ...[
                     const SizedBox(width: 6),
-                    Container(
+                    Flexible(
+                      child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 6,
                         vertical: 1.5,
@@ -288,6 +289,8 @@ class _AppTreeViewState<T> extends State<AppTreeView<T>> {
                       ),
                       child: Text(
                         node.badge!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.typography.caption.copyWith(
                           color: node.badgeColor ?? colors.textSubtle,
                           fontSize: 10.5,
@@ -295,6 +298,7 @@ class _AppTreeViewState<T> extends State<AppTreeView<T>> {
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
+                    ),
                     ),
                   ],
                 ],

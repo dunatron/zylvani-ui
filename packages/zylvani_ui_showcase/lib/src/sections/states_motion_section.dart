@@ -607,7 +607,8 @@ class _TactileCardTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Container(
+              Flexible(
+                child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: selected ? colors.accent : colors.bg,
@@ -618,11 +619,14 @@ class _TactileCardTile extends StatelessWidget {
                 ),
                 child: Text(
                   tag,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: type.caption.copyWith(
                     color: selected ? colors.accentInk : colors.textMuted,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
+              ),
               ),
             ],
           ),

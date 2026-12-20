@@ -384,7 +384,11 @@ void main() {
     expect(find.text('Drawer Body'), findsOneWidget);
     expect(find.text('Drawer Footer'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Close drawer'));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is AppTooltip && w.message == 'Close drawer',
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Drawer Body'), findsNothing);
   });

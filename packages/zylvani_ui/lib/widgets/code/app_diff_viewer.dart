@@ -337,7 +337,10 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
                           borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
                           border: Border.all(color: colors.borderSubtle),
                         ),
-                        child: Row(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             _ModePill(
@@ -353,6 +356,7 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
                               semanticsIdentifier: 'diff-mode-split',
                             ),
                           ],
+                        ),
                         ),
                       ),
                       // Zero-width-jump Copy Patch button
@@ -388,7 +392,10 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
                               ),
                               ),
                             ),
-                            Row(
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
@@ -404,6 +411,7 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
                                   ),
                                 ),
                               ],
+                            ),
                             ),
                           ],
                         ),

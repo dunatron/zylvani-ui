@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
@@ -82,6 +83,57 @@ class AppScheduleGrid extends StatefulWidget {
 
 class _AppScheduleGridState extends State<AppScheduleGrid> {
   String? _hoveredShiftId;
+  int? _keyboardIndex;
+
+  List<ZylvaniScheduleShift> get _orderedShifts => [
+    for (final layer in widget.layers) ...layer.shifts,
+  ];
+
+  void _moveKeyboard(int delta) {
+    final shifts = _orderedShifts;
+    if (shifts.isEmpty) return;
+    final current = _keyboardIndex ?? (delta > 0 ? -1 : shifts.length);
+    setState(() {
+      _keyboardIndex = (current + delta).clamp(0, shifts.length - 1);
+    });
+  }
+
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final key = event.logicalKey;
+    final shifts = _orderedShifts;
+    if (key == LogicalKeyboardKey.arrowRight ||
+        key == LogicalKeyboardKey.arrowDown) {
+      _moveKeyboard(1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowUp) {
+      _moveKeyboard(-1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.home && shifts.isNotEmpty) {
+      setState(() => _keyboardIndex = 0);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.end && shifts.isNotEmpty) {
+      setState(() => _keyboardIndex = shifts.length - 1);
+      return KeyEventResult.handled;
+    }
+    if ((key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) &&
+        _keyboardIndex != null &&
+        _keyboardIndex! < shifts.length) {
+      widget.onSelectShift?.call(shifts[_keyboardIndex!]);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.escape && _keyboardIndex != null) {
+      setState(() => _keyboardIndex = null);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
   Offset? _hoverGlobal;
   final GlobalKey _overlayAnchorKey = GlobalKey();
   final Map<String, GlobalKey> _shiftKeys = <String, GlobalKey>{};
@@ -220,13 +272,31 @@ class _AppScheduleGridState extends State<AppScheduleGrid> {
         ? _activeShiftsAt(nowTime)
         : const <(ZylvaniScheduleLayer, ZylvaniScheduleShift)>[];
     final ticks = _buildTicks();
+    final ordered = _orderedShifts;
+    final keyboardShift =
+        _hoveredShiftId == null &&
+            _keyboardIndex != null &&
+            _keyboardIndex! < ordered.length
+        ? ordered[_keyboardIndex!]
+        : null;
     final activeShift =
-        _findShift(_hoveredShiftId) ?? _findShift(widget.selectedShiftId);
+        _findShift(_hoveredShiftId) ??
+        keyboardShift ??
+        _findShift(widget.selectedShiftId);
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier ?? 'app-schedule-grid',
       label: widget.title ?? 'On-call schedule grid',
-      child: ChartHoverOverlay(
+      child: Focus(
+        onFocusChange: (focused) => setState(() {
+          if (focused && _orderedShifts.isNotEmpty) {
+            _keyboardIndex ??= 0;
+          } else if (!focused) {
+            _keyboardIndex = null;
+          }
+        }),
+        onKeyEvent: _handleKey,
+        child: ChartHoverOverlay(
         anchor: _scheduleAnchor(activeShift),
         tooltip: activeShift == null
             ? null
@@ -499,6 +569,7 @@ class _AppScheduleGridState extends State<AppScheduleGrid> {
         ),
         ),
       ),
+        ),
     );
   }
 

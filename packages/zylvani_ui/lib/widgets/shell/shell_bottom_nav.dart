@@ -11,6 +11,7 @@ import '../buttons/keyboard_focus_ring.dart';
 import '../layout/zylvani_layout.dart';
 import 'shell_a11y.dart';
 import 'shell_nav_models.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Phone bottom bar: five destinations, height [ZylvaniMeasure.bottomBar] (64).
 ///
@@ -202,9 +203,8 @@ class _BottomItem extends StatelessWidget {
 
     final reason = item.disabledReason;
     if (disabled && reason != null && reason.isNotEmpty) {
-      child = Tooltip(
+      child = AppTooltip(
         message: reason,
-        excludeFromSemantics: true,
         child: child,
       );
     }

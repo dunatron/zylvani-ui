@@ -11,6 +11,7 @@ import '../../theme/tokens/motion.dart';
 import '../buttons/app_icon_button.dart';
 import '../data/count_badge.dart';
 import '../typography/app_text.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Navigation item for [AppSidebar].
 class AppSidebarItem {
@@ -334,7 +335,7 @@ class _SidebarRow extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.only(bottom: spacing.s1),
-      child: collapsed ? Tooltip(message: item.label, child: row) : row,
+      child: collapsed ? AppTooltip(message: item.label, child: row) : row,
     );
   }
 }
@@ -382,7 +383,7 @@ class _CollapseRow extends StatelessWidget {
       excludeSemantics: true,
       // The exclusion drops the child InkWell actions; keep tap on the node.
       onTap: onPressed,
-      child: Tooltip(
+      child: AppTooltip(
         message: _label,
         child: InkWell(
           onTap: onPressed,

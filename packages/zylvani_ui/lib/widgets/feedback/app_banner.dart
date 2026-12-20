@@ -104,11 +104,17 @@ class AppBanner extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(width: 10),
-              AppButton(
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: AppButton(
                 label: actionLabel!,
                 size: AppButtonSize.sm,
                 variant: AppButtonVariant.secondary,
                 onPressed: onAction,
+              ),
+                ),
               ),
             ],
             if (onDismiss != null) ...[

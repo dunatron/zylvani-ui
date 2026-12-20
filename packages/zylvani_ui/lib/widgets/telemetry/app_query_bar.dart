@@ -610,13 +610,17 @@ class _QueryTokenPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ZylvaniInteractiveSurface(
+          Flexible(
+            child: ZylvaniInteractiveSurface(
             onTap: onToggleNegate,
             semanticLabel: 'Toggle negate ${token.displayLabel}',
             child: Text(
               token.displayLabel,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: type.mono.copyWith(fontSize: 12, color: fg),
             ),
+          ),
           ),
           const SizedBox(width: 4),
           ZylvaniInteractiveSurface(
