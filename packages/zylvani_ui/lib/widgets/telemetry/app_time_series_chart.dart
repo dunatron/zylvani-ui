@@ -6,6 +6,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../dataviz/chart_hover_overlay.dart';
 import 'lttb_downsample.dart';
 import 'time_domain_controller.dart';
 
@@ -239,14 +240,6 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
                   runSpacing: ZylvaniPrimitiveSpace.s1,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    if (hoverTime != null)
-                      Text(
-                        _formatClock(hoverTime),
-                        style: type.mono.copyWith(
-                          fontSize: 11,
-                          color: colors.textMuted,
-                        ),
-                      ),
                     if (_domain.isZoomed)
                       ZylvaniInteractiveSurface(
                         onTap: _domain.resetZoom,
@@ -291,9 +284,6 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
                       builder: (context) {
                         final hidden = _hiddenSeriesIds.contains(s.id);
                         final swatch = s.color ?? _resolveTone(s.tone, colors);
-                        final hoveredVal = hidden
-                            ? null
-                            : _nearestValue(s.points, hoverTime);
                         return ZylvaniInteractiveSurface(
                           onTap: () => _toggleSeries(s.id),
                           borderRadius: BorderRadius.circular(
@@ -334,19 +324,6 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
                                       color: colors.text,
                                     ),
                                   ),
-                                  if (hoveredVal != null) ...[
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      _formatVal(
-                                        hoveredVal,
-                                        s.unit ?? widget.yAxisUnit,
-                                      ),
-                                      style: type.mono.copyWith(
-                                        fontSize: 11,
-                                        color: colors.textMuted,
-                                      ),
-                                    ),
-                                  ],
                                 ],
                               ),
                             ),
@@ -410,7 +387,41 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
                           _domain.commitBrushZoom();
                         }
                       },
-                      child: RepaintBoundary(
+                      child: ChartHoverOverlay(
+                        anchor: hoverTime == null
+                            ? null
+                            : Offset(
+                                _domain.fractionForTime(hoverTime) * chartWidth,
+                                0,
+                              ),
+                        tooltip: hoverTime == null
+                            ? null
+                            : ChartTooltipBubble(
+                                title: _formatClock(hoverTime),
+                                rows: [
+                                  for (final s in widget.series)
+                                    if (!_hiddenSeriesIds.contains(s.id))
+                                      ChartTooltipRow(
+                                        label: s.label,
+                                        value: () {
+                                          final v = _nearestValue(
+                                            s.points,
+                                            hoverTime,
+                                          );
+                                          return v == null
+                                              ? '—'
+                                              : _formatVal(
+                                                  v,
+                                                  s.unit ?? widget.yAxisUnit,
+                                                );
+                                        }(),
+                                        color:
+                                            s.color ??
+                                            _resolveTone(s.tone, colors),
+                                      ),
+                                ],
+                              ),
+                        child: RepaintBoundary(
                         child: CustomPaint(
                           size: Size(chartWidth, widget.height),
                           painter: _AppTimeSeriesPainter(
@@ -428,6 +439,7 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
                             resolveTone: _resolveTone,
                           ),
                         ),
+                      ),
                       ),
                     ),
                   );

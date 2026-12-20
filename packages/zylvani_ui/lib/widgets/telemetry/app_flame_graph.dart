@@ -417,31 +417,51 @@ class _AppFlameGraphState extends State<AppFlameGraph> {
         color: colors.raised,
         border: Border(top: BorderSide(color: colors.borderSubtle)),
       ),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      // Always a single line: the frame label ellipsizes and the metrics
+      // scale down when space is tight, so hovering a frame with a longer
+      // label can never wrap the readout and change the graph's height.
+      child: Row(
         children: [
-          Text(
-            target.label,
-            style: type.labelSm.copyWith(color: colors.text),
-          ),
-          if (target.category != null)
-            Text(
-              target.category!,
-              style: type.monoSm.copyWith(color: colors.textSubtle),
+          Expanded(
+            child: Text(
+              target.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: type.labelSm.copyWith(color: colors.text),
             ),
-          Text(
-            'total ${_formatValue(target.totalValue)}',
-            style: type.monoSm.copyWith(color: colors.text),
           ),
-          Text(
-            'self ${_formatValue(target.selfValue)}',
-            style: type.monoSm.copyWith(color: colors.textMuted),
-          ),
-          Text(
-            '${pct.toStringAsFixed(1)}% of root',
-            style: type.monoSm.copyWith(color: colors.accent),
+          const SizedBox(width: 12),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (target.category != null) ...[
+                    Text(
+                      target.category!,
+                      style: type.monoSm.copyWith(color: colors.textSubtle),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Text(
+                    'total ${_formatValue(target.totalValue)}',
+                    style: type.monoSm.copyWith(color: colors.text),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    'self ${_formatValue(target.selfValue)}',
+                    style: type.monoSm.copyWith(color: colors.textMuted),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    '${pct.toStringAsFixed(1)}% of root',
+                    style: type.monoSm.copyWith(color: colors.accent),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

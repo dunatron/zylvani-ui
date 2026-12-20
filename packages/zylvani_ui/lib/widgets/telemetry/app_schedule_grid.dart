@@ -6,6 +6,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
+import '../dataviz/chart_hover_overlay.dart';
 
 /// Semantic color tone for a shift block in [AppScheduleGrid].
 enum ZylvaniScheduleTone { accent, info, success, warn, neutral }
@@ -81,6 +82,9 @@ class AppScheduleGrid extends StatefulWidget {
 
 class _AppScheduleGridState extends State<AppScheduleGrid> {
   String? _hoveredShiftId;
+  Offset? _hoverGlobal;
+  final GlobalKey _overlayAnchorKey = GlobalKey();
+  final Map<String, GlobalKey> _shiftKeys = <String, GlobalKey>{};
 
   (Color fg, Color bg, Color border) _toneColors(
     ZylvaniScheduleTone tone,
@@ -222,7 +226,23 @@ class _AppScheduleGridState extends State<AppScheduleGrid> {
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier ?? 'app-schedule-grid',
       label: widget.title ?? 'On-call schedule grid',
-      child: Container(
+      child: ChartHoverOverlay(
+        anchor: _scheduleAnchor(activeShift),
+        tooltip: activeShift == null
+            ? null
+            : ChartTooltipBubble(
+                title: activeShift.assignee,
+                rows: [
+                  ChartTooltipRow(
+                    label: activeShift.isOverride ? 'Override' : 'Shift',
+                    value: _formatRange(activeShift.start, activeShift.end),
+                  ),
+                  if (activeShift.note != null && activeShift.note!.isNotEmpty)
+                    ChartTooltipRow(label: 'Note', value: activeShift.note!),
+                ],
+              ),
+        child: Container(
+        key: _overlayAnchorKey,
         padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
         decoration: BoxDecoration(
           color: colors.surface,
@@ -475,65 +495,24 @@ class _AppScheduleGridState extends State<AppScheduleGrid> {
                 );
               },
             ),
-            if (activeShift != null) ...[
-              const SizedBox(height: ZylvaniPrimitiveSpace.s2),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ZylvaniPrimitiveSpace.s3,
-                  vertical: ZylvaniPrimitiveSpace.s2,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.raised,
-                  borderRadius:
-                      BorderRadius.circular(ZylvaniPrimitiveRadius.md),
-                  border: Border.all(color: colors.borderSubtle),
-                ),
-                child: Wrap(
-                  spacing: ZylvaniPrimitiveSpace.s3,
-                  runSpacing: ZylvaniPrimitiveSpace.s1,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      activeShift.assignee,
-                      style: type.bodyStrong.copyWith(color: colors.text),
-                    ),
-                    if (activeShift.isOverride)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.warnBg,
-                          borderRadius: BorderRadius.circular(
-                            ZylvaniPrimitiveRadius.pill,
-                          ),
-                        ),
-                        child: Text(
-                          'Override',
-                          style: type.labelSm.copyWith(color: colors.warn),
-                        ),
-                      ),
-                    Text(
-                      _formatRange(activeShift.start, activeShift.end),
-                      style: type.monoSm.copyWith(
-                        color: colors.textMuted,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    if (activeShift.note != null &&
-                        activeShift.note!.isNotEmpty)
-                      Text(
-                        activeShift.note!,
-                        style: type.caption.copyWith(color: colors.textMuted),
-                      ),
-                  ],
-                ),
-              ),
-            ],
           ],
         ),
+        ),
       ),
+    );
+  }
+
+  Offset? _scheduleAnchor(ZylvaniScheduleShift? shift) {
+    if (shift == null) return null;
+    final anchorBox = _overlayAnchorKey.currentContext?.findRenderObject();
+    if (anchorBox is! RenderBox || !anchorBox.hasSize) return null;
+    if (_hoveredShiftId != null && _hoverGlobal != null) {
+      return anchorBox.globalToLocal(_hoverGlobal!);
+    }
+    final box = _shiftKeys[shift.id]?.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return null;
+    return anchorBox.globalToLocal(
+      box.localToGlobal(Offset(box.size.width / 2, 0)),
     );
   }
 
@@ -566,15 +545,28 @@ class _AppScheduleGridState extends State<AppScheduleGrid> {
       height: trackHeight - 8,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hoveredShiftId = shift.id),
+        onEnter: (e) => setState(() {
+          _hoveredShiftId = shift.id;
+          _hoverGlobal = e.position;
+        }),
+        onHover: (e) {
+          if (e.position != _hoverGlobal) {
+            setState(() => _hoverGlobal = e.position);
+          }
+        },
         onExit: (_) {
           if (_hoveredShiftId == shift.id) {
-            setState(() => _hoveredShiftId = null);
+            setState(() {
+              _hoveredShiftId = null;
+              _hoverGlobal = null;
+            });
           }
         },
         child: GestureDetector(
-          key: ValueKey('schedule-shift-${shift.id}'),
+          key: _shiftKeys.putIfAbsent(shift.id, GlobalKey.new),
           onTap: () => widget.onSelectShift?.call(shift),
+          child: KeyedSubtree(
+          key: ValueKey('schedule-shift-${shift.id}'),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
@@ -606,6 +598,7 @@ class _AppScheduleGridState extends State<AppScheduleGrid> {
           ),
         ),
       ),
+        ),
     );
   }
 }

@@ -7,6 +7,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../dataviz/chart_hover_overlay.dart';
 
 /// Local-vs-cloud sync state for an asset controlled by [AppMediaTransport].
 enum AppMediaSyncStatus { onDevice, cloudOnly, syncing }
@@ -109,6 +110,8 @@ class AppMediaTransport extends StatefulWidget {
 class _AppMediaTransportState extends State<AppMediaTransport> {
   double? _hoverProgress;
   AppMediaMarker? _hoveredMarker;
+  final GlobalKey _overlayAnchorKey = GlobalKey();
+  final Map<int, GlobalKey> _markerKeys = <int, GlobalKey>{};
 
   double get _progress {
     final totalMs = widget.duration.inMilliseconds;
@@ -229,7 +232,15 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
       label: widget.title != null
           ? 'Media transport: ${widget.title}'
           : 'Media playback transport',
-      child: Container(
+      child: ChartHoverOverlay(
+        anchor: _markerAnchor(),
+        tooltip: _hoveredMarker == null
+            ? null
+            : ChartTooltipBubble(
+                child: _buildMarkerReadout(_hoveredMarker!, colors, type),
+              ),
+        child: Container(
+        key: _overlayAnchorKey,
         padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
         decoration: BoxDecoration(
           color: colors.surface,
@@ -368,10 +379,6 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
                           ],
                         ),
                       ),
-                      if (_hoveredMarker != null) ...[
-                        const SizedBox(height: ZylvaniPrimitiveSpace.s2),
-                        _buildMarkerReadout(_hoveredMarker!, colors, type),
-                      ],
                     ],
                   );
                 },
@@ -576,7 +583,21 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
             ),
           ],
         ),
+        ),
       ),
+    );
+  }
+
+  Offset? _markerAnchor() {
+    final marker = _hoveredMarker;
+    if (marker == null) return null;
+    final anchorBox = _overlayAnchorKey.currentContext?.findRenderObject();
+    final index = widget.markers.indexOf(marker);
+    final box = _markerKeys[index]?.currentContext?.findRenderObject();
+    if (anchorBox is! RenderBox || !anchorBox.hasSize) return null;
+    if (box is! RenderBox || !box.hasSize) return null;
+    return anchorBox.globalToLocal(
+      box.localToGlobal(Offset(box.size.width / 2, 0)),
     );
   }
 
@@ -604,7 +625,9 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
             setState(() => _hoveredMarker = null);
           }
         },
-        child: GestureDetector(
+        child: KeyedSubtree(
+          key: _markerKeys.putIfAbsent(index, GlobalKey.new),
+          child: GestureDetector(
           key: ValueKey('media-marker-$index'),
           onTap: () {
             setState(() => _hoveredMarker = marker);
@@ -624,6 +647,7 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
           ),
         ),
       ),
+        ),
     );
   }
 

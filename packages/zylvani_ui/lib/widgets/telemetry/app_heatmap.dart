@@ -6,6 +6,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
+import '../dataviz/chart_hover_overlay.dart';
 import 'lttb_downsample.dart';
 import 'time_domain_controller.dart';
 
@@ -105,6 +106,7 @@ class _AppHeatmapState extends State<AppHeatmap> {
 
   int? _hoverTimeIdx;
   int? _hoverValueIdx;
+  Offset? _hoverPosition;
   (int, int)? _dragAnchorCell;
   (int, int)? _dragCurrentCell;
 
@@ -244,6 +246,7 @@ class _AppHeatmapState extends State<AppHeatmap> {
                     return MouseRegion(
                       onHover: (e) {
                         final cell = _cellAt(e.localPosition, size);
+                        _hoverPosition = e.localPosition;
                         if (cell?.$1 != _hoverTimeIdx || cell?.$2 != _hoverValueIdx) {
                           setState(() {
                             _hoverTimeIdx = cell?.$1;
@@ -300,7 +303,30 @@ class _AppHeatmapState extends State<AppHeatmap> {
                                   _dragCurrentCell = null;
                                 });
                               },
-                        child: RepaintBoundary(
+                        child: ChartHoverOverlay(
+                          anchor: _hoverTimeIdx != null &&
+                                  _hoverValueIdx != null &&
+                                  _hoverTimeIdx! < widget.timeLabels.length &&
+                                  _hoverValueIdx! < widget.valueLabels.length
+                              ? _hoverPosition
+                              : null,
+                          tooltip: _hoverTimeIdx != null &&
+                                  _hoverValueIdx != null &&
+                                  _hoverTimeIdx! < widget.timeLabels.length &&
+                                  _hoverValueIdx! < widget.valueLabels.length
+                              ? ChartTooltipBubble(
+                                  title: widget.timeLabels[_hoverTimeIdx!],
+                                  rows: [
+                                    ChartTooltipRow(
+                                      label: 'bin ${widget.valueLabels[_hoverValueIdx!]}',
+                                      value: (hoveredBucket?.count ?? 0)
+                                          .toStringAsFixed(0),
+                                      valueColor: null,
+                                    ),
+                                  ],
+                                )
+                              : null,
+                          child: RepaintBoundary(
                           child: CustomPaint(
                             size: size,
                             painter: _HeatmapPainter(
@@ -317,6 +343,7 @@ class _AppHeatmapState extends State<AppHeatmap> {
                               typography: type,
                             ),
                           ),
+                        ),
                         ),
                       ),
                     );
@@ -338,36 +365,16 @@ class _AppHeatmapState extends State<AppHeatmap> {
                 color: colors.raised,
                 border: Border(top: BorderSide(color: colors.borderSubtle)),
               ),
-              child: _hoverTimeIdx != null &&
-                      _hoverValueIdx != null &&
-                      _hoverTimeIdx! < widget.timeLabels.length &&
-                      _hoverValueIdx! < widget.valueLabels.length
-                  ? Wrap(
-                      spacing: 10,
-                      runSpacing: 4,
-                      children: [
-                        Text(
-                          widget.timeLabels[_hoverTimeIdx!],
-                          style: type.monoSm.copyWith(color: colors.text),
-                        ),
-                        Text(
-                          'bin ${widget.valueLabels[_hoverValueIdx!]}',
-                          style: type.monoSm.copyWith(color: colors.textMuted),
-                        ),
-                        Text(
-                          'count ${(hoveredBucket?.count ?? 0).toStringAsFixed(0)}',
-                          style: type.monoSm.copyWith(color: colors.accent),
-                        ),
-                      ],
-                    )
-                  : Text(
-                      widget.onSelectRegion != null
-                          ? 'Hover to inspect bucket density · Drag to filter a latency window'
-                          : 'Hover to inspect bucket density',
-                      style: type.caption.copyWith(color: colors.textSubtle),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+              // Hint stays mounted so the footer height never changes;
+              // the hovered bucket readout floats in an overlay.
+              child: Text(
+                widget.onSelectRegion != null
+                    ? 'Hover to inspect bucket density · Drag to filter a latency window'
+                    : 'Hover to inspect bucket density',
+                style: type.caption.copyWith(color: colors.textSubtle),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),

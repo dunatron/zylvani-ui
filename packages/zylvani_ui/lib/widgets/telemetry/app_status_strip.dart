@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../foundation/zylvani_semantics.dart';
+import '../dataviz/chart_hover_overlay.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 
@@ -75,6 +76,9 @@ class _AppStatusStripState extends State<AppStatusStrip> {
   final FocusNode _focusNode = FocusNode(debugLabel: 'AppStatusStrip');
   int? _hoveredIndex;
   int? _focusedIndex;
+  Offset? _hoverGlobal;
+  final GlobalKey _overlayAnchorKey = GlobalKey();
+  final GlobalKey _canvasKey = GlobalKey();
   bool _hasFocus = false;
 
   @override
@@ -269,7 +273,20 @@ class _AppStatusStripState extends State<AppStatusStrip> {
           });
         },
         onKeyEvent: _handleKey,
-        child: Container(
+        child: ChartHoverOverlay(
+          anchor: _statusAnchor(activeIdx),
+          tooltip: activeBucket == null
+              ? null
+              : ChartTooltipBubble(
+                  child: _BucketDetailBanner(
+                    bucket: activeBucket,
+                    statusMeta: _statusMeta(activeBucket.status, colors),
+                    formattedDate:
+                        activeBucket.label ?? _formatDate(activeBucket.timestamp),
+                  ),
+                ),
+          child: Container(
+          key: _overlayAnchorKey,
           padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
           decoration: BoxDecoration(
             color: colors.surface,
@@ -338,13 +355,19 @@ class _AppStatusStripState extends State<AppStatusStrip> {
                     onHover: (event) {
                       if (widget.buckets.isEmpty) return;
                       final idx = _indexForDx(event.localPosition.dx, width);
-                      if (idx != _hoveredIndex) {
-                        setState(() => _hoveredIndex = idx);
+                      if (idx != _hoveredIndex || event.position != _hoverGlobal) {
+                        setState(() {
+                          _hoveredIndex = idx;
+                          _hoverGlobal = event.position;
+                        });
                       }
                     },
                     onExit: (_) {
                       if (_hoveredIndex != null) {
-                        setState(() => _hoveredIndex = null);
+                        setState(() {
+                          _hoveredIndex = null;
+                          _hoverGlobal = null;
+                        });
                       }
                     },
                     child: GestureDetector(
@@ -358,6 +381,7 @@ class _AppStatusStripState extends State<AppStatusStrip> {
                         widget.onSelectBucket?.call(widget.buckets[idx]);
                       },
                       child: SizedBox(
+                        key: _canvasKey,
                         height: widget.barHeight,
                         width: double.infinity,
                         child: RepaintBoundary(
@@ -401,20 +425,28 @@ class _AppStatusStripState extends State<AppStatusStrip> {
                   ),
                 ],
               ),
-              if (activeBucket != null) ...[
-                const SizedBox(height: ZylvaniPrimitiveSpace.s3),
-                _BucketDetailBanner(
-                  bucket: activeBucket,
-                  statusMeta: _statusMeta(activeBucket.status, colors),
-                  formattedDate:
-                      activeBucket.label ?? _formatDate(activeBucket.timestamp),
-                ),
-              ],
             ],
+          ),
           ),
         ),
       ),
     );
+  }
+
+  Offset? _statusAnchor(int? activeIdx) {
+    if (activeIdx == null || widget.buckets.isEmpty) return null;
+    final anchorBox = _overlayAnchorKey.currentContext?.findRenderObject();
+    if (anchorBox is! RenderBox || !anchorBox.hasSize) return null;
+    if (_hoveredIndex != null && _hoverGlobal != null) {
+      return anchorBox.globalToLocal(_hoverGlobal!);
+    }
+    final canvas = _canvasKey.currentContext?.findRenderObject();
+    if (canvas is! RenderBox || !canvas.hasSize) return null;
+    final slot = canvas.size.width / widget.buckets.length;
+    final global = canvas.localToGlobal(
+      Offset(slot * activeIdx + slot / 2, 0),
+    );
+    return anchorBox.globalToLocal(global);
   }
 }
 

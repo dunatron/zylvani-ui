@@ -8,6 +8,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../dataviz/chart_hover_overlay.dart';
 
 /// Semantic kind of a distributed trace span.
 enum ZylvaniSpanKind {
@@ -311,6 +312,12 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
 
   String? _selectedId;
   int? _hoveredRowIndex;
+  Offset? _hoverPosition;
+
+  ZylvaniFlattenedSpanRow? get _hoveredRow =>
+      _hoveredRowIndex != null && _hoveredRowIndex! < _rows.length
+          ? _rows[_hoveredRowIndex!]
+          : null;
   double _scrollOffset = 0.0;
 
   List<ZylvaniFlattenedSpanRow> _rows = const <ZylvaniFlattenedSpanRow>[];
@@ -465,6 +472,7 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
   }
 
   void _handleHover(Offset localPos, double totalWidth) {
+    _hoverPosition = localPos;
     final rowIndex = ((localPos.dy + _scrollOffset) / widget.rowHeight).floor();
     final validRow = (rowIndex >= 0 && rowIndex < _rows.length) ? rowIndex : null;
     if (validRow != _hoveredRowIndex) {
@@ -497,7 +505,27 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
         focusNode: _focusNode,
         onFocusChange: (focused) => setState(() => _hasFocus = focused),
         onKeyEvent: _handleKeyEvent,
-        child: Container(
+        child: ChartHoverOverlay(
+          anchor: _hoveredRow != null ? _hoverPosition : null,
+          tooltip: _hoveredRow == null
+              ? null
+              : ChartTooltipBubble(
+                  title:
+                      '${(_hoveredRow)!.node.service} · ${(_hoveredRow)!.node.operation}',
+                  rows: [
+                    ChartTooltipRow(
+                      label: (_hoveredRow)!.node.kind.name.toUpperCase(),
+                      value:
+                          'dur ${formatZylvaniSpanDuration((_hoveredRow)!.node.duration)}',
+                    ),
+                    ChartTooltipRow(
+                      label: 'Start',
+                      value:
+                          '+${formatZylvaniSpanDuration((_hoveredRow)!.node.startOffset)}',
+                    ),
+                  ],
+                ),
+          child: Container(
           decoration: BoxDecoration(
             color: colors.surface,
             borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.md),
@@ -589,6 +617,7 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
               _buildFooterBar(colors, type),
             ],
           ),
+          ),
         ),
       ),
     );
@@ -676,9 +705,9 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
     ZylvaniSemanticColors colors,
     ZylvaniTypography type,
   ) {
-    final activeRow = _hoveredRowIndex != null && _hoveredRowIndex! < _rows.length
-        ? _rows[_hoveredRowIndex!]
-        : (_selectedId != null
+    // Hover details float in an overlay; the footer only reflects selection
+    // so hovering never changes the footer's height.
+    final activeRow = (_selectedId != null
             ? _rows.cast<ZylvaniFlattenedSpanRow?>().firstWhere(
                   (r) => r?.node.id == _selectedId,
                   orElse: () => null,

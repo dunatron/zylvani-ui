@@ -6,6 +6,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
+import '../dataviz/chart_hover_overlay.dart';
 
 /// One cohort row in [AppRetentionGrid].
 @immutable
@@ -71,6 +72,15 @@ class AppRetentionGrid extends StatefulWidget {
 class _AppRetentionGridState extends State<AppRetentionGrid> {
   int? _hoveredRow;
   int? _hoveredCol;
+  Offset? _hoverAnchor;
+  final GlobalKey _overlayAnchorKey = GlobalKey();
+
+  void _captureAnchor(Offset globalPosition) {
+    final box = _overlayAnchorKey.currentContext?.findRenderObject();
+    if (box is RenderBox && box.hasSize) {
+      _hoverAnchor = box.globalToLocal(globalPosition);
+    }
+  }
 
   int get _periodCount {
     if (widget.periodLabels != null && widget.periodLabels!.isNotEmpty) {
@@ -164,7 +174,25 @@ class _AppRetentionGridState extends State<AppRetentionGrid> {
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier ?? 'app-retention-grid',
       label: widget.title ?? 'Cohort retention grid',
-      child: Container(
+      child: ChartHoverOverlay(
+        anchor: hoveredInfo != null ? _hoverAnchor : null,
+        tooltip: hoveredInfo == null
+            ? null
+            : ChartTooltipBubble(
+                title: '${hoveredInfo.cohort.label} · ${labels[hoveredInfo.periodIndex]}',
+                rows: [
+                  ChartTooltipRow(
+                    label: 'Retained',
+                    value: '${hoveredInfo.percentage.toStringAsFixed(1)}%',
+                  ),
+                  ChartTooltipRow(
+                    label: 'Users',
+                    value: '${_formatInt(hoveredInfo.retainedCount)} of ${_formatInt(hoveredInfo.cohort.cohortSize)}',
+                  ),
+                ],
+              ),
+        child: Container(
+        key: _overlayAnchorKey,
         padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
         decoration: BoxDecoration(
           color: colors.surface,
@@ -337,45 +365,8 @@ class _AppRetentionGridState extends State<AppRetentionGrid> {
                 ],
               ),
             ),
-            if (hoveredInfo != null) ...[
-              const SizedBox(height: ZylvaniPrimitiveSpace.s3),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ZylvaniPrimitiveSpace.s3,
-                  vertical: ZylvaniPrimitiveSpace.s2,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.raised,
-                  borderRadius:
-                      BorderRadius.circular(ZylvaniPrimitiveRadius.md),
-                  border: Border.all(color: colors.borderSubtle),
-                ),
-                child: Wrap(
-                  spacing: ZylvaniPrimitiveSpace.s3,
-                  runSpacing: ZylvaniPrimitiveSpace.s1,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      '${hoveredInfo.cohort.label} · ${labels[hoveredInfo.periodIndex]}',
-                      style: type.captionStrong.copyWith(color: colors.text),
-                    ),
-                    Text(
-                      '${hoveredInfo.percentage.toStringAsFixed(1)}%',
-                      style: type.monoSm.copyWith(
-                        color: colors.accent,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    Text(
-                      '${_formatInt(hoveredInfo.retainedCount)} of ${_formatInt(hoveredInfo.cohort.cohortSize)} retained',
-                      style: type.caption.copyWith(color: colors.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ],
+        ),
         ),
       ),
     );
@@ -444,10 +435,18 @@ class _AppRetentionGridState extends State<AppRetentionGrid> {
 
     return MouseRegion(
       cursor: pct != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
-      onEnter: (_) => setState(() {
+      onEnter: (e) => setState(() {
         _hoveredRow = rowIndex;
         _hoveredCol = colIndex;
+        _captureAnchor(e.position);
       }),
+      onHover: (e) {
+        final box = _overlayAnchorKey.currentContext?.findRenderObject();
+        if (box is RenderBox && box.hasSize) {
+          final local = box.globalToLocal(e.position);
+          if (local != _hoverAnchor) setState(() => _hoverAnchor = local);
+        }
+      },
       onExit: (_) {
         if (_hoveredRow == rowIndex && _hoveredCol == colIndex) {
           setState(() {

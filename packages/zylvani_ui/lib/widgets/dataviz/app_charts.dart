@@ -6,6 +6,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import 'chart_hover_overlay.dart';
 
 /// Single category item for [AppBarChart] (supports one or more grouped values).
 @immutable
@@ -44,6 +45,7 @@ class AppBarChart extends StatefulWidget {
 
 class _AppBarChartState extends State<AppBarChart> {
   int? _hoveredIndex;
+  Offset? _hoverPosition;
 
   String _format(double v) =>
       widget.valueFormatter?.call(v) ??
@@ -59,12 +61,12 @@ class _AppBarChartState extends State<AppBarChart> {
 
   void _updateHover(Offset localPosition, double width) {
     if (widget.data.isEmpty || width <= 0) return;
+    _hoverPosition = localPosition;
     final slot = (localPosition.dx / (width / widget.data.length))
         .floor()
         .clamp(0, widget.data.length - 1);
-    if (_hoveredIndex != slot) {
-      setState(() => _hoveredIndex = slot);
-    }
+    // Always rebuild so the floating readout follows the pointer.
+    setState(() => _hoveredIndex = slot);
   }
 
   @override
@@ -109,28 +111,6 @@ class _AppBarChartState extends State<AppBarChart> {
                 )
               else
                 const SizedBox.shrink(),
-              if (hovered != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.raised,
-                    borderRadius: BorderRadius.circular(
-                      ZylvaniPrimitiveRadius.pill,
-                    ),
-                    border: Border.all(color: colors.border),
-                  ),
-                  child: Text(
-                    '${hovered.label}: ${hovered.values.map(_format).join(' / ')}',
-                    style: type.monoSm.copyWith(
-                      color: colors.text,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
             ],
           ),
           const SizedBox(height: ZylvaniPrimitiveSpace.s3),
@@ -145,7 +125,24 @@ class _AppBarChartState extends State<AppBarChart> {
                   child: GestureDetector(
                     onTapDown: (d) =>
                         _updateHover(d.localPosition, constraints.maxWidth),
-                    child: RepaintBoundary(
+                    child: ChartHoverOverlay(
+                      anchor: hovered != null ? _hoverPosition : null,
+                      tooltip: hovered == null
+                          ? null
+                          : ChartTooltipBubble(
+                              title: hovered.label,
+                              rows: [
+                                for (int i = 0; i < hovered.values.length; i++)
+                                  ChartTooltipRow(
+                                    label: i < widget.seriesLabels.length
+                                        ? widget.seriesLabels[i]
+                                        : 'Value',
+                                    value: _format(hovered.values[i]),
+                                    color: palette[i % palette.length],
+                                  ),
+                              ],
+                            ),
+                      child: RepaintBoundary(
                       child: CustomPaint(
                         size: Size(constraints.maxWidth, widget.height),
                         painter: _BarChartPainter(
@@ -156,6 +153,7 @@ class _AppBarChartState extends State<AppBarChart> {
                           hoveredIndex: _hoveredIndex,
                         ),
                       ),
+                    ),
                     ),
                   ),
                 );
@@ -318,6 +316,7 @@ class AppAreaChart extends StatefulWidget {
 
 class _AppAreaChartState extends State<AppAreaChart> {
   int? _scrubIndex;
+  Offset? _scrubPosition;
 
   String _format(double v) =>
       widget.valueFormatter?.call(v) ??
@@ -326,11 +325,11 @@ class _AppAreaChartState extends State<AppAreaChart> {
   void _updateScrub(Offset localPosition, double width) {
     final count = widget.labels.length;
     if (count == 0 || width <= 0) return;
+    _scrubPosition = localPosition;
     final ratio = (localPosition.dx / width).clamp(0.0, 1.0);
     final idx = count == 1 ? 0 : (ratio * (count - 1)).round();
-    if (_scrubIndex != idx) {
-      setState(() => _scrubIndex = idx);
-    }
+    // Always rebuild so the floating readout follows the pointer.
+    setState(() => _scrubIndex = idx);
   }
 
   @override
@@ -377,28 +376,6 @@ class _AppAreaChartState extends State<AppAreaChart> {
                     _LegendItem(color: entry.color, label: entry.series.name),
                 ],
               ),
-              if (_scrubIndex != null && _scrubIndex! < widget.labels.length)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.raised,
-                    borderRadius: BorderRadius.circular(
-                      ZylvaniPrimitiveRadius.pill,
-                    ),
-                    border: Border.all(color: colors.border),
-                  ),
-                  child: Text(
-                    '${widget.labels[_scrubIndex!]} · ${resolvedSeries.map((e) { final vals = e.series.values; final v = _scrubIndex! < vals.length ? vals[_scrubIndex!] : 0.0; return '${e.series.name}: ${_format(v)}'; }).join('  ')}',
-                    style: type.monoSm.copyWith(
-                      color: colors.text,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
             ],
           ),
           const SizedBox(height: ZylvaniPrimitiveSpace.s3),
@@ -415,7 +392,32 @@ class _AppAreaChartState extends State<AppAreaChart> {
                         _updateScrub(d.localPosition, constraints.maxWidth),
                     onHorizontalDragUpdate: (d) =>
                         _updateScrub(d.localPosition, constraints.maxWidth),
-                    child: RepaintBoundary(
+                    child: ChartHoverOverlay(
+                      anchor:
+                          _scrubIndex != null &&
+                                  _scrubIndex! < widget.labels.length
+                              ? _scrubPosition
+                              : null,
+                      tooltip:
+                          _scrubIndex == null ||
+                                  _scrubIndex! >= widget.labels.length
+                              ? null
+                              : ChartTooltipBubble(
+                                  title: widget.labels[_scrubIndex!],
+                                  rows: [
+                                    for (final e in resolvedSeries)
+                                      ChartTooltipRow(
+                                        label: e.series.name,
+                                        value: _format(
+                                          _scrubIndex! < e.series.values.length
+                                              ? e.series.values[_scrubIndex!]
+                                              : 0.0,
+                                        ),
+                                        color: e.color,
+                                      ),
+                                  ],
+                                ),
+                      child: RepaintBoundary(
                       child: CustomPaint(
                         size: Size(constraints.maxWidth, widget.height),
                         painter: _AreaChartPainter(
@@ -427,6 +429,7 @@ class _AppAreaChartState extends State<AppAreaChart> {
                           scrubIndex: _scrubIndex,
                         ),
                       ),
+                    ),
                     ),
                   ),
                 );

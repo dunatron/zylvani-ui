@@ -7,6 +7,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../dataviz/chart_hover_overlay.dart';
 import 'lttb_downsample.dart';
 import 'time_domain_controller.dart';
 
@@ -364,19 +365,12 @@ class _AppHistogramState extends State<AppHistogram> {
                     runSpacing: ZylvaniPrimitiveSpace.s1,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (hovered != null)
-                        Text(
-                          '${_formatClock(hovered.start)} · ${hovered.total.round()} events',
-                          style: type.mono.copyWith(
-                            fontSize: 11,
-                            color: colors.textMuted,
-                          ),
-                        )
-                      else
-                        Text(
-                          'Drag to zoom · Double-click to reset',
-                          style: type.caption.copyWith(color: colors.textSubtle),
-                        ),
+                      // Hint stays mounted so the header height never
+                      // changes; the hover readout floats in an overlay.
+                      Text(
+                        'Drag to zoom · Double-click to reset',
+                        style: type.caption.copyWith(color: colors.textSubtle),
+                      ),
                       if (_domain.isZoomed)
                         ZylvaniInteractiveSurface(
                           onTap: _domain.resetZoom,
@@ -429,7 +423,37 @@ class _AppHistogramState extends State<AppHistogram> {
                         onHorizontalDragUpdate:
                             (d) => _handleDragUpdate(d, chartWidth),
                         onHorizontalDragEnd: _handleDragEnd,
-                        child: RepaintBoundary(
+                        child: ChartHoverOverlay(
+                          anchor: hovered == null
+                              ? null
+                              : Offset(
+                                  _domain.fractionForTime(hovered.midpoint) *
+                                      chartWidth,
+                                  0,
+                                ),
+                          tooltip: hovered == null
+                              ? null
+                              : ChartTooltipBubble(
+                                  title: _formatClock(hovered.start),
+                                  rows: [
+                                    for (final s in widget.series)
+                                      ChartTooltipRow(
+                                        label: s.label,
+                                        value: (hovered.values[s.id] ?? 0)
+                                            .round()
+                                            .toString(),
+                                        color: seriesColors[s.id],
+                                      ),
+                                    if (widget.series.length > 1)
+                                      ChartTooltipRow(
+                                        label: 'Total',
+                                        value: hovered.total
+                                            .round()
+                                            .toString(),
+                                      ),
+                                  ],
+                                ),
+                          child: RepaintBoundary(
                           child: CustomPaint(
                             size: Size(chartWidth, widget.height),
                             painter: _AppHistogramPainter(
@@ -445,6 +469,7 @@ class _AppHistogramState extends State<AppHistogram> {
                               resolveTone: _resolveTone,
                             ),
                           ),
+                        ),
                         ),
                       ),
                     );
