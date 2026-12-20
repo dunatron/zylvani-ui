@@ -198,8 +198,6 @@ class _AppPatternListState extends State<AppPatternList> {
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -263,7 +261,43 @@ class _AppPatternListState extends State<AppPatternList> {
               ),
             ),
             Divider(height: 1, thickness: 1, color: colors.borderSubtle),
-            if (sorted.isEmpty)
+            if (placeholder != null)
+              sorted.isEmpty
+                  ? AppChartStateView.holdSize(
+                      ready: _buildRow(
+                        const ZylvaniLogPattern(
+                          id: 'reserve',
+                          template: 'pattern',
+                          count: 0,
+                          percentage: 0,
+                          severity: ZylvaniTelemetryTone.neutral,
+                          sparkline: [0, 0],
+                          sampleMessage: '',
+                        ),
+                        colors,
+                        type,
+                      ),
+                      placeholder: placeholder,
+                    )
+                  : AppChartStateView.holdSize(
+                      ready: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < sorted.length; i++) ...[
+                            if (i > 0)
+                              Divider(
+                                height: 1,
+                                thickness: 1,
+                                color: colors.borderSubtle,
+                              ),
+                            _buildRow(sorted[i], colors, type),
+                          ],
+                        ],
+                      ),
+                      placeholder: placeholder,
+                    )
+            else if (sorted.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(

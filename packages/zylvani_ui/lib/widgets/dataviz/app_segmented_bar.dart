@@ -93,14 +93,12 @@ class _AppSegmentedBarState extends State<AppSegmentedBar> {
       empty:
           widget.segments.isEmpty ||
           widget.segments.fold<double>(0, (s, e) => s + e.value) <= 0,
-      height: 56,
+      height: widget.height,
       emptyTitle: widget.emptyTitle ?? 'No segments',
       emptyBody: widget.emptyBody ?? 'Add a segment to show the breakdown.',
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final duration = zylvaniReduceMotionOf(context)
@@ -118,98 +116,150 @@ class _AppSegmentedBarState extends State<AppSegmentedBar> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final positiveCount = widget.segments
-                  .where((s) => s.value > 0)
-                  .length;
-              final totalGaps = positiveCount > 1
-                  ? (positiveCount - 1) * widget.gap
-                  : 0.0;
-              final usableWidth = (constraints.maxWidth - totalGaps).clamp(
-                0.0,
-                double.infinity,
-              );
+          placeholder ??
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final positiveCount = widget.segments
+                      .where((s) => s.value > 0)
+                      .length;
+                  final totalGaps = positiveCount > 1
+                      ? (positiveCount - 1) * widget.gap
+                      : 0.0;
+                  final usableWidth = (constraints.maxWidth - totalGaps).clamp(
+                    0.0,
+                    double.infinity,
+                  );
 
-              if (total <= 0) {
-                return Container(
-                  height: widget.height,
-                  decoration: BoxDecoration(
-                    color: colors.borderSubtle,
-                    borderRadius: BorderRadius.circular(
-                      ZylvaniPrimitiveRadius.pill,
-                    ),
-                  ),
-                );
-              }
+                  if (total <= 0) {
+                    return Container(
+                      height: widget.height,
+                      decoration: BoxDecoration(
+                        color: colors.borderSubtle,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
+                      ),
+                    );
+                  }
 
-              final children = <Widget>[];
-              var rendered = 0;
-              for (var i = 0; i < widget.segments.length; i++) {
-                final seg = widget.segments[i];
-                if (seg.value <= 0) continue;
-                if (rendered > 0) {
-                  children.add(SizedBox(width: widget.gap));
-                }
-                rendered++;
+                  final children = <Widget>[];
+                  var rendered = 0;
+                  for (var i = 0; i < widget.segments.length; i++) {
+                    final seg = widget.segments[i];
+                    if (seg.value <= 0) continue;
+                    if (rendered > 0) {
+                      children.add(SizedBox(width: widget.gap));
+                    }
+                    rendered++;
 
-                final segWidth = (seg.value / total) * usableWidth;
-                final segColor = _resolveColor(context, i, seg.color);
-                final isDimmed = _hoveredIndex != null && _hoveredIndex != i;
+                    final segWidth = (seg.value / total) * usableWidth;
+                    final segColor = _resolveColor(context, i, seg.color);
+                    final isDimmed =
+                        _hoveredIndex != null && _hoveredIndex != i;
 
-                children.add(
-                  MouseRegion(
-                    cursor: widget.onSegmentTap != null
-                        ? SystemMouseCursors.click
-                        : SystemMouseCursors.basic,
-                    onEnter: (_) => setState(() => _hoveredIndex = i),
-                    onExit: (_) {
-                      if (_hoveredIndex == i) {
-                        setState(() => _hoveredIndex = null);
-                      }
-                    },
-                    child: GestureDetector(
-                      onTap: widget.onSegmentTap == null
-                          ? null
-                          : () => widget.onSegmentTap!(i),
-                      child: AnimatedContainer(
-                        duration: duration,
-                        curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-                        width: segWidth,
-                        height: widget.height,
-                        decoration: BoxDecoration(
-                          color: segColor.withValues(
-                            alpha: isDimmed ? 0.35 : 1.0,
-                          ),
-                          borderRadius: BorderRadius.circular(
-                            ZylvaniPrimitiveRadius.pill,
+                    children.add(
+                      MouseRegion(
+                        cursor: widget.onSegmentTap != null
+                            ? SystemMouseCursors.click
+                            : SystemMouseCursors.basic,
+                        onEnter: (_) => setState(() => _hoveredIndex = i),
+                        onExit: (_) {
+                          if (_hoveredIndex == i) {
+                            setState(() => _hoveredIndex = null);
+                          }
+                        },
+                        child: GestureDetector(
+                          onTap: widget.onSegmentTap == null
+                              ? null
+                              : () => widget.onSegmentTap!(i),
+                          child: AnimatedContainer(
+                            duration: duration,
+                            curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                            width: segWidth,
+                            height: widget.height,
+                            decoration: BoxDecoration(
+                              color: segColor.withValues(
+                                alpha: isDimmed ? 0.35 : 1.0,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                ZylvaniPrimitiveRadius.pill,
+                              ),
+                            ),
                           ),
                         ),
                       ),
+                    );
+                  }
+
+                  return Row(children: children);
+                },
+              ),
+          if (widget.showLegend) ...[
+            const SizedBox(height: 12),
+            if (widget.segments.isEmpty)
+              ExcludeSemantics(
+                child: Opacity(
+                  opacity: 0,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: ZylvaniTheme.of(context).colors.surface,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
+                        border: Border.all(
+                          color: ZylvaniTheme.of(context).colors.borderSubtle,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: ZylvaniTheme.of(context).colors.textMuted,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 7),
+                          Text(
+                            'Segment',
+                            style: ZylvaniTheme.of(context).typography.caption
+                                .copyWith(fontWeight: FontWeight.w500),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '0%',
+                            style: ZylvaniTheme.of(context).typography.caption
+                                .copyWith(fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                );
-              }
-
-              return Row(children: children);
-            },
-          ),
-          if (widget.showLegend && widget.segments.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              children: [
-                for (var i = 0; i < widget.segments.length; i++)
-                  _buildLegendPill(
-                    context: context,
-                    index: i,
-                    segment: widget.segments[i],
-                    total: total,
-                    duration: duration,
-                  ),
-              ],
-            ),
+                ),
+              )
+            else
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                children: [
+                  for (var i = 0; i < widget.segments.length; i++)
+                    _buildLegendPill(
+                      context: context,
+                      index: i,
+                      segment: widget.segments[i],
+                      total: total,
+                      duration: duration,
+                    ),
+                ],
+              ),
           ],
         ],
       ),

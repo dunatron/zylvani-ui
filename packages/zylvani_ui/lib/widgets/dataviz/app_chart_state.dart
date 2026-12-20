@@ -19,7 +19,9 @@ enum AppChartStatus { ready, loading, empty, error }
 
 /// Shared loading, empty, and error surface for data-viz and telemetry charts.
 ///
-/// Keeps a stable [height] so swapping states never shifts surrounding layout.
+/// Fills the chart's plot slot. Callers keep the ready chart chrome (legend,
+/// header, axis labels, footer) around this view so loading, empty, and error
+/// occupy the same outer size as the ready chart.
 /// Compact charts (sparkline, minimap) use a one-line caption; taller plots
 /// reuse the library empty/error anatomy, scaled down with [FittedBox] when
 /// the plot box is short. Does not use [LayoutBuilder], so parents that ask
@@ -29,6 +31,7 @@ class AppChartStateView extends StatelessWidget {
     super.key,
     required this.status,
     required this.height,
+    this.width,
     this.title,
     this.body,
     this.onRetry,
@@ -38,6 +41,10 @@ class AppChartStateView extends StatelessWidget {
 
   final AppChartStatus status;
   final double height;
+
+  /// When set, the placeholder is this wide. Donut charts pass [size] so the
+  /// ring slot stays square. Null expands to the parent width.
+  final double? width;
   final String? title;
   final String? body;
   final VoidCallback? onRetry;
@@ -51,6 +58,7 @@ class AppChartStateView extends StatelessWidget {
     required String? error,
     required bool empty,
     required double height,
+    double? width,
     String? emptyTitle,
     String? emptyBody,
     String? errorTitle,
@@ -62,6 +70,7 @@ class AppChartStateView extends StatelessWidget {
       return AppChartStateView(
         status: AppChartStatus.loading,
         height: height,
+        width: width,
         title: 'Loading',
         body: 'Fetching chart data',
         semanticsIdentifier: semanticsIdentifier == null
@@ -73,6 +82,7 @@ class AppChartStateView extends StatelessWidget {
       return AppChartStateView(
         status: AppChartStatus.error,
         height: height,
+        width: width,
         title: errorTitle ?? 'Could not load chart',
         body: errorBody ?? error,
         onRetry: onRetry,
@@ -85,6 +95,7 @@ class AppChartStateView extends StatelessWidget {
       return AppChartStateView(
         status: AppChartStatus.empty,
         height: height,
+        width: width,
         title: emptyTitle ?? 'No data',
         body: emptyBody ?? 'Nothing to plot in this window.',
         semanticsIdentifier: semanticsIdentifier == null
@@ -93,6 +104,20 @@ class AppChartStateView extends StatelessWidget {
       );
     }
     return null;
+  }
+
+  /// Keeps [ready]'s laid-out size and paints [placeholder] on top of it.
+  /// Used when loading or error still has the ready data, so chrome and body
+  /// height stay identical to the ready chart.
+  static Widget holdSize({required Widget ready, required Widget placeholder}) {
+    return Stack(
+      children: [
+        IgnorePointer(
+          child: ExcludeSemantics(child: Opacity(opacity: 0, child: ready)),
+        ),
+        Positioned.fill(child: placeholder),
+      ],
+    );
   }
 
   @override
@@ -171,7 +196,7 @@ class AppChartStateView extends StatelessWidget {
       explicitChildNodes: true,
       child: SizedBox(
         height: height,
-        width: double.infinity,
+        width: width ?? double.infinity,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: colors.surface,
@@ -187,6 +212,18 @@ class AppChartStateView extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Reserves one caption line so an empty chart keeps the axis-label row
+/// height of the ready chart.
+class AppChartCaptionReserve extends StatelessWidget {
+  const AppChartCaptionReserve({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final type = ZylvaniTheme.of(context).typography;
+    return ExcludeSemantics(child: Text(' ', style: type.caption));
   }
 }
 

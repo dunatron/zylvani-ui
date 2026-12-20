@@ -239,14 +239,12 @@ class _AppStatusStripState extends State<AppStatusStrip> {
       loading: widget.loading,
       error: widget.error,
       empty: widget.buckets.isEmpty,
-      height: 96,
+      height: widget.barHeight,
       emptyTitle: widget.emptyTitle ?? 'No status history',
       emptyBody: widget.emptyBody ?? 'No buckets in this window.',
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -371,67 +369,71 @@ class _AppStatusStripState extends State<AppStatusStrip> {
                   ],
                 ),
                 const SizedBox(height: ZylvaniPrimitiveSpace.s3),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final width = constraints.maxWidth;
-                    return MouseRegion(
-                      cursor: widget.buckets.isNotEmpty
-                          ? SystemMouseCursors.click
-                          : SystemMouseCursors.basic,
-                      onHover: (event) {
-                        if (widget.buckets.isEmpty) return;
-                        final idx = _indexForDx(event.localPosition.dx, width);
-                        if (idx != _hoveredIndex ||
-                            event.position != _hoverGlobal) {
-                          setState(() {
-                            _hoveredIndex = idx;
-                            _hoverGlobal = event.position;
-                          });
-                        }
-                      },
-                      onExit: (_) {
-                        if (_hoveredIndex != null) {
-                          setState(() {
-                            _hoveredIndex = null;
-                            _hoverGlobal = null;
-                          });
-                        }
-                      },
-                      child: GestureDetector(
-                        key: const ValueKey('status-strip-canvas'),
-                        onTapUp: (details) {
-                          if (widget.buckets.isEmpty) return;
-                          _focusNode.requestFocus();
-                          final idx = _indexForDx(
-                            details.localPosition.dx,
-                            width,
-                          );
-                          setState(() => _focusedIndex = idx);
-                          widget.onSelectBucket?.call(widget.buckets[idx]);
-                        },
-                        child: SizedBox(
-                          key: _canvasKey,
-                          height: widget.barHeight,
-                          width: double.infinity,
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              painter: _StatusStripPainter(
-                                buckets: widget.buckets,
-                                activeIndex: activeIdx,
-                                operationalColor: colors.success,
-                                degradedColor: colors.warn,
-                                outageColor: colors.error,
-                                maintenanceColor: colors.info,
-                                unknownColor: colors.borderStrong,
-                                highlightColor: colors.text,
+                placeholder ??
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.maxWidth;
+                        return MouseRegion(
+                          cursor: widget.buckets.isNotEmpty
+                              ? SystemMouseCursors.click
+                              : SystemMouseCursors.basic,
+                          onHover: (event) {
+                            if (widget.buckets.isEmpty) return;
+                            final idx = _indexForDx(
+                              event.localPosition.dx,
+                              width,
+                            );
+                            if (idx != _hoveredIndex ||
+                                event.position != _hoverGlobal) {
+                              setState(() {
+                                _hoveredIndex = idx;
+                                _hoverGlobal = event.position;
+                              });
+                            }
+                          },
+                          onExit: (_) {
+                            if (_hoveredIndex != null) {
+                              setState(() {
+                                _hoveredIndex = null;
+                                _hoverGlobal = null;
+                              });
+                            }
+                          },
+                          child: GestureDetector(
+                            key: const ValueKey('status-strip-canvas'),
+                            onTapUp: (details) {
+                              if (widget.buckets.isEmpty) return;
+                              _focusNode.requestFocus();
+                              final idx = _indexForDx(
+                                details.localPosition.dx,
+                                width,
+                              );
+                              setState(() => _focusedIndex = idx);
+                              widget.onSelectBucket?.call(widget.buckets[idx]);
+                            },
+                            child: SizedBox(
+                              key: _canvasKey,
+                              height: widget.barHeight,
+                              width: double.infinity,
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  painter: _StatusStripPainter(
+                                    buckets: widget.buckets,
+                                    activeIndex: activeIdx,
+                                    operationalColor: colors.success,
+                                    degradedColor: colors.warn,
+                                    outageColor: colors.error,
+                                    maintenanceColor: colors.info,
+                                    unknownColor: colors.borderStrong,
+                                    highlightColor: colors.text,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                        );
+                      },
+                    ),
                 const SizedBox(height: ZylvaniPrimitiveSpace.s2),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

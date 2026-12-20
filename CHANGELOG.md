@@ -14,7 +14,7 @@ Polish pass for chart async states, motion tokens, and a few missing primitives 
 - `zylvaniReduceMotionOf`, which honours both `MediaQuery.disableAnimations` and accessible navigation.
 
 ### Changed
-- Chart hover and keyboard readouts stay on the floating `ChartHoverOverlay`; async placeholders keep a stable plot height so surrounding layout does not shift.
+- Chart hover and keyboard readouts stay on the floating `ChartHoverOverlay`. Loading, empty, and error keep the ready chart's outer size, including legend, header, axis labels, and footer, so surrounding layout does not shift.
 - Hardcoded animation durations and curves now read `ZylvaniMotion` / `ZylvaniPrimitiveMotion` tokens. Sidebar, section, scroll-row, grouped select, dialogs, drawers, sliver chrome, tooltips, Material button themes, and loaders follow the same tokens.
 - `WidgetFrame` loading and error bodies reuse `AppSkeleton` and `AppErrorState`.
 - Showcase demos cover chart states, progress rings, and the connection banner.

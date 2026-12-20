@@ -82,18 +82,23 @@ class AppActivityTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // One reserved row keeps an empty timeline the same height as a
+    // single-entry ready timeline. Extra entries grow the ready chart.
+    final layoutEntries = entries.isEmpty
+        ? const [
+            AppTimelineEntry(id: 'reserve', title: 'Event', timestamp: '00:00'),
+          ]
+        : entries;
     final placeholder = AppChartStateView.maybe(
       loading: loading,
       error: error,
       empty: entries.isEmpty,
-      height: 160,
+      height: 72,
       emptyTitle: emptyTitle ?? 'No activity',
       emptyBody: emptyBody ?? 'Events will appear here as they happen.',
       onRetry: onRetry,
       semanticsIdentifier: semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -113,28 +118,54 @@ class AppActivityTimeline extends StatelessWidget {
       label: 'Activity timeline',
       container: true,
       explicitChildNodes: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < entries.length; i++)
-            breadcrumbMode
-                ? _BreadcrumbRow(
-                    entry: entries[i],
-                    nodeColor: toneColor(entries[i].tone),
-                    colors: colors,
-                    type: type,
-                  )
-                : _TimelineRow(
-                    entry: entries[i],
-                    nodeColor: toneColor(entries[i].tone),
-                    isLast: i == entries.length - 1,
-                    colors: colors,
-                    type: type,
-                    isDark: isDark,
-                  ),
-        ],
-      ),
+      child: placeholder != null
+          ? AppChartStateView.holdSize(
+              ready: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < layoutEntries.length; i++)
+                    breadcrumbMode
+                        ? _BreadcrumbRow(
+                            entry: layoutEntries[i],
+                            nodeColor: toneColor(layoutEntries[i].tone),
+                            colors: colors,
+                            type: type,
+                          )
+                        : _TimelineRow(
+                            entry: layoutEntries[i],
+                            nodeColor: toneColor(layoutEntries[i].tone),
+                            isLast: i == layoutEntries.length - 1,
+                            colors: colors,
+                            type: type,
+                            isDark: isDark,
+                          ),
+                ],
+              ),
+              placeholder: placeholder,
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < entries.length; i++)
+                  breadcrumbMode
+                      ? _BreadcrumbRow(
+                          entry: entries[i],
+                          nodeColor: toneColor(entries[i].tone),
+                          colors: colors,
+                          type: type,
+                        )
+                      : _TimelineRow(
+                          entry: entries[i],
+                          nodeColor: toneColor(entries[i].tone),
+                          isLast: i == entries.length - 1,
+                          colors: colors,
+                          type: type,
+                          isDark: isDark,
+                        ),
+              ],
+            ),
     );
   }
 }

@@ -349,8 +349,6 @@ class _AppHistogramState extends State<AppHistogram> {
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -444,72 +442,79 @@ class _AppHistogramState extends State<AppHistogram> {
               const SizedBox(height: ZylvaniPrimitiveSpace.s2),
               SizedBox(
                 height: widget.height,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final chartWidth = constraints.maxWidth;
-                    return MouseRegion(
-                      cursor: SystemMouseCursors.precise,
-                      onHover: (e) => _handleHover(e.localPosition, chartWidth),
-                      onExit: (_) => _domain.setHoverTime(null),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _focusNode.requestFocus(),
-                        onDoubleTap: _domain.resetZoom,
-                        onHorizontalDragStart: (d) =>
-                            _handleDragStart(d, chartWidth),
-                        onHorizontalDragUpdate: (d) =>
-                            _handleDragUpdate(d, chartWidth),
-                        onHorizontalDragEnd: _handleDragEnd,
-                        child: ChartHoverOverlay(
-                          anchor: hovered == null
-                              ? null
-                              : Offset(
-                                  _domain.fractionForTime(hovered.midpoint) *
-                                      chartWidth,
-                                  0,
+                child:
+                    placeholder ??
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final chartWidth = constraints.maxWidth;
+                        return MouseRegion(
+                          cursor: SystemMouseCursors.precise,
+                          onHover: (e) =>
+                              _handleHover(e.localPosition, chartWidth),
+                          onExit: (_) => _domain.setHoverTime(null),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _focusNode.requestFocus(),
+                            onDoubleTap: _domain.resetZoom,
+                            onHorizontalDragStart: (d) =>
+                                _handleDragStart(d, chartWidth),
+                            onHorizontalDragUpdate: (d) =>
+                                _handleDragUpdate(d, chartWidth),
+                            onHorizontalDragEnd: _handleDragEnd,
+                            child: ChartHoverOverlay(
+                              anchor: hovered == null
+                                  ? null
+                                  : Offset(
+                                      _domain.fractionForTime(
+                                            hovered.midpoint,
+                                          ) *
+                                          chartWidth,
+                                      0,
+                                    ),
+                              tooltip: hovered == null
+                                  ? null
+                                  : ChartTooltipBubble(
+                                      title: _formatClock(hovered.start),
+                                      rows: [
+                                        for (final s in widget.series)
+                                          ChartTooltipRow(
+                                            label: s.label,
+                                            value: (hovered.values[s.id] ?? 0)
+                                                .round()
+                                                .toString(),
+                                            color: seriesColors[s.id],
+                                          ),
+                                        if (widget.series.length > 1)
+                                          ChartTooltipRow(
+                                            label: 'Total',
+                                            value: hovered.total
+                                                .round()
+                                                .toString(),
+                                          ),
+                                      ],
+                                    ),
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  size: Size(chartWidth, widget.height),
+                                  painter: _AppHistogramPainter(
+                                    buckets: visible,
+                                    series: widget.series,
+                                    seriesColors: seriesColors,
+                                    visibleDomain: _domain.visibleDomain,
+                                    hoverTime: _domain.hoverTime,
+                                    brushSelection: _domain.brushSelection,
+                                    annotations: widget.annotations,
+                                    stacked: widget.stacked,
+                                    colors: colors,
+                                    resolveTone: _resolveTone,
+                                  ),
                                 ),
-                          tooltip: hovered == null
-                              ? null
-                              : ChartTooltipBubble(
-                                  title: _formatClock(hovered.start),
-                                  rows: [
-                                    for (final s in widget.series)
-                                      ChartTooltipRow(
-                                        label: s.label,
-                                        value: (hovered.values[s.id] ?? 0)
-                                            .round()
-                                            .toString(),
-                                        color: seriesColors[s.id],
-                                      ),
-                                    if (widget.series.length > 1)
-                                      ChartTooltipRow(
-                                        label: 'Total',
-                                        value: hovered.total.round().toString(),
-                                      ),
-                                  ],
-                                ),
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              size: Size(chartWidth, widget.height),
-                              painter: _AppHistogramPainter(
-                                buckets: visible,
-                                series: widget.series,
-                                seriesColors: seriesColors,
-                                visibleDomain: _domain.visibleDomain,
-                                hoverTime: _domain.hoverTime,
-                                brushSelection: _domain.brushSelection,
-                                annotations: widget.annotations,
-                                stacked: widget.stacked,
-                                colors: colors,
-                                resolveTone: _resolveTone,
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                        );
+                      },
+                    ),
               ),
               const SizedBox(height: ZylvaniPrimitiveSpace.s1),
               Row(

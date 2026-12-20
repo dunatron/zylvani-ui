@@ -233,8 +233,6 @@ class _AppFlameGraphState extends State<AppFlameGraph> {
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -281,48 +279,58 @@ class _AppFlameGraphState extends State<AppFlameGraph> {
                 padding: const EdgeInsets.all(10),
                 child: SizedBox(
                   height: canvasHeight,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final size = Size(constraints.maxWidth, canvasHeight);
-                      return MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        onHover: (e) {
-                          final hit = _hitTest(e.localPosition, size, frames);
-                          if (hit?.node.id != _hoveredNode?.id) {
-                            setState(() => _hoveredNode = hit?.node);
-                          }
-                        },
-                        onExit: (_) => setState(() => _hoveredNode = null),
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTapUp: (d) {
-                            _focusNode.requestFocus();
-                            final hit = _hitTest(d.localPosition, size, frames);
-                            if (hit != null) {
-                              _zoomToPath(hit.path);
-                            }
-                          },
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              key: const ValueKey<String>(
-                                'zylvani.telemetry.flame_graph.canvas',
-                              ),
-                              size: size,
-                              painter: _FlameGraphPainter(
-                                frames: frames,
-                                orientation: _orientation,
-                                rowHeight: widget.rowHeight,
-                                searchQuery: query,
-                                hoveredId: _hoveredNode?.id,
-                                colors: colors,
-                                typography: type,
+                  child:
+                      placeholder ??
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final size = Size(constraints.maxWidth, canvasHeight);
+                          return MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            onHover: (e) {
+                              final hit = _hitTest(
+                                e.localPosition,
+                                size,
+                                frames,
+                              );
+                              if (hit?.node.id != _hoveredNode?.id) {
+                                setState(() => _hoveredNode = hit?.node);
+                              }
+                            },
+                            onExit: (_) => setState(() => _hoveredNode = null),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTapUp: (d) {
+                                _focusNode.requestFocus();
+                                final hit = _hitTest(
+                                  d.localPosition,
+                                  size,
+                                  frames,
+                                );
+                                if (hit != null) {
+                                  _zoomToPath(hit.path);
+                                }
+                              },
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  key: const ValueKey<String>(
+                                    'zylvani.telemetry.flame_graph.canvas',
+                                  ),
+                                  size: size,
+                                  painter: _FlameGraphPainter(
+                                    frames: frames,
+                                    orientation: _orientation,
+                                    rowHeight: widget.rowHeight,
+                                    searchQuery: query,
+                                    hoveredId: _hoveredNode?.id,
+                                    colors: colors,
+                                    typography: type,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                          );
+                        },
+                      ),
                 ),
               ),
               _buildReadout(colors, type),

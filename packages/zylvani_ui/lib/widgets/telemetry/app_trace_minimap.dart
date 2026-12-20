@@ -133,8 +133,6 @@ class _AppTraceMinimapState extends State<AppTraceMinimap> {
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -158,47 +156,54 @@ class _AppTraceMinimapState extends State<AppTraceMinimap> {
           children: [
             SizedBox(
               height: widget.height,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = constraints.maxWidth;
-                  return AnimatedBuilder(
-                    animation: widget.controller,
-                    builder: (context, _) {
-                      return MouseRegion(
-                        cursor: SystemMouseCursors.resizeLeftRight,
-                        onHover: (e) {
-                          if (width > 0) {
-                            widget.controller.setHoverFraction(
-                              (e.localPosition.dx / width).clamp(0.0, 1.0),
-                            );
-                          }
-                        },
-                        onExit: (_) => widget.controller.setHoverFraction(null),
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onDoubleTap: widget.controller.reset,
-                          onHorizontalDragStart: (d) => _onPanStart(d, width),
-                          onHorizontalDragUpdate: (d) => _onPanUpdate(d, width),
-                          onHorizontalDragEnd: _onPanEnd,
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              size: Size(width, widget.height),
-                              painter: _TraceMinimapPainter(
-                                spans: widget.spans,
-                                totalDuration: totalDuration,
-                                startFraction: widget.controller.startFraction,
-                                endFraction: widget.controller.endFraction,
-                                hoverFraction: widget.controller.hoverFraction,
-                                colors: colors,
+              child:
+                  placeholder ??
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final width = constraints.maxWidth;
+                      return AnimatedBuilder(
+                        animation: widget.controller,
+                        builder: (context, _) {
+                          return MouseRegion(
+                            cursor: SystemMouseCursors.resizeLeftRight,
+                            onHover: (e) {
+                              if (width > 0) {
+                                widget.controller.setHoverFraction(
+                                  (e.localPosition.dx / width).clamp(0.0, 1.0),
+                                );
+                              }
+                            },
+                            onExit: (_) =>
+                                widget.controller.setHoverFraction(null),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onDoubleTap: widget.controller.reset,
+                              onHorizontalDragStart: (d) =>
+                                  _onPanStart(d, width),
+                              onHorizontalDragUpdate: (d) =>
+                                  _onPanUpdate(d, width),
+                              onHorizontalDragEnd: _onPanEnd,
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  size: Size(width, widget.height),
+                                  painter: _TraceMinimapPainter(
+                                    spans: widget.spans,
+                                    totalDuration: totalDuration,
+                                    startFraction:
+                                        widget.controller.startFraction,
+                                    endFraction: widget.controller.endFraction,
+                                    hoverFraction:
+                                        widget.controller.hoverFraction,
+                                    colors: colors,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       );
                     },
-                  );
-                },
-              ),
+                  ),
             ),
             AnimatedBuilder(
               animation: widget.controller,

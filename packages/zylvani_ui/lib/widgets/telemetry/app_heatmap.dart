@@ -202,8 +202,6 @@ class _AppHeatmapState extends State<AppHeatmap> {
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -273,141 +271,146 @@ class _AppHeatmapState extends State<AppHeatmap> {
               ),
             SizedBox(
               height: widget.height,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final size = Size(constraints.maxWidth, widget.height);
-                  final listenable = widget.controller;
-                  Widget buildCanvas() {
-                    int? syncedCol;
-                    if (listenable?.hoverTime != null &&
-                        widget.timeLabels.isNotEmpty) {
-                      final f = listenable!.fractionForTime(
-                        listenable.hoverTime!,
-                      );
-                      syncedCol = (f * widget.timeLabels.length).floor().clamp(
-                        0,
-                        widget.timeLabels.length - 1,
-                      );
-                    }
-                    return MouseRegion(
-                      onHover: (e) {
-                        final cell = _cellAt(e.localPosition, size);
-                        _hoverPosition = e.localPosition;
-                        if (cell?.$1 != _hoverTimeIdx ||
-                            cell?.$2 != _hoverValueIdx) {
-                          setState(() {
-                            _hoverTimeIdx = cell?.$1;
-                            _hoverValueIdx = cell?.$2;
-                          });
-                          _syncControllerHover(cell?.$1);
+              child:
+                  placeholder ??
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final size = Size(constraints.maxWidth, widget.height);
+                      final listenable = widget.controller;
+                      Widget buildCanvas() {
+                        int? syncedCol;
+                        if (listenable?.hoverTime != null &&
+                            widget.timeLabels.isNotEmpty) {
+                          final f = listenable!.fractionForTime(
+                            listenable.hoverTime!,
+                          );
+                          syncedCol = (f * widget.timeLabels.length)
+                              .floor()
+                              .clamp(0, widget.timeLabels.length - 1);
                         }
-                      },
-                      onExit: (_) {
-                        setState(() {
-                          _hoverTimeIdx = null;
-                          _hoverValueIdx = null;
-                        });
-                        _syncControllerHover(null);
-                      },
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onPanStart: widget.onSelectRegion == null
-                            ? null
-                            : (d) {
-                                final c = _cellAt(d.localPosition, size);
-                                if (c != null) {
-                                  setState(() {
-                                    _dragAnchorCell = c;
-                                    _dragCurrentCell = c;
-                                  });
-                                }
-                              },
-                        onPanUpdate: widget.onSelectRegion == null
-                            ? null
-                            : (d) {
-                                final c = _cellAt(d.localPosition, size);
-                                if (c != null && _dragAnchorCell != null) {
-                                  setState(() => _dragCurrentCell = c);
-                                }
-                              },
-                        onPanEnd: widget.onSelectRegion == null
-                            ? null
-                            : (_) {
-                                final a = _dragAnchorCell;
-                                final b = _dragCurrentCell;
-                                if (a != null && b != null) {
-                                  widget.onSelectRegion!(
-                                    ZylvaniHeatmapRegion(
-                                      startTimeIndex: math.min(a.$1, b.$1),
-                                      endTimeIndex: math.max(a.$1, b.$1),
-                                      startValueIndex: math.min(a.$2, b.$2),
-                                      endValueIndex: math.max(a.$2, b.$2),
-                                    ),
-                                  );
-                                }
-                                setState(() {
-                                  _dragAnchorCell = null;
-                                  _dragCurrentCell = null;
-                                });
-                              },
-                        child: ChartHoverOverlay(
-                          anchor:
-                              _hoverTimeIdx != null &&
-                                  _hoverValueIdx != null &&
-                                  _hoverTimeIdx! < widget.timeLabels.length &&
-                                  _hoverValueIdx! < widget.valueLabels.length
-                              ? _hoverPosition
-                              : null,
-                          tooltip:
-                              _hoverTimeIdx != null &&
-                                  _hoverValueIdx != null &&
-                                  _hoverTimeIdx! < widget.timeLabels.length &&
-                                  _hoverValueIdx! < widget.valueLabels.length
-                              ? ChartTooltipBubble(
-                                  title: widget.timeLabels[_hoverTimeIdx!],
-                                  rows: [
-                                    ChartTooltipRow(
-                                      label:
-                                          'bin ${widget.valueLabels[_hoverValueIdx!]}',
-                                      value: (hoveredBucket?.count ?? 0)
-                                          .toStringAsFixed(0),
-                                      valueColor: null,
-                                    ),
-                                  ],
-                                )
-                              : null,
-                          child: RepaintBoundary(
-                            child: CustomPaint(
-                              size: size,
-                              painter: _HeatmapPainter(
-                                timeLabels: widget.timeLabels,
-                                valueLabels: widget.valueLabels,
-                                bucketMap: _bucketMap,
-                                maxCount: _maxCount,
-                                percentiles: widget.percentiles,
-                                hoverTimeIdx: _hoverTimeIdx ?? syncedCol,
-                                hoverValueIdx: _hoverValueIdx,
-                                dragAnchor: _dragAnchorCell,
-                                dragCurrent: _dragCurrentCell,
-                                colors: colors,
-                                typography: type,
+                        return MouseRegion(
+                          onHover: (e) {
+                            final cell = _cellAt(e.localPosition, size);
+                            _hoverPosition = e.localPosition;
+                            if (cell?.$1 != _hoverTimeIdx ||
+                                cell?.$2 != _hoverValueIdx) {
+                              setState(() {
+                                _hoverTimeIdx = cell?.$1;
+                                _hoverValueIdx = cell?.$2;
+                              });
+                              _syncControllerHover(cell?.$1);
+                            }
+                          },
+                          onExit: (_) {
+                            setState(() {
+                              _hoverTimeIdx = null;
+                              _hoverValueIdx = null;
+                            });
+                            _syncControllerHover(null);
+                          },
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onPanStart: widget.onSelectRegion == null
+                                ? null
+                                : (d) {
+                                    final c = _cellAt(d.localPosition, size);
+                                    if (c != null) {
+                                      setState(() {
+                                        _dragAnchorCell = c;
+                                        _dragCurrentCell = c;
+                                      });
+                                    }
+                                  },
+                            onPanUpdate: widget.onSelectRegion == null
+                                ? null
+                                : (d) {
+                                    final c = _cellAt(d.localPosition, size);
+                                    if (c != null && _dragAnchorCell != null) {
+                                      setState(() => _dragCurrentCell = c);
+                                    }
+                                  },
+                            onPanEnd: widget.onSelectRegion == null
+                                ? null
+                                : (_) {
+                                    final a = _dragAnchorCell;
+                                    final b = _dragCurrentCell;
+                                    if (a != null && b != null) {
+                                      widget.onSelectRegion!(
+                                        ZylvaniHeatmapRegion(
+                                          startTimeIndex: math.min(a.$1, b.$1),
+                                          endTimeIndex: math.max(a.$1, b.$1),
+                                          startValueIndex: math.min(a.$2, b.$2),
+                                          endValueIndex: math.max(a.$2, b.$2),
+                                        ),
+                                      );
+                                    }
+                                    setState(() {
+                                      _dragAnchorCell = null;
+                                      _dragCurrentCell = null;
+                                    });
+                                  },
+                            child: ChartHoverOverlay(
+                              anchor:
+                                  _hoverTimeIdx != null &&
+                                      _hoverValueIdx != null &&
+                                      _hoverTimeIdx! <
+                                          widget.timeLabels.length &&
+                                      _hoverValueIdx! <
+                                          widget.valueLabels.length
+                                  ? _hoverPosition
+                                  : null,
+                              tooltip:
+                                  _hoverTimeIdx != null &&
+                                      _hoverValueIdx != null &&
+                                      _hoverTimeIdx! <
+                                          widget.timeLabels.length &&
+                                      _hoverValueIdx! <
+                                          widget.valueLabels.length
+                                  ? ChartTooltipBubble(
+                                      title: widget.timeLabels[_hoverTimeIdx!],
+                                      rows: [
+                                        ChartTooltipRow(
+                                          label:
+                                              'bin ${widget.valueLabels[_hoverValueIdx!]}',
+                                          value: (hoveredBucket?.count ?? 0)
+                                              .toStringAsFixed(0),
+                                          valueColor: null,
+                                        ),
+                                      ],
+                                    )
+                                  : null,
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  size: size,
+                                  painter: _HeatmapPainter(
+                                    timeLabels: widget.timeLabels,
+                                    valueLabels: widget.valueLabels,
+                                    bucketMap: _bucketMap,
+                                    maxCount: _maxCount,
+                                    percentiles: widget.percentiles,
+                                    hoverTimeIdx: _hoverTimeIdx ?? syncedCol,
+                                    hoverValueIdx: _hoverValueIdx,
+                                    dragAnchor: _dragAnchorCell,
+                                    dragCurrent: _dragCurrentCell,
+                                    colors: colors,
+                                    typography: type,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    );
-                  }
+                        );
+                      }
 
-                  if (listenable != null) {
-                    return AnimatedBuilder(
-                      animation: listenable,
-                      builder: (_, _) => buildCanvas(),
-                    );
-                  }
-                  return buildCanvas();
-                },
-              ),
+                      if (listenable != null) {
+                        return AnimatedBuilder(
+                          animation: listenable,
+                          builder: (_, _) => buildCanvas(),
+                        );
+                      }
+                      return buildCanvas();
+                    },
+                  ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -742,8 +745,6 @@ class AppDurationHistogram extends StatelessWidget {
       onRetry: onRetry,
       semanticsIdentifier: semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -808,22 +809,24 @@ class AppDurationHistogram extends StatelessWidget {
               ),
             SizedBox(
               height: height,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    size: Size(double.infinity, height),
-                    painter: _DurationHistogramPainter(
-                      buckets: buckets,
-                      p50Ms: p50Ms,
-                      p95Ms: p95Ms,
-                      p99Ms: p99Ms,
-                      colors: colors,
-                      typography: type,
+              child:
+                  placeholder ??
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        size: Size(double.infinity, height),
+                        painter: _DurationHistogramPainter(
+                          buckets: buckets,
+                          p50Ms: p50Ms,
+                          p95Ms: p95Ms,
+                          p99Ms: p99Ms,
+                          colors: colors,
+                          typography: type,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
             ),
           ],
         ),

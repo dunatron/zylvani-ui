@@ -540,8 +540,6 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -593,83 +591,86 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
                 Divider(height: 1, thickness: 1, color: colors.borderSubtle),
                 SizedBox(
                   height: widget.height,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final width = constraints.maxWidth;
-                      final viewportHeight = constraints.maxHeight;
-                      final totalHeight = math.max(
-                        viewportHeight,
-                        _rows.length * widget.rowHeight,
-                      );
+                  child:
+                      placeholder ??
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final width = constraints.maxWidth;
+                          final viewportHeight = constraints.maxHeight;
+                          final totalHeight = math.max(
+                            viewportHeight,
+                            _rows.length * widget.rowHeight,
+                          );
 
-                      return AnimatedBuilder(
-                        animation: _viewport,
-                        builder: (context, _) {
-                          return MouseRegion(
-                            onHover: (e) =>
-                                _handleHover(e.localPosition, width),
-                            onExit: (_) {
-                              setState(() => _hoveredRowIndex = null);
-                              _viewport.setHoverFraction(null);
-                            },
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.translucent,
-                              onTapUp: (d) =>
-                                  _handleTap(d.localPosition, width),
-                              child: Stack(
-                                children: [
-                                  Positioned.fill(
-                                    child: RepaintBoundary(
-                                      child: CustomPaint(
-                                        key: const ValueKey<String>(
-                                          'zylvani.telemetry.span_waterfall.canvas',
-                                        ),
-                                        size: Size(width, viewportHeight),
-                                        painter: _SpanWaterfallPainter(
-                                          rows: _rows,
-                                          totalDuration: _totalDuration,
-                                          scrollOffset: _scrollOffset,
-                                          rowHeight: widget.rowHeight,
-                                          labelColumnWidth: math.min(
-                                            widget.labelColumnWidth,
-                                            width * 0.48,
+                          return AnimatedBuilder(
+                            animation: _viewport,
+                            builder: (context, _) {
+                              return MouseRegion(
+                                onHover: (e) =>
+                                    _handleHover(e.localPosition, width),
+                                onExit: (_) {
+                                  setState(() => _hoveredRowIndex = null);
+                                  _viewport.setHoverFraction(null);
+                                },
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.translucent,
+                                  onTapUp: (d) =>
+                                      _handleTap(d.localPosition, width),
+                                  child: Stack(
+                                    children: [
+                                      Positioned.fill(
+                                        child: RepaintBoundary(
+                                          child: CustomPaint(
+                                            key: const ValueKey<String>(
+                                              'zylvani.telemetry.span_waterfall.canvas',
+                                            ),
+                                            size: Size(width, viewportHeight),
+                                            painter: _SpanWaterfallPainter(
+                                              rows: _rows,
+                                              totalDuration: _totalDuration,
+                                              scrollOffset: _scrollOffset,
+                                              rowHeight: widget.rowHeight,
+                                              labelColumnWidth: math.min(
+                                                widget.labelColumnWidth,
+                                                width * 0.48,
+                                              ),
+                                              startFraction:
+                                                  _viewport.startFraction,
+                                              endFraction:
+                                                  _viewport.endFraction,
+                                              hoverFraction:
+                                                  _viewport.hoverFraction,
+                                              selectedId: _selectedId,
+                                              hoveredRowIndex: _hoveredRowIndex,
+                                              highlightCriticalPath:
+                                                  _highlightCriticalPath,
+                                              colors: colors,
+                                              typography: type,
+                                            ),
                                           ),
-                                          startFraction:
-                                              _viewport.startFraction,
-                                          endFraction: _viewport.endFraction,
-                                          hoverFraction:
-                                              _viewport.hoverFraction,
-                                          selectedId: _selectedId,
-                                          hoveredRowIndex: _hoveredRowIndex,
-                                          highlightCriticalPath:
-                                              _highlightCriticalPath,
-                                          colors: colors,
-                                          typography: type,
                                         ),
                                       ),
-                                    ),
-                                  ),
-                                  Scrollbar(
-                                    controller: _scrollController,
-                                    thumbVisibility:
-                                        _rows.length * widget.rowHeight >
-                                        viewportHeight,
-                                    child: SingleChildScrollView(
-                                      controller: _scrollController,
-                                      child: SizedBox(
-                                        width: width,
-                                        height: totalHeight,
+                                      Scrollbar(
+                                        controller: _scrollController,
+                                        thumbVisibility:
+                                            _rows.length * widget.rowHeight >
+                                            viewportHeight,
+                                        child: SingleChildScrollView(
+                                          controller: _scrollController,
+                                          child: SizedBox(
+                                            width: width,
+                                            height: totalHeight,
+                                          ),
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
+                                ),
+                              );
+                            },
                           );
                         },
-                      );
-                    },
-                  ),
+                      ),
                 ),
                 _buildFooterBar(colors, type),
               ],
@@ -703,7 +704,7 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
                 style: type.label.copyWith(color: colors.text),
               ),
               Text(
-                '${_rows.length}/${widget.spans.length} spans · ${formatZylvaniSpanDuration(_totalDuration)}',
+                '${_rows.length}/${widget.spans.length} spans · ${widget.spans.isEmpty ? '0.0ms' : formatZylvaniSpanDuration(_totalDuration)}',
                 style: type.monoSm.copyWith(color: colors.textSubtle),
               ),
             ],

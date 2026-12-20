@@ -142,8 +142,6 @@ class _AppBarChartState extends State<AppBarChart> {
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -197,86 +195,93 @@ class _AppBarChartState extends State<AppBarChart> {
           const SizedBox(height: ZylvaniPrimitiveSpace.s3),
           SizedBox(
             height: widget.height,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                _chartWidth = constraints.maxWidth;
-                return MouseRegion(
-                  onHover: (e) =>
-                      _updateHover(e.localPosition, constraints.maxWidth),
-                  onExit: (_) => setState(() => _hoveredIndex = null),
-                  child: GestureDetector(
-                    onTapDown: (d) =>
-                        _updateHover(d.localPosition, constraints.maxWidth),
-                    child: Focus(
-                      onFocusChange: (focused) => setState(() {
-                        if (focused && widget.data.isNotEmpty) {
-                          _keyboardIndex ??= 0;
-                        } else if (!focused) {
-                          _keyboardIndex = null;
-                        }
-                      }),
-                      onKeyEvent: _handleKey,
-                      child: ChartHoverOverlay(
-                        anchor: readoutAnchor,
-                        tooltip: hovered == null
-                            ? null
-                            : ChartTooltipBubble(
-                                title: hovered.label,
-                                rows: [
-                                  for (
-                                    int i = 0;
-                                    i < hovered.values.length;
-                                    i++
-                                  )
-                                    ChartTooltipRow(
-                                      label: i < widget.seriesLabels.length
-                                          ? widget.seriesLabels[i]
-                                          : 'Value',
-                                      value: _format(hovered.values[i]),
-                                      color: palette[i % palette.length],
-                                    ),
-                                ],
+            child:
+                placeholder ??
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    _chartWidth = constraints.maxWidth;
+                    return MouseRegion(
+                      onHover: (e) =>
+                          _updateHover(e.localPosition, constraints.maxWidth),
+                      onExit: (_) => setState(() => _hoveredIndex = null),
+                      child: GestureDetector(
+                        onTapDown: (d) =>
+                            _updateHover(d.localPosition, constraints.maxWidth),
+                        child: Focus(
+                          onFocusChange: (focused) => setState(() {
+                            if (focused && widget.data.isNotEmpty) {
+                              _keyboardIndex ??= 0;
+                            } else if (!focused) {
+                              _keyboardIndex = null;
+                            }
+                          }),
+                          onKeyEvent: _handleKey,
+                          child: ChartHoverOverlay(
+                            anchor: readoutAnchor,
+                            tooltip: hovered == null
+                                ? null
+                                : ChartTooltipBubble(
+                                    title: hovered.label,
+                                    rows: [
+                                      for (
+                                        int i = 0;
+                                        i < hovered.values.length;
+                                        i++
+                                      )
+                                        ChartTooltipRow(
+                                          label: i < widget.seriesLabels.length
+                                              ? widget.seriesLabels[i]
+                                              : 'Value',
+                                          value: _format(hovered.values[i]),
+                                          color: palette[i % palette.length],
+                                        ),
+                                    ],
+                                  ),
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                size: Size(constraints.maxWidth, widget.height),
+                                painter: _BarChartPainter(
+                                  data: widget.data,
+                                  palette: palette,
+                                  gridColor: colors.borderSubtle,
+                                  hoverBgColor: colors.hoverOverlay,
+                                  hoveredIndex: activeIndex,
+                                ),
                               ),
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            size: Size(constraints.maxWidth, widget.height),
-                            painter: _BarChartPainter(
-                              data: widget.data,
-                              palette: palette,
-                              gridColor: colors.borderSubtle,
-                              hoverBgColor: colors.hoverOverlay,
-                              hoveredIndex: activeIndex,
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                );
-              },
-            ),
+                    );
+                  },
+                ),
           ),
           const SizedBox(height: ZylvaniPrimitiveSpace.s2),
-          Row(
-            children: [
-              for (int i = 0; i < widget.data.length; i++)
-                Expanded(
-                  child: Text(
-                    widget.data[i].label,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.caption.copyWith(
-                      color: activeIndex == i ? colors.text : colors.textMuted,
-                      fontWeight: activeIndex == i
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+          if (widget.data.isEmpty)
+            const AppChartCaptionReserve()
+          else
+            Row(
+              children: [
+                for (int i = 0; i < widget.data.length; i++)
+                  Expanded(
+                    child: Text(
+                      widget.data[i].label,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.caption.copyWith(
+                        color: activeIndex == i
+                            ? colors.text
+                            : colors.textMuted,
+                        fontWeight: activeIndex == i
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );
@@ -501,8 +506,6 @@ class _AppAreaChartState extends State<AppAreaChart> {
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -547,8 +550,17 @@ class _AppAreaChartState extends State<AppAreaChart> {
                 spacing: ZylvaniPrimitiveSpace.s3,
                 runSpacing: ZylvaniPrimitiveSpace.s1,
                 children: [
-                  for (final entry in resolvedSeries)
-                    _LegendItem(color: entry.color, label: entry.series.name),
+                  if (resolvedSeries.isEmpty)
+                    Opacity(
+                      opacity: 0,
+                      child: _LegendItem(
+                        color: colors.borderSubtle,
+                        label: 'Series',
+                      ),
+                    )
+                  else
+                    for (final entry in resolvedSeries)
+                      _LegendItem(color: entry.color, label: entry.series.name),
                 ],
               ),
             ],
@@ -556,117 +568,124 @@ class _AppAreaChartState extends State<AppAreaChart> {
           const SizedBox(height: ZylvaniPrimitiveSpace.s3),
           SizedBox(
             height: widget.height,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                _chartWidth = constraints.maxWidth;
-                return MouseRegion(
-                  onHover: (e) =>
-                      _updateScrub(e.localPosition, constraints.maxWidth),
-                  onExit: (_) => setState(() => _scrubIndex = null),
-                  child: GestureDetector(
-                    onTapDown: (d) =>
-                        _updateScrub(d.localPosition, constraints.maxWidth),
-                    onHorizontalDragUpdate: (d) =>
-                        _updateScrub(d.localPosition, constraints.maxWidth),
-                    child: Focus(
-                      onFocusChange: (focused) => setState(() {
-                        if (focused && widget.labels.isNotEmpty) {
-                          _keyboardIndex ??= 0;
-                        } else if (!focused) {
-                          _keyboardIndex = null;
-                        }
-                      }),
-                      onKeyEvent: _handleKey,
-                      child: ChartHoverOverlay(
-                        anchor: keyboardActive && _chartWidth > 0
-                            ? Offset(
-                                widget.labels.length == 1
-                                    ? _chartWidth / 2
-                                    : activeScrub! *
-                                          _chartWidth /
-                                          (widget.labels.length - 1),
-                                0,
-                              )
-                            : (activeScrub != null &&
-                                      activeScrub < widget.labels.length
-                                  ? _scrubPosition
-                                  : null),
-                        tooltip:
-                            activeScrub == null ||
-                                activeScrub >= widget.labels.length
-                            ? null
-                            : ChartTooltipBubble(
-                                title: widget.labels[activeScrub],
-                                rows: [
-                                  for (final e in resolvedSeries)
-                                    ChartTooltipRow(
-                                      label: e.series.name,
-                                      value: _format(
-                                        activeScrub < e.series.values.length
-                                            ? e.series.values[activeScrub]
-                                            : 0.0,
-                                      ),
-                                      color: e.color,
-                                    ),
-                                ],
+            child:
+                placeholder ??
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    _chartWidth = constraints.maxWidth;
+                    return MouseRegion(
+                      onHover: (e) =>
+                          _updateScrub(e.localPosition, constraints.maxWidth),
+                      onExit: (_) => setState(() => _scrubIndex = null),
+                      child: GestureDetector(
+                        onTapDown: (d) =>
+                            _updateScrub(d.localPosition, constraints.maxWidth),
+                        onHorizontalDragUpdate: (d) =>
+                            _updateScrub(d.localPosition, constraints.maxWidth),
+                        child: Focus(
+                          onFocusChange: (focused) => setState(() {
+                            if (focused && widget.labels.isNotEmpty) {
+                              _keyboardIndex ??= 0;
+                            } else if (!focused) {
+                              _keyboardIndex = null;
+                            }
+                          }),
+                          onKeyEvent: _handleKey,
+                          child: ChartHoverOverlay(
+                            anchor: keyboardActive && _chartWidth > 0
+                                ? Offset(
+                                    widget.labels.length == 1
+                                        ? _chartWidth / 2
+                                        : activeScrub! *
+                                              _chartWidth /
+                                              (widget.labels.length - 1),
+                                    0,
+                                  )
+                                : (activeScrub != null &&
+                                          activeScrub < widget.labels.length
+                                      ? _scrubPosition
+                                      : null),
+                            tooltip:
+                                activeScrub == null ||
+                                    activeScrub >= widget.labels.length
+                                ? null
+                                : ChartTooltipBubble(
+                                    title: widget.labels[activeScrub],
+                                    rows: [
+                                      for (final e in resolvedSeries)
+                                        ChartTooltipRow(
+                                          label: e.series.name,
+                                          value: _format(
+                                            activeScrub < e.series.values.length
+                                                ? e.series.values[activeScrub]
+                                                : 0.0,
+                                          ),
+                                          color: e.color,
+                                        ),
+                                    ],
+                                  ),
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                size: Size(constraints.maxWidth, widget.height),
+                                painter: _AreaChartPainter(
+                                  series: resolvedSeries,
+                                  pointCount: widget.labels.length,
+                                  gridColor: colors.borderSubtle,
+                                  guideColor: colors.borderStrong,
+                                  surfaceColor: colors.surface,
+                                  scrubIndex: activeScrub,
+                                ),
                               ),
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            size: Size(constraints.maxWidth, widget.height),
-                            painter: _AreaChartPainter(
-                              series: resolvedSeries,
-                              pointCount: widget.labels.length,
-                              gridColor: colors.borderSubtle,
-                              guideColor: colors.borderStrong,
-                              surfaceColor: colors.surface,
-                              scrubIndex: activeScrub,
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  },
+                ),
+          ),
+          const SizedBox(height: ZylvaniPrimitiveSpace.s2),
+          if (widget.labels.isEmpty)
+            const AppChartCaptionReserve()
+          else
+            LayoutBuilder(
+              builder: (context, labelConstraints) {
+                // Thin out axis labels on narrow charts so neighbouring labels
+                // never collide; the first and last labels always stay.
+                final count = widget.labels.length;
+                final scale = MediaQuery.textScalerOf(context).scale(1);
+                final perLabel = count == 0
+                    ? 1.0
+                    : labelConstraints.maxWidth / count;
+                final step = perLabel <= 0
+                    ? 1
+                    : math.max(1, (56 * scale / perLabel).ceil());
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (int i = 0; i < widget.labels.length; i++)
+                      Flexible(
+                        child: Text(
+                          _showAxisLabel(i, count, step)
+                              ? widget.labels[i]
+                              : '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.caption.copyWith(
+                            color: activeScrub == i
+                                ? colors.text
+                                : colors.textMuted,
+                            fontWeight: activeScrub == i
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                  ],
                 );
               },
             ),
-          ),
-          const SizedBox(height: ZylvaniPrimitiveSpace.s2),
-          LayoutBuilder(
-            builder: (context, labelConstraints) {
-              // Thin out axis labels on narrow charts so neighbouring labels
-              // never collide; the first and last labels always stay.
-              final count = widget.labels.length;
-              final scale = MediaQuery.textScalerOf(context).scale(1);
-              final perLabel = count == 0
-                  ? 1.0
-                  : labelConstraints.maxWidth / count;
-              final step = perLabel <= 0
-                  ? 1
-                  : math.max(1, (56 * scale / perLabel).ceil());
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  for (int i = 0; i < widget.labels.length; i++)
-                    Flexible(
-                      child: Text(
-                        _showAxisLabel(i, count, step) ? widget.labels[i] : '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.caption.copyWith(
-                          color: activeScrub == i
-                              ? colors.text
-                              : colors.textMuted,
-                          fontWeight: activeScrub == i
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
         ],
       ),
     );
@@ -930,13 +949,12 @@ class _AppDonutChartState extends State<AppDonutChart> {
           widget.slices.isEmpty ||
           widget.slices.fold<double>(0, (s, e) => s + e.value) <= 0,
       height: widget.size,
+      width: widget.size,
       emptyTitle: widget.emptyTitle ?? 'No slices',
       emptyBody: widget.emptyBody ?? 'Add a slice to plot this donut chart.',
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -979,67 +997,69 @@ class _AppDonutChartState extends State<AppDonutChart> {
           SizedBox(
             width: widget.size,
             height: widget.size,
-            child: MouseRegion(
-              onHover: (e) => _hitTest(e.localPosition),
-              onExit: (_) => setState(() => _activeIndex = null),
-              child: GestureDetector(
-                onTapDown: (d) => _hitTest(d.localPosition),
-                child: Focus(
-                  onFocusChange: (focused) => setState(() {
-                    if (focused && widget.slices.isNotEmpty) {
-                      _activeIndex ??= 0;
-                    } else if (!focused) {
-                      _activeIndex = null;
-                    }
-                  }),
-                  onKeyEvent: _handleKey,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      RepaintBoundary(
-                        child: CustomPaint(
-                          size: Size.square(widget.size),
-                          painter: _DonutChartPainter(
-                            slices: resolvedSlices,
-                            total: total,
-                            strokeWidth: widget.strokeWidth,
-                            trackColor: colors.borderSubtle,
-                            activeIndex: _activeIndex,
+            child:
+                placeholder ??
+                MouseRegion(
+                  onHover: (e) => _hitTest(e.localPosition),
+                  onExit: (_) => setState(() => _activeIndex = null),
+                  child: GestureDetector(
+                    onTapDown: (d) => _hitTest(d.localPosition),
+                    child: Focus(
+                      onFocusChange: (focused) => setState(() {
+                        if (focused && widget.slices.isNotEmpty) {
+                          _activeIndex ??= 0;
+                        } else if (!focused) {
+                          _activeIndex = null;
+                        }
+                      }),
+                      onKeyEvent: _handleKey,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          RepaintBoundary(
+                            child: CustomPaint(
+                              size: Size.square(widget.size),
+                              painter: _DonutChartPainter(
+                                slices: resolvedSlices,
+                                total: total,
+                                strokeWidth: widget.strokeWidth,
+                                trackColor: colors.borderSubtle,
+                                activeIndex: _activeIndex,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.all(widget.strokeWidth + 8),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              centerValue,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: type.heading.copyWith(
-                                color: colors.text,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
+                          Padding(
+                            padding: EdgeInsets.all(widget.strokeWidth + 8),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  centerValue,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: type.heading.copyWith(
+                                    color: colors.text,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                                Text(
+                                  centerCaption,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: type.caption.copyWith(
+                                    color: colors.textMuted,
+                                  ),
+                                ),
+                              ],
                             ),
-                            Text(
-                              centerCaption,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: type.caption.copyWith(
-                                color: colors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ),
           ),
           ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 180, maxWidth: 280),
@@ -1047,6 +1067,54 @@ class _AppDonutChartState extends State<AppDonutChart> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (resolvedSlices.isEmpty)
+                  ExcludeSemantics(
+                    child: Opacity(
+                      opacity: 0,
+                      child: ZylvaniInteractiveSurface(
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.sm,
+                        ),
+                        restingBorderColor: Colors.transparent,
+                        selectedBorderColor: colors.borderSubtle,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 5,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: BoxDecoration(
+                                color: colors.textMuted,
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Slice',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: type.body.copyWith(color: colors.text),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              '0 (0%)',
+                              style: type.monoSm.copyWith(
+                                color: colors.textMuted,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 for (int i = 0; i < resolvedSlices.length; i++) ...[
                   if (i > 0) const SizedBox(height: 6),
                   () {

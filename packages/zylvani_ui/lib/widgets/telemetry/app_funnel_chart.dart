@@ -121,14 +121,18 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
-    final maxCount = widget.steps.isEmpty
-        ? 1
-        : math.max(1, widget.steps.map((s) => s.count).reduce(math.max));
+    // One reserved step keeps an empty funnel the same height as a
+    // single-step ready funnel. Extra steps grow the ready chart.
+    final layoutSteps = widget.steps.isEmpty
+        ? const [ZylvaniFunnelStep(id: 'reserve', label: 'Step', count: 1)]
+        : widget.steps;
+    final maxCount = math.max(
+      1,
+      layoutSteps.map((s) => s.count).reduce(math.max),
+    );
     final overallLabel = '${_overallConversion.toStringAsFixed(1)}%';
 
     return ZylvaniTestSemantics(
@@ -193,10 +197,17 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
               ],
             ),
             const SizedBox(height: ZylvaniPrimitiveSpace.s4),
-            if (widget.orientation == ZylvaniFunnelOrientation.horizontal)
-              _buildHorizontal(colors, type, maxCount)
+            if (placeholder != null)
+              AppChartStateView.holdSize(
+                ready: widget.orientation == ZylvaniFunnelOrientation.horizontal
+                    ? _buildHorizontal(colors, type, maxCount, layoutSteps)
+                    : _buildVertical(colors, type, maxCount, layoutSteps),
+                placeholder: placeholder,
+              )
+            else if (widget.orientation == ZylvaniFunnelOrientation.horizontal)
+              _buildHorizontal(colors, type, maxCount, layoutSteps)
             else
-              _buildVertical(colors, type, maxCount),
+              _buildVertical(colors, type, maxCount, layoutSteps),
           ],
         ),
       ),
@@ -207,14 +218,15 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
     ZylvaniSemanticColors colors,
     ZylvaniTypography type,
     int maxCount,
+    List<ZylvaniFunnelStep> steps,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < widget.steps.length; i++) ...[
+        for (var i = 0; i < steps.length; i++) ...[
           if (i > 0) const SizedBox(height: ZylvaniPrimitiveSpace.s3),
-          _buildHorizontalRow(i, colors, type, maxCount),
+          _buildHorizontalRow(i, colors, type, maxCount, steps),
         ],
       ],
     );
@@ -225,10 +237,11 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
     ZylvaniSemanticColors colors,
     ZylvaniTypography type,
     int maxCount,
+    List<ZylvaniFunnelStep> steps,
   ) {
-    final step = widget.steps[index];
+    final step = steps[index];
     final ratio = (step.count / maxCount).clamp(0.0, 1.0);
-    final prev = index > 0 ? widget.steps[index - 1] : null;
+    final prev = index > 0 ? steps[index - 1] : null;
     final stepConversion = prev != null && prev.count > 0
         ? ((step.count / prev.count) * 100).clamp(0.0, 100.0)
         : 100.0;
@@ -381,13 +394,16 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
     ZylvaniSemanticColors colors,
     ZylvaniTypography type,
     int maxCount,
+    List<ZylvaniFunnelStep> steps,
   ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        for (var i = 0; i < widget.steps.length; i++) ...[
+        for (var i = 0; i < steps.length; i++) ...[
           if (i > 0) const SizedBox(width: ZylvaniPrimitiveSpace.s2),
-          Expanded(child: _buildVerticalColumn(i, colors, type, maxCount)),
+          Expanded(
+            child: _buildVerticalColumn(i, colors, type, maxCount, steps),
+          ),
         ],
       ],
     );
@@ -398,10 +414,11 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
     ZylvaniSemanticColors colors,
     ZylvaniTypography type,
     int maxCount,
+    List<ZylvaniFunnelStep> steps,
   ) {
-    final step = widget.steps[index];
+    final step = steps[index];
     final ratio = (step.count / maxCount).clamp(0.0, 1.0);
-    final prev = index > 0 ? widget.steps[index - 1] : null;
+    final prev = index > 0 ? steps[index - 1] : null;
     final stepConversion = prev != null && prev.count > 0
         ? ((step.count / prev.count) * 100).clamp(0.0, 100.0)
         : 100.0;

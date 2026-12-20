@@ -99,8 +99,6 @@ class _AppSparklineState extends State<AppSparkline> {
       onRetry: widget.onRetry,
       semanticsIdentifier: widget.semanticsIdentifier,
     );
-    if (placeholder != null) return placeholder;
-
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final isDark = theme.brightness == Brightness.dark;
@@ -115,47 +113,49 @@ class _AppSparklineState extends State<AppSparkline> {
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier,
       label: widget.semanticLabel ?? 'Sparkline chart',
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth.isFinite
-              ? constraints.maxWidth
-              : 180.0;
-          return MouseRegion(
-            cursor: widget.interactive
-                ? SystemMouseCursors.precise
-                : MouseCursor.defer,
-            onHover: (e) => _updateHover(e.localPosition, width),
-            onExit: (_) => _clearHover(),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onHorizontalDragUpdate: widget.interactive
-                  ? (d) => _updateHover(d.localPosition, width)
-                  : null,
-              onHorizontalDragEnd: widget.interactive
-                  ? (_) => _clearHover()
-                  : null,
-              child: SizedBox(
-                height: widget.height,
-                width: width,
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: _SparklinePainter(
-                      values: widget.values,
-                      lineColor: lineColor,
-                      surfaceColor: colors.surface,
-                      guideColor: colors.borderStrong,
-                      strokeWidth: widget.strokeWidth,
-                      showArea: widget.showArea,
-                      hoverIndex: _hoverIndex,
-                      isDark: isDark,
+      child:
+          placeholder ??
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth.isFinite
+                  ? constraints.maxWidth
+                  : 180.0;
+              return MouseRegion(
+                cursor: widget.interactive
+                    ? SystemMouseCursors.precise
+                    : MouseCursor.defer,
+                onHover: (e) => _updateHover(e.localPosition, width),
+                onExit: (_) => _clearHover(),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onHorizontalDragUpdate: widget.interactive
+                      ? (d) => _updateHover(d.localPosition, width)
+                      : null,
+                  onHorizontalDragEnd: widget.interactive
+                      ? (_) => _clearHover()
+                      : null,
+                  child: SizedBox(
+                    height: widget.height,
+                    width: width,
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _SparklinePainter(
+                          values: widget.values,
+                          lineColor: lineColor,
+                          surfaceColor: colors.surface,
+                          guideColor: colors.borderStrong,
+                          strokeWidth: widget.strokeWidth,
+                          showArea: widget.showArea,
+                          hoverIndex: _hoverIndex,
+                          isDark: isDark,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          );
-        },
-      ),
+              );
+            },
+          ),
     );
   }
 }
