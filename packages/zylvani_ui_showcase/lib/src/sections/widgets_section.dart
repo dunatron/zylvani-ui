@@ -3,6 +3,7 @@ import 'package:zylvani_ui/telemetry.dart';
 import 'package:zylvani_ui/zylvani_ui.dart';
 import 'telemetry_showcase_card.dart';
 import 'ops_analytics_showcase_card.dart';
+import 'deferred_widgets_showcase.dart';
 import 'tracing_telemetry_showcase_card.dart';
 
 /// Dedicated v0.8.0 High-Craft Widgets showcase section.
@@ -2532,6 +2533,8 @@ Shipped **Tier 2** product widgets with *Warm Obsidian* parity:
               const TracingTelemetryShowcaseCard(),
               const SizedBox(height: 24),
               const OpsAnalyticsShowcaseCard(),
+              const SizedBox(height: 24),
+              const DeferredWidgetsShowcase(),
             ],
           ),
         ),
