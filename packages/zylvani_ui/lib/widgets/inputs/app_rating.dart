@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Interactive 5-star Warm Obsidian rating control with smooth 180ms hover
 /// preview highlight, click-to-set, optional read-only mode, and tabular
@@ -62,13 +63,13 @@ class _AppRatingState extends State<AppRating> {
           : null,
       onIncrease: _interactive && widget.value < widget.maxRating
           ? () => widget.onChanged?.call(
-                (widget.value + 1).clamp(1.0, widget.maxRating.toDouble()),
-              )
+              (widget.value + 1).clamp(1.0, widget.maxRating.toDouble()),
+            )
           : null,
       onDecrease: _interactive && widget.value > 1
           ? () => widget.onChanged?.call(
-                (widget.value - 1).clamp(1.0, widget.maxRating.toDouble()),
-              )
+              (widget.value - 1).clamp(1.0, widget.maxRating.toDouble()),
+            )
           : null,
       child: Focus(
         canRequestFocus: false,
@@ -80,13 +81,19 @@ class _AppRatingState extends State<AppRating> {
           final key = event.logicalKey;
           if (key == LogicalKeyboardKey.arrowRight ||
               key == LogicalKeyboardKey.arrowUp) {
-            final next = (widget.value + 1).clamp(1.0, widget.maxRating.toDouble());
+            final next = (widget.value + 1).clamp(
+              1.0,
+              widget.maxRating.toDouble(),
+            );
             widget.onChanged?.call(next);
             return KeyEventResult.handled;
           }
           if (key == LogicalKeyboardKey.arrowLeft ||
               key == LogicalKeyboardKey.arrowDown) {
-            final next = (widget.value - 1).clamp(1.0, widget.maxRating.toDouble());
+            final next = (widget.value - 1).clamp(
+              1.0,
+              widget.maxRating.toDouble(),
+            );
             widget.onChanged?.call(next);
             return KeyEventResult.handled;
           }
@@ -106,51 +113,51 @@ class _AppRatingState extends State<AppRating> {
           container: true,
           explicitChildNodes: true,
           child: MouseRegion(
-        onExit: (_) {
-          if (_hoverStar != null) setState(() => _hoverStar = null);
-        },
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 1; i <= widget.maxRating; i++)
-              _StarButton(
-                index: i,
-                displayRating: displayRating,
-                isHoverTarget: _hoverStar == i,
-                interactive: _interactive,
-                iconSize: widget.iconSize,
-                semanticsIdentifier:
-                    '${widget.semanticsIdentifier ?? 'app-rating'}-star-$i',
-                onHover: (hovering) {
-                  if (!_interactive) return;
-                  if (hovering) {
-                    if (_hoverStar != i) setState(() => _hoverStar = i);
-                  } else if (_hoverStar == i) {
-                    setState(() => _hoverStar = null);
-                  }
-                },
-                onTap: () => widget.onChanged?.call(i.toDouble()),
+            onExit: (_) {
+              if (_hoverStar != null) setState(() => _hoverStar = null);
+            },
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 1; i <= widget.maxRating; i++)
+                    _StarButton(
+                      index: i,
+                      displayRating: displayRating,
+                      isHoverTarget: _hoverStar == i,
+                      interactive: _interactive,
+                      iconSize: widget.iconSize,
+                      semanticsIdentifier:
+                          '${widget.semanticsIdentifier ?? 'app-rating'}-star-$i',
+                      onHover: (hovering) {
+                        if (!_interactive) return;
+                        if (hovering) {
+                          if (_hoverStar != i) setState(() => _hoverStar = i);
+                        } else if (_hoverStar == i) {
+                          setState(() => _hoverStar = null);
+                        }
+                      },
+                      onTap: () => widget.onChanged?.call(i.toDouble()),
+                    ),
+                  if (widget.showValue) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      '$formattedValue / ${widget.maxRating}',
+                      style: type.captionStrong.copyWith(
+                        color: colors.textMuted,
+                        fontWeight: FontWeight.w500,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            if (widget.showValue) ...[
-              const SizedBox(width: 8),
-              Text(
-                '$formattedValue / ${widget.maxRating}',
-                style: type.captionStrong.copyWith(
-                  color: colors.textMuted,
-                  fontWeight: FontWeight.w500,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ],
-        ),
+            ),
+          ),
         ),
       ),
-    ),
-    ),
     );
   }
 }
@@ -187,7 +194,7 @@ class _StarButtonState extends State<_StarButton> {
   Widget build(BuildContext context) {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 

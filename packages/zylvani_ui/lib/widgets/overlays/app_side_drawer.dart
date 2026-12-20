@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/app_icon_button.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Edge from which [AppSideDrawer] slides into view.
 enum AppSideDrawerSide { left, right }
@@ -67,105 +68,116 @@ class AppSideDrawer extends StatelessWidget {
             container: true,
             explicitChildNodes: true,
             child: Material(
-        type: MaterialType.transparency,
-        child: Container(
-          width: effectiveWidth,
-          height: double.infinity,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: colors.raised,
-            borderRadius: radius,
-            border: Border(
-              left: isRight
-                  ? BorderSide(color: colors.borderSubtle)
-                  : BorderSide.none,
-              right: !isRight
-                  ? BorderSide(color: colors.borderSubtle)
-                  : BorderSide.none,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: colors.bg.withValues(alpha: isDark ? 0.65 : 0.18),
-                blurRadius: 36,
-                offset: Offset(isRight ? -8 : 8, 0),
-              ),
-            ],
-          ),
-          child: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (title != null || subtitle != null || leading != null) ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 18, 14, 16),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (leading != null) ...[
-                          leading!,
-                          const SizedBox(width: 12),
-                        ],
-                        Expanded(
-                          child: Column(
+              type: MaterialType.transparency,
+              child: Container(
+                width: effectiveWidth,
+                height: double.infinity,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: colors.raised,
+                  borderRadius: radius,
+                  border: Border(
+                    left: isRight
+                        ? BorderSide(color: colors.borderSubtle)
+                        : BorderSide.none,
+                    right: !isRight
+                        ? BorderSide(color: colors.borderSubtle)
+                        : BorderSide.none,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: colors.bg.withValues(alpha: isDark ? 0.65 : 0.18),
+                      blurRadius: 36,
+                      offset: Offset(isRight ? -8 : 8, 0),
+                    ),
+                  ],
+                ),
+                child: SafeArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (title != null ||
+                          subtitle != null ||
+                          leading != null) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 18, 14, 16),
+                          child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              if (title != null)
-                                Semantics(
-                                  header: true,
-                                  child: Text(
-                                    title!,
-                                    style: theme.typography.title.copyWith(
-                                      color: colors.text,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              if (subtitle != null) ...[
-                                const SizedBox(height: 3),
-                                Text(
-                                  subtitle!,
-                                  style: theme.typography.caption.copyWith(
-                                    color: colors.textMuted,
-                                  ),
-                                ),
+                              if (leading != null) ...[
+                                leading!,
+                                const SizedBox(width: 12),
                               ],
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (title != null)
+                                      Semantics(
+                                        header: true,
+                                        child: Text(
+                                          title!,
+                                          style: theme.typography.title
+                                              .copyWith(
+                                                color: colors.text,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                        ),
+                                      ),
+                                    if (subtitle != null) ...[
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        subtitle!,
+                                        style: theme.typography.caption
+                                            .copyWith(color: colors.textMuted),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              AppIconButton(
+                                icon: Icons.close_rounded,
+                                tooltip: 'Close drawer',
+                                semanticsIdentifier:
+                                    '${semanticsIdentifier ?? 'app-side-drawer'}-close',
+                                onPressed:
+                                    onClose ??
+                                    () => Navigator.of(context).maybePop(),
+                              ),
                             ],
                           ),
                         ),
-                        AppIconButton(
-                          icon: Icons.close_rounded,
-                          tooltip: 'Close drawer',
-                          semanticsIdentifier:
-                              '${semanticsIdentifier ?? 'app-side-drawer'}-close',
-                          onPressed:
-                              onClose ?? () => Navigator.of(context).maybePop(),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: colors.borderSubtle,
                         ),
                       ],
-                    ),
-                  ),
-                  Divider(height: 1, thickness: 1, color: colors.borderSubtle),
-                ],
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: body,
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(20),
+                          child: body,
+                        ),
+                      ),
+                      if (footer != null) ...[
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: colors.borderSubtle,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+                          child: footer!,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                if (footer != null) ...[
-                  Divider(height: 1, thickness: 1, color: colors.borderSubtle),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
-                    child: footer!,
-                  ),
-                ],
-              ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-    ),
-    ),
     );
   }
 }
@@ -186,7 +198,7 @@ Future<T?> showAppSideDrawer<T>({
   String? semanticsIdentifier,
 }) {
   final theme = ZylvaniTheme.of(context);
-  final reduceMotion = MediaQuery.disableAnimationsOf(context);
+  final reduceMotion = zylvaniReduceMotionOf(context);
   final isRight = side == AppSideDrawerSide.right;
 
   return showGeneralDialog<T>(
@@ -232,8 +244,10 @@ Future<T?> showAppSideDrawer<T>({
           ? const Offset(1.0, 0.0)
           : const Offset(-1.0, 0.0);
       return SlideTransition(
-        position: Tween<Offset>(begin: beginOffset, end: Offset.zero)
-            .animate(curved),
+        position: Tween<Offset>(
+          begin: beginOffset,
+          end: Offset.zero,
+        ).animate(curved),
         child: child,
       );
     },

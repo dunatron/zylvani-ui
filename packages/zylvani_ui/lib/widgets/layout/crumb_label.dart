@@ -3,6 +3,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../theme/zylvani_tokens.dart';
+
 /// Turns the browser's own context menu off while a pointer is down on
 /// [child], so a long-press on a phone (or touch emulation) reaches Flutter
 /// instead of opening Chrome's Back / Reload menu and cancelling the press.
@@ -122,7 +124,7 @@ class CrumbLabelState extends State<CrumbLabel> {
           // Hover on desktop, long-press on touch. The crumb's detector also
           // claims the long-press (showFull), so it never counts as a tap.
           triggerMode: TooltipTriggerMode.longPress,
-          waitDuration: const Duration(milliseconds: 400),
+          waitDuration: ZylvaniMotion.standardMotion.tooltipWait,
           showDuration: const Duration(seconds: 3),
           child: text,
         );
@@ -167,10 +169,6 @@ class CrumbTapTarget extends StatelessWidget {
     );
     final id = semanticsIdentifier;
     if (id == null || onTap == null) return target;
-    return Semantics(
-      button: true,
-      identifier: id,
-      child: target,
-    );
+    return Semantics(button: true, identifier: id, child: target);
   }
 }

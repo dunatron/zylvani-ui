@@ -8,6 +8,7 @@ import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../buttons/zylvani_interactive_surface.dart';
 import 'lttb_downsample.dart';
+import '../dataviz/app_chart_state.dart';
 
 /// Sort order for [AppPatternList].
 enum ZylvaniPatternSort { countDesc, trendDesc, severityDesc }
@@ -58,6 +59,11 @@ class AppPatternList extends StatefulWidget {
     this.onExclude,
     this.title,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<ZylvaniLogPattern> patterns;
@@ -66,6 +72,23 @@ class AppPatternList extends StatefulWidget {
   final ValueChanged<ZylvaniLogPattern>? onExclude;
   final String? title;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppPatternList> createState() => _AppPatternListState();
@@ -98,9 +121,9 @@ class _AppPatternListState extends State<AppPatternList> {
       return switch (_sort) {
         ZylvaniPatternSort.countDesc => b.count.compareTo(a.count),
         ZylvaniPatternSort.trendDesc => b.trendDelta.compareTo(a.trendDelta),
-        ZylvaniPatternSort.severityDesc => _severityRank(b.severity).compareTo(
-          _severityRank(a.severity),
-        ),
+        ZylvaniPatternSort.severityDesc => _severityRank(
+          b.severity,
+        ).compareTo(_severityRank(a.severity)),
       };
     });
     return list;
@@ -127,7 +150,10 @@ class _AppPatternListState extends State<AppPatternList> {
     for (final match in _tokenRegex.allMatches(template)) {
       if (match.start > lastEnd) {
         spans.add(
-          TextSpan(text: template.substring(lastEnd, match.start), style: baseStyle),
+          TextSpan(
+            text: template.substring(lastEnd, match.start),
+            style: baseStyle,
+          ),
         );
       }
       final token = match.group(0)!;
@@ -162,13 +188,26 @@ class _AppPatternListState extends State<AppPatternList> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.patterns.isEmpty,
+      height: 180,
+      emptyTitle: widget.emptyTitle ?? 'No patterns',
+      emptyBody: widget.emptyBody ?? 'No clustered patterns in this window.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
     final sorted = _sortedPatterns;
 
     return ZylvaniTestSemantics(
-      identifier: widget.semanticsIdentifier ?? 'zylvani.telemetry.pattern_list',
+      identifier:
+          widget.semanticsIdentifier ?? 'zylvani.telemetry.pattern_list',
       label: widget.title ?? 'Log patterns',
       child: Container(
         decoration: BoxDecoration(
@@ -200,17 +239,23 @@ class _AppPatternListState extends State<AppPatternList> {
                       _SortPill(
                         label: 'Count',
                         active: _sort == ZylvaniPatternSort.countDesc,
-                        onTap: () => setState(() => _sort = ZylvaniPatternSort.countDesc),
+                        onTap: () => setState(
+                          () => _sort = ZylvaniPatternSort.countDesc,
+                        ),
                       ),
                       _SortPill(
                         label: 'Trend',
                         active: _sort == ZylvaniPatternSort.trendDesc,
-                        onTap: () => setState(() => _sort = ZylvaniPatternSort.trendDesc),
+                        onTap: () => setState(
+                          () => _sort = ZylvaniPatternSort.trendDesc,
+                        ),
                       ),
                       _SortPill(
                         label: 'Severity',
                         active: _sort == ZylvaniPatternSort.severityDesc,
-                        onTap: () => setState(() => _sort = ZylvaniPatternSort.severityDesc),
+                        onTap: () => setState(
+                          () => _sort = ZylvaniPatternSort.severityDesc,
+                        ),
                       ),
                     ],
                   ),
@@ -228,7 +273,8 @@ class _AppPatternListState extends State<AppPatternList> {
               )
             else
               for (var i = 0; i < sorted.length; i++) ...[
-                if (i > 0) Divider(height: 1, thickness: 1, color: colors.borderSubtle),
+                if (i > 0)
+                  Divider(height: 1, thickness: 1, color: colors.borderSubtle),
                 _buildRow(sorted[i], colors, type),
               ],
           ],
@@ -390,7 +436,9 @@ class _SortPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: active ? colors.accent.withValues(alpha: 0.16) : colors.raised,
           borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
-          border: Border.all(color: active ? colors.accent : colors.borderSubtle),
+          border: Border.all(
+            color: active ? colors.accent : colors.borderSubtle,
+          ),
         ),
         child: Text(
           label,
@@ -431,7 +479,10 @@ class _ActionChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: type.caption.copyWith(color: color, fontWeight: FontWeight.w600),
+          style: type.caption.copyWith(
+            color: color,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -439,10 +490,7 @@ class _ActionChip extends StatelessWidget {
 }
 
 class _PatternSparklinePainter extends CustomPainter {
-  _PatternSparklinePainter({
-    required this.values,
-    required this.color,
-  });
+  _PatternSparklinePainter({required this.values, required this.color});
 
   final List<double> values;
   final Color color;

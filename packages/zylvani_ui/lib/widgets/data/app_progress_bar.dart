@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
+import '../../theme/zylvani_tokens.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 enum AppProgressBarTone { accent, success, warning, danger }
 
@@ -40,17 +42,28 @@ class _AppProgressBarState extends State<AppProgressBar>
     super.initState();
     _indeterminate = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: ZylvaniMotion.standardMotion.shimmerPeriod,
     );
-    if (widget.value == null) _indeterminate.repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncIndeterminate();
   }
 
   @override
   void didUpdateWidget(covariant AppProgressBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.value == null && !_indeterminate.isAnimating) {
-      _indeterminate.repeat();
-    } else if (widget.value != null && _indeterminate.isAnimating) {
+    _syncIndeterminate();
+  }
+
+  void _syncIndeterminate() {
+    final period = context.tMotion.shimmerPeriod;
+    if (widget.value == null && period != Duration.zero) {
+      _indeterminate.duration = period;
+      if (!_indeterminate.isAnimating) _indeterminate.repeat();
+    } else if (_indeterminate.isAnimating) {
       _indeterminate.stop();
     }
   }
@@ -66,7 +79,7 @@ class _AppProgressBarState extends State<AppProgressBar>
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final reducedMotion = zylvaniReduceMotionOf(context);
     final clamped = widget.value?.clamp(0.0, 1.0);
 
     final fillColor = switch (widget.tone) {
@@ -86,7 +99,8 @@ class _AppProgressBarState extends State<AppProgressBar>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.label != null || (widget.showPercentage && pctText != null)) ...[
+          if (widget.label != null ||
+              (widget.showPercentage && pctText != null)) ...[
             Row(
               children: [
                 if (widget.label != null)
@@ -141,42 +155,42 @@ class _AppProgressBarState extends State<AppProgressBar>
                         },
                       )
                     : reducedMotion
-                        ? FractionallySizedBox(
-                            widthFactor: 0.35,
-                            alignment: Alignment.centerLeft,
-                            child: ColoredBox(color: fillColor),
-                          )
-                        : AnimatedBuilder(
-                            animation: _indeterminate,
-                            builder: (context, _) {
-                              return LayoutBuilder(
-                                builder: (context, constraints) {
-                                  final w = constraints.maxWidth;
-                                  final barW = w * 0.32;
-                                  final left =
-                                      (_indeterminate.value * (w + barW)) - barW;
-                                  return Stack(
-                                    children: [
-                                      Positioned(
-                                        left: left,
-                                        width: barW,
-                                        top: 0,
-                                        bottom: 0,
-                                        child: DecoratedBox(
-                                          decoration: BoxDecoration(
-                                            color: fillColor,
-                                            borderRadius: BorderRadius.circular(
-                                              theme.radii.full,
-                                            ),
-                                          ),
+                    ? FractionallySizedBox(
+                        widthFactor: 0.35,
+                        alignment: Alignment.centerLeft,
+                        child: ColoredBox(color: fillColor),
+                      )
+                    : AnimatedBuilder(
+                        animation: _indeterminate,
+                        builder: (context, _) {
+                          return LayoutBuilder(
+                            builder: (context, constraints) {
+                              final w = constraints.maxWidth;
+                              final barW = w * 0.32;
+                              final left =
+                                  (_indeterminate.value * (w + barW)) - barW;
+                              return Stack(
+                                children: [
+                                  Positioned(
+                                    left: left,
+                                    width: barW,
+                                    top: 0,
+                                    bottom: 0,
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: fillColor,
+                                        borderRadius: BorderRadius.circular(
+                                          theme.radii.full,
                                         ),
                                       ),
-                                    ],
-                                  );
-                                },
+                                    ),
+                                  ),
+                                ],
                               );
                             },
-                          ),
+                          );
+                        },
+                      ),
               ),
             ),
           ),

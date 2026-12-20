@@ -9,17 +9,10 @@ import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../buttons/zylvani_interactive_surface.dart';
 import '../dataviz/chart_hover_overlay.dart';
+import '../dataviz/app_chart_state.dart';
 
 /// Semantic kind of a distributed trace span.
-enum ZylvaniSpanKind {
-  server,
-  client,
-  internal,
-  producer,
-  consumer,
-  llm,
-  db,
-}
+enum ZylvaniSpanKind { server, client, internal, producer, consumer, llm, db }
 
 /// Immutable node in a distributed trace rendered by [AppSpanWaterfall] and
 /// [AppTraceMinimap].
@@ -140,7 +133,9 @@ String formatZylvaniSpanDuration(Duration d) {
   if (us < 1000) return '${us}us';
   if (us < 1000000) {
     final ms = us / 1000.0;
-    return ms >= 100 ? '${ms.toStringAsFixed(0)}ms' : '${ms.toStringAsFixed(1)}ms';
+    return ms >= 100
+        ? '${ms.toStringAsFixed(0)}ms'
+        : '${ms.toStringAsFixed(1)}ms';
   }
   return '${(us / 1000000.0).toStringAsFixed(2)}s';
 }
@@ -182,9 +177,11 @@ List<ZylvaniFlattenedSpanRow> flattenZylvaniSpans(
   final childrenByParent = <String?, List<ZylvaniSpanNode>>{};
   for (final s in spans) {
     final parentKey =
-        (s.parentId != null && byId.containsKey(s.parentId) && s.parentId != s.id)
-            ? s.parentId
-            : null;
+        (s.parentId != null &&
+            byId.containsKey(s.parentId) &&
+            s.parentId != s.id)
+        ? s.parentId
+        : null;
     (childrenByParent[parentKey] ??= <ZylvaniSpanNode>[]).add(s);
   }
 
@@ -195,8 +192,14 @@ List<ZylvaniFlattenedSpanRow> flattenZylvaniSpans(
   }
 
   final totalDuration = computeZylvaniTraceDuration(spans);
-  final effectiveSlow = slowThreshold ??
-      Duration(microseconds: math.max(1, (totalDuration.inMicroseconds * 0.15).round()));
+  final effectiveSlow =
+      slowThreshold ??
+      Duration(
+        microseconds: math.max(
+          1,
+          (totalDuration.inMicroseconds * 0.15).round(),
+        ),
+      );
 
   final hasFilter = errorsOnly || slowOnly || criticalPathOnly;
 
@@ -242,6 +245,7 @@ List<ZylvaniFlattenedSpanRow> flattenZylvaniSpans(
           markHidden(k);
         }
       }
+
       for (final child in children) {
         markHidden(child);
       }
@@ -281,6 +285,11 @@ class AppSpanWaterfall extends StatefulWidget {
     this.slowThreshold,
     this.initialHighlightCriticalPath = true,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<ZylvaniSpanNode> spans;
@@ -294,6 +303,23 @@ class AppSpanWaterfall extends StatefulWidget {
   final Duration? slowThreshold;
   final bool initialHighlightCriticalPath;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppSpanWaterfall> createState() => _AppSpanWaterfallState();
@@ -316,15 +342,16 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
 
   ZylvaniFlattenedSpanRow? get _hoveredRow =>
       _hoveredRowIndex != null && _hoveredRowIndex! < _rows.length
-          ? _rows[_hoveredRowIndex!]
-          : null;
+      ? _rows[_hoveredRowIndex!]
+      : null;
   double _scrollOffset = 0.0;
 
   List<ZylvaniFlattenedSpanRow> _rows = const <ZylvaniFlattenedSpanRow>[];
   Duration _totalDuration = const Duration(microseconds: 1);
 
   ZylvaniTraceViewportController get _viewport =>
-      widget.controller ?? (_internalController ??= ZylvaniTraceViewportController());
+      widget.controller ??
+      (_internalController ??= ZylvaniTraceViewportController());
 
   @override
   void initState() {
@@ -401,10 +428,15 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
     final viewTop = _scrollController.offset;
     final viewBottom = viewTop + widget.height;
     if (rowTop < viewTop) {
-      _scrollController.jumpTo(rowTop.clamp(0.0, _scrollController.position.maxScrollExtent));
+      _scrollController.jumpTo(
+        rowTop.clamp(0.0, _scrollController.position.maxScrollExtent),
+      );
     } else if (rowBottom > viewBottom) {
       _scrollController.jumpTo(
-        (rowBottom - widget.height).clamp(0.0, _scrollController.position.maxScrollExtent),
+        (rowBottom - widget.height).clamp(
+          0.0,
+          _scrollController.position.maxScrollExtent,
+        ),
       );
     }
   }
@@ -419,7 +451,9 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
     final key = event.logicalKey;
 
     if (key == LogicalKeyboardKey.arrowDown) {
-      final next = currentIdx < 0 ? 0 : math.min(_rows.length - 1, currentIdx + 1);
+      final next = currentIdx < 0
+          ? 0
+          : math.min(_rows.length - 1, currentIdx + 1);
       _selectRow(next);
       return KeyEventResult.handled;
     }
@@ -474,7 +508,9 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
   void _handleHover(Offset localPos, double totalWidth) {
     _hoverPosition = localPos;
     final rowIndex = ((localPos.dy + _scrollOffset) / widget.rowHeight).floor();
-    final validRow = (rowIndex >= 0 && rowIndex < _rows.length) ? rowIndex : null;
+    final validRow = (rowIndex >= 0 && rowIndex < _rows.length)
+        ? rowIndex
+        : null;
     if (validRow != _hoveredRowIndex) {
       setState(() => _hoveredRowIndex = validRow);
     }
@@ -483,7 +519,8 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
     final timelineWidth = math.max(1.0, totalWidth - labelWidth - 12);
     if (localPos.dx >= labelWidth && localPos.dx <= totalWidth - 12) {
       final rel = ((localPos.dx - labelWidth) / timelineWidth).clamp(0.0, 1.0);
-      final abs = _viewport.startFraction +
+      final abs =
+          _viewport.startFraction +
           rel * (_viewport.endFraction - _viewport.startFraction);
       _viewport.setHoverFraction(abs);
     } else {
@@ -493,13 +530,26 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.spans.isEmpty,
+      height: widget.height,
+      emptyTitle: widget.emptyTitle ?? 'No spans',
+      emptyBody: widget.emptyBody ?? 'This trace has no spans to show.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
     final errorCount = widget.spans.where((s) => s.isError).length;
 
     return ZylvaniTestSemantics(
-      identifier: widget.semanticsIdentifier ?? 'zylvani.telemetry.span_waterfall',
+      identifier:
+          widget.semanticsIdentifier ?? 'zylvani.telemetry.span_waterfall',
       label: widget.title ?? 'Trace span waterfall',
       child: Focus(
         focusNode: _focusNode,
@@ -526,97 +576,104 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
                   ],
                 ),
           child: Container(
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.md),
-            border: Border.all(
-              color: _hasFocus ? colors.focusRing : colors.borderSubtle,
-              width: _hasFocus ? 1.5 : 1.0,
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.md),
+              border: Border.all(
+                color: _hasFocus ? colors.focusRing : colors.borderSubtle,
+                width: _hasFocus ? 1.5 : 1.0,
+              ),
             ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildToolbar(colors, type, errorCount),
-              Divider(height: 1, thickness: 1, color: colors.borderSubtle),
-              SizedBox(
-                height: widget.height,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final width = constraints.maxWidth;
-                    final viewportHeight = constraints.maxHeight;
-                    final totalHeight = math.max(
-                      viewportHeight,
-                      _rows.length * widget.rowHeight,
-                    );
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildToolbar(colors, type, errorCount),
+                Divider(height: 1, thickness: 1, color: colors.borderSubtle),
+                SizedBox(
+                  height: widget.height,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final width = constraints.maxWidth;
+                      final viewportHeight = constraints.maxHeight;
+                      final totalHeight = math.max(
+                        viewportHeight,
+                        _rows.length * widget.rowHeight,
+                      );
 
-                    return AnimatedBuilder(
-                      animation: _viewport,
-                      builder: (context, _) {
-                        return MouseRegion(
-                          onHover: (e) => _handleHover(e.localPosition, width),
-                          onExit: (_) {
-                            setState(() => _hoveredRowIndex = null);
-                            _viewport.setHoverFraction(null);
-                          },
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.translucent,
-                            onTapUp: (d) => _handleTap(d.localPosition, width),
-                            child: Stack(
-                              children: [
-                                Positioned.fill(
-                                  child: RepaintBoundary(
-                                    child: CustomPaint(
-                                      key: const ValueKey<String>('zylvani.telemetry.span_waterfall.canvas'),
-                                      size: Size(width, viewportHeight),
-                                      painter: _SpanWaterfallPainter(
-                                        rows: _rows,
-                                        totalDuration: _totalDuration,
-                                        scrollOffset: _scrollOffset,
-                                        rowHeight: widget.rowHeight,
-                                        labelColumnWidth: math.min(
-                                          widget.labelColumnWidth,
-                                          width * 0.48,
+                      return AnimatedBuilder(
+                        animation: _viewport,
+                        builder: (context, _) {
+                          return MouseRegion(
+                            onHover: (e) =>
+                                _handleHover(e.localPosition, width),
+                            onExit: (_) {
+                              setState(() => _hoveredRowIndex = null);
+                              _viewport.setHoverFraction(null);
+                            },
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.translucent,
+                              onTapUp: (d) =>
+                                  _handleTap(d.localPosition, width),
+                              child: Stack(
+                                children: [
+                                  Positioned.fill(
+                                    child: RepaintBoundary(
+                                      child: CustomPaint(
+                                        key: const ValueKey<String>(
+                                          'zylvani.telemetry.span_waterfall.canvas',
                                         ),
-                                        startFraction: _viewport.startFraction,
-                                        endFraction: _viewport.endFraction,
-                                        hoverFraction: _viewport.hoverFraction,
-                                        selectedId: _selectedId,
-                                        hoveredRowIndex: _hoveredRowIndex,
-                                        highlightCriticalPath:
-                                            _highlightCriticalPath,
-                                        colors: colors,
-                                        typography: type,
+                                        size: Size(width, viewportHeight),
+                                        painter: _SpanWaterfallPainter(
+                                          rows: _rows,
+                                          totalDuration: _totalDuration,
+                                          scrollOffset: _scrollOffset,
+                                          rowHeight: widget.rowHeight,
+                                          labelColumnWidth: math.min(
+                                            widget.labelColumnWidth,
+                                            width * 0.48,
+                                          ),
+                                          startFraction:
+                                              _viewport.startFraction,
+                                          endFraction: _viewport.endFraction,
+                                          hoverFraction:
+                                              _viewport.hoverFraction,
+                                          selectedId: _selectedId,
+                                          hoveredRowIndex: _hoveredRowIndex,
+                                          highlightCriticalPath:
+                                              _highlightCriticalPath,
+                                          colors: colors,
+                                          typography: type,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                Scrollbar(
-                                  controller: _scrollController,
-                                  thumbVisibility: _rows.length * widget.rowHeight >
-                                      viewportHeight,
-                                  child: SingleChildScrollView(
+                                  Scrollbar(
                                     controller: _scrollController,
-                                    child: SizedBox(
-                                      width: width,
-                                      height: totalHeight,
+                                    thumbVisibility:
+                                        _rows.length * widget.rowHeight >
+                                        viewportHeight,
+                                    child: SingleChildScrollView(
+                                      controller: _scrollController,
+                                      child: SizedBox(
+                                        width: width,
+                                        height: totalHeight,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    );
-                  },
+                          );
+                        },
+                      );
+                    },
+                  ),
                 ),
-              ),
-              _buildFooterBar(colors, type),
-            ],
-          ),
+                _buildFooterBar(colors, type),
+              ],
+            ),
           ),
         ),
       ),
@@ -701,18 +758,15 @@ class _AppSpanWaterfallState extends State<AppSpanWaterfall> {
     );
   }
 
-  Widget _buildFooterBar(
-    ZylvaniSemanticColors colors,
-    ZylvaniTypography type,
-  ) {
+  Widget _buildFooterBar(ZylvaniSemanticColors colors, ZylvaniTypography type) {
     // Hover details float in an overlay; the footer only reflects selection
     // so hovering never changes the footer's height.
     final activeRow = (_selectedId != null
-            ? _rows.cast<ZylvaniFlattenedSpanRow?>().firstWhere(
-                  (r) => r?.node.id == _selectedId,
-                  orElse: () => null,
-                )
-            : null);
+        ? _rows.cast<ZylvaniFlattenedSpanRow?>().firstWhere(
+            (r) => r?.node.id == _selectedId,
+            orElse: () => null,
+          )
+        : null);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -793,9 +847,7 @@ class _FilterChipButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: active ? accentColor.withValues(alpha: 0.16) : colors.raised,
           borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
-          border: Border.all(
-            color: active ? accentColor : colors.borderSubtle,
-          ),
+          border: Border.all(color: active ? accentColor : colors.borderSubtle),
         ),
         child: Text(
           label,
@@ -914,7 +966,11 @@ class _SpanWaterfallPainter extends CustomPainter {
         );
       }
 
-      canvas.drawLine(Offset(0, bottom), Offset(size.width, bottom), rowDividerPaint);
+      canvas.drawLine(
+        Offset(0, bottom),
+        Offset(size.width, bottom),
+        rowDividerPaint,
+      );
 
       canvas.save();
       canvas.clipRect(Rect.fromLTWH(0, top, timelineLeft - 4, rowHeight));
@@ -924,7 +980,11 @@ class _SpanWaterfallPainter extends CustomPainter {
         final cx = indentX - 7.0;
         final midY = top + rowHeight / 2;
         canvas.drawLine(Offset(cx, top), Offset(cx, midY), connectorPaint);
-        canvas.drawLine(Offset(cx, midY), Offset(indentX - 1, midY), connectorPaint);
+        canvas.drawLine(
+          Offset(cx, midY),
+          Offset(indentX - 1, midY),
+          connectorPaint,
+        );
       }
 
       if (row.hasChildren) {
@@ -998,7 +1058,8 @@ class _SpanWaterfallPainter extends CustomPainter {
       final barH = math.max(10.0, rowHeight - 14.0);
       final barY = top + (rowHeight - barH) / 2;
 
-      final dimmed = highlightCriticalPath && !node.isCriticalPath && !node.isError;
+      final dimmed =
+          highlightCriticalPath && !node.isCriticalPath && !node.isError;
       final fillColor = dimmed ? barColor.withValues(alpha: 0.38) : barColor;
       final barRect = RRect.fromRectAndRadius(
         Rect.fromLTWH(barX, barY, barW, barH),
@@ -1018,7 +1079,10 @@ class _SpanWaterfallPainter extends CustomPainter {
 
       if (node.isError) {
         canvas.drawCircle(
-          Offset(math.min(barX + barW + 5, size.width - 8), top + rowHeight / 2),
+          Offset(
+            math.min(barX + barW + 5, size.width - 8),
+            top + rowHeight / 2,
+          ),
           3.0,
           Paint()..color = colors.error,
         );
@@ -1056,7 +1120,8 @@ class _SpanWaterfallPainter extends CustomPainter {
     if (hoverFraction != null &&
         hoverFraction! >= startFraction &&
         hoverFraction! <= endFraction) {
-      final hx = timelineLeft +
+      final hx =
+          timelineLeft +
           ((hoverFraction! - startFraction) / windowSpan) * timelineWidth;
       canvas.drawLine(
         Offset(hx, 0),

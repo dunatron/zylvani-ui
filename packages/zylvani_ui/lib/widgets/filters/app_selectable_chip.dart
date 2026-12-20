@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Borderless tonal pill chip with smooth 180ms resting, hover, pressed,
 /// selected, focus-visible, and disabled states and zero horizontal layout
@@ -43,7 +44,7 @@ class _AppSelectableChipState extends State<AppSelectableChip> {
     final chip = theme.chip;
     final typography = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final reducedMotion = zylvaniReduceMotionOf(context);
     final forced = widget.forcedStates ?? const <WidgetState>{};
 
     final isDisabled = !widget.enabled || forced.contains(WidgetState.disabled);
@@ -71,8 +72,9 @@ class _AppSelectableChipState extends State<AppSelectableChip> {
       textColor = colors.textMuted;
     }
 
-    final duration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
 
     return ZylvaniInteractiveSurface(
       enabled: widget.enabled,

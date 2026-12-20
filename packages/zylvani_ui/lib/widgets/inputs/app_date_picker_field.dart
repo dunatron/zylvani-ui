@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Date input trigger that opens a Warm Obsidian themed date picker dialog
 /// and displays the selected date with an optional clear action.
@@ -91,9 +92,10 @@ class _AppDatePickerFieldState extends State<AppDatePickerField> {
     final colors = theme.colors;
     final type = theme.typography;
     final input = theme.input;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
     final interactive = widget.enabled && widget.onChanged != null;
 
     final formatted = widget.value != null

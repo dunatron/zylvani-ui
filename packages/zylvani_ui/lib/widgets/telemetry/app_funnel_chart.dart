@@ -6,6 +6,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
+import '../dataviz/app_chart_state.dart';
 
 /// Layout orientation for [AppFunnelChart].
 enum ZylvaniFunnelOrientation { horizontal, vertical }
@@ -41,6 +42,11 @@ class AppFunnelChart extends StatefulWidget {
     this.selectedStepId,
     this.onSelectStep,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<ZylvaniFunnelStep> steps;
@@ -50,6 +56,23 @@ class AppFunnelChart extends StatefulWidget {
   final String? selectedStepId;
   final ValueChanged<ZylvaniFunnelStep>? onSelectStep;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppFunnelChart> createState() => _AppFunnelChartState();
@@ -88,6 +111,18 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.steps.isEmpty,
+      height: 220,
+      emptyTitle: widget.emptyTitle ?? 'No steps',
+      emptyBody: widget.emptyBody ?? 'Add funnel steps to see conversion.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -221,8 +256,8 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
               color: isSelected
                   ? colors.accent
                   : isHovered
-                      ? colors.borderStrong
-                      : colors.borderSubtle,
+                  ? colors.borderStrong
+                  : colors.borderSubtle,
             ),
           ),
           child: Column(
@@ -312,9 +347,7 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
                       if (step.medianDuration != null)
                         Text(
                           _formatDuration(step.medianDuration!),
-                          style: type.caption.copyWith(
-                            color: colors.textMuted,
-                          ),
+                          style: type.caption.copyWith(color: colors.textMuted),
                         ),
                     ],
                   ),
@@ -354,9 +387,7 @@ class _AppFunnelChartState extends State<AppFunnelChart> {
       children: [
         for (var i = 0; i < widget.steps.length; i++) ...[
           if (i > 0) const SizedBox(width: ZylvaniPrimitiveSpace.s2),
-          Expanded(
-            child: _buildVerticalColumn(i, colors, type, maxCount),
-          ),
+          Expanded(child: _buildVerticalColumn(i, colors, type, maxCount)),
         ],
       ],
     );

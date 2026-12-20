@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Step definition for [AppStepper].
 class AppStep {
@@ -107,9 +108,10 @@ class _StepPillState extends State<_StepPill> {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
     final interactive = widget.onTap != null;
 
     final activeBg = Color.alphaBlend(
@@ -121,20 +123,20 @@ class _StepPillState extends State<_StepPill> {
     final bg = widget.active
         ? activeBg
         : _hovered && interactive
-            ? hoverBg
-            : Colors.transparent;
+        ? hoverBg
+        : Colors.transparent;
 
     final circleBg = widget.completed
         ? colors.accent
         : widget.active
-            ? colors.text
-            : colors.raised;
+        ? colors.text
+        : colors.raised;
 
     final circleFg = widget.completed
         ? colors.accentInk
         : widget.active
-            ? colors.bg
-            : colors.textMuted;
+        ? colors.bg
+        : colors.textMuted;
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier,
@@ -189,11 +191,7 @@ class _StepPillState extends State<_StepPill> {
                       ),
                       alignment: Alignment.center,
                       child: widget.completed
-                          ? Icon(
-                              Icons.check_rounded,
-                              size: 13,
-                              color: circleFg,
-                            )
+                          ? Icon(Icons.check_rounded, size: 13, color: circleFg)
                           : Text(
                               '${widget.index + 1}',
                               style: type.caption.copyWith(

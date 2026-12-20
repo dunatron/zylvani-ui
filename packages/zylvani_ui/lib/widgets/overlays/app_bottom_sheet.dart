@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Responsive Warm Obsidian bottom sheet modal with drag handle, optional
 /// header/subtitle/close button, scrollable body, sticky footer actions,
@@ -104,7 +105,10 @@ class AppBottomSheet extends StatelessWidget {
                               }
                             },
                             child: Padding(
-                              padding: const EdgeInsets.only(top: 10, bottom: 4),
+                              padding: const EdgeInsets.only(
+                                top: 10,
+                                bottom: 4,
+                              ),
                               child: Center(
                                 child: Container(
                                   width: 36,
@@ -221,14 +225,15 @@ Future<T?> showAppBottomSheet<T>({
   String? semanticsIdentifier,
 }) {
   final theme = ZylvaniTheme.of(context);
-  final reduceMotion = MediaQuery.disableAnimationsOf(context);
+  final reduceMotion = zylvaniReduceMotionOf(context);
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
     barrierLabel: 'Dismiss bottom sheet',
     barrierColor: theme.colors.scrim.withValues(alpha: 0.62),
-    transitionDuration:
-        reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.normal,
+    transitionDuration: reduceMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.normal,
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       return AppBottomSheet(
         title: title,

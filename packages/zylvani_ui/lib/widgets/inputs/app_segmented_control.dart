@@ -11,6 +11,7 @@ import '../../theme/tokens/measure.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../layout/zylvani_hit_area.dart';
 import '../layout/zylvani_layout.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 class AppSegmentedOption<T> {
   const AppSegmentedOption({
@@ -227,7 +228,7 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
     final radii = context.zylvaniRadii;
     final spacing = context.zylvaniSpacing;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final reducedMotion = zylvaniReduceMotionOf(context);
 
     final selected = _selectedIndex;
     final forced = widget.forcedStates ?? const <WidgetState>{};
@@ -278,8 +279,9 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
       return Expanded(child: child);
     }
 
-    final slideDuration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.normal;
+    final slideDuration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.normal;
 
     return Semantics(
       container: true,
@@ -334,8 +336,9 @@ class _AppSegmentedControlState<T> extends State<AppSegmentedControl<T>> {
                         ),
                       ),
                     Row(
-                      mainAxisSize:
-                          bounded ? MainAxisSize.max : MainAxisSize.min,
+                      mainAxisSize: bounded
+                          ? MainAxisSize.max
+                          : MainAxisSize.min,
                       children: [
                         for (var i = 0; i < widget.options.length; i++)
                           segment(i, expand: bounded),
@@ -409,7 +412,7 @@ class _SegmentState<T> extends State<_Segment<T>> {
     final colors = theme.colors;
     final typography = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final reducedMotion = zylvaniReduceMotionOf(context);
     final enabled = widget.onTap != null;
     final hovered = enabled && (_hovered || widget.forcedHover);
 
@@ -437,17 +440,21 @@ class _SegmentState<T> extends State<_Segment<T>> {
       bg = Colors.transparent;
     }
 
-    final duration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
-    final pressDuration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.instant;
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
+    final pressDuration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.instant;
 
     // Recreate the semantics node when tab-stop status changes so Flutter
     // web does not leave a stale tabindex=0 on a now-unfocusable segment.
     return ListenableBuilder(
       listenable: widget.node,
       builder: (context, _) => Semantics(
-        key: ValueKey('segment-semantics-${widget.option.label}-${widget.stop}'),
+        key: ValueKey(
+          'segment-semantics-${widget.option.label}-${widget.stop}',
+        ),
         inMutuallyExclusiveGroup: true,
         checked: widget.selected,
         enabled: enabled,
@@ -521,9 +528,15 @@ class _SegmentState<T> extends State<_Segment<T>> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onTap,
-                onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
-                onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
-                onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
+                onTapDown: enabled
+                    ? (_) => setState(() => _pressed = true)
+                    : null,
+                onTapUp: enabled
+                    ? (_) => setState(() => _pressed = false)
+                    : null,
+                onTapCancel: enabled
+                    ? () => setState(() => _pressed = false)
+                    : null,
                 child: ZylvaniHitArea(
                   min: widget.minHeight,
                   child: AnimatedScale(
@@ -531,54 +544,56 @@ class _SegmentState<T> extends State<_Segment<T>> {
                     duration: pressDuration,
                     curve: ZylvaniPrimitiveMotion.emphasizedCurve,
                     child: AnimatedContainer(
-                    duration: duration,
-                    curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-                    constraints: BoxConstraints(minHeight: widget.minHeight ?? 0),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: widget.spacing.s3 + 2,
-                      vertical: widget.spacing.s2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: bg,
-                      borderRadius: widget.radii.fullAll,
-                    ),
-                    alignment: Alignment.center,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AnimatedDefaultTextStyle(
-                          duration: duration,
-                          curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-                          style: typography.label.copyWith(
-                            color: fg,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: -0.2,
-                          ),
-                          child: Text(
-                            widget.option.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (widget.option.count != null) ...[
-                          const SizedBox(width: 6),
+                      duration: duration,
+                      curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                      constraints: BoxConstraints(
+                        minHeight: widget.minHeight ?? 0,
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: widget.spacing.s3 + 2,
+                        vertical: widget.spacing.s2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: bg,
+                        borderRadius: widget.radii.fullAll,
+                      ),
+                      alignment: Alignment.center,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
                           AnimatedDefaultTextStyle(
                             duration: duration,
                             curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-                            style: typography.caption.copyWith(
-                              color: widget.selected
-                                  ? colors.textMuted
-                                  : colors.textSubtle,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
+                            style: typography.label.copyWith(
+                              color: fg,
+                              fontWeight: FontWeight.w500,
+                              letterSpacing: -0.2,
                             ),
-                            child: Text('${widget.option.count}'),
+                            child: Text(
+                              widget.option.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
+                          if (widget.option.count != null) ...[
+                            const SizedBox(width: 6),
+                            AnimatedDefaultTextStyle(
+                              duration: duration,
+                              curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                              style: typography.caption.copyWith(
+                                color: widget.selected
+                                    ? colors.textMuted
+                                    : colors.textSubtle,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                              child: Text('${widget.option.count}'),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
                   ),
                 ),
               ),

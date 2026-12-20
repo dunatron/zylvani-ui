@@ -106,10 +106,7 @@ class _ControlsDataShowcaseSectionState
                         loading: true,
                         onPressed: () {},
                       ),
-                      const AppButton(
-                        label: 'Disabled',
-                        onPressed: null,
-                      ),
+                      const AppButton(label: 'Disabled', onPressed: null),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -224,9 +221,18 @@ class _ControlsDataShowcaseSectionState
                           isExpanded: true,
                           decoration: const InputDecoration(labelText: 'Role'),
                           items: const [
-                            DropdownMenuItem(value: 'Admin', child: Text('Admin')),
-                            DropdownMenuItem(value: 'Builder', child: Text('Builder')),
-                            DropdownMenuItem(value: 'Viewer', child: Text('Viewer')),
+                            DropdownMenuItem(
+                              value: 'Admin',
+                              child: Text('Admin'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Builder',
+                              child: Text('Builder'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Viewer',
+                              child: Text('Viewer'),
+                            ),
                           ],
                           onChanged: (v) {
                             if (v != null) setState(() => _selectedRole = v);
@@ -255,7 +261,8 @@ class _ControlsDataShowcaseSectionState
                         child: AppTagInput(
                           label: 'Labels',
                           tags: _tags,
-                          helperText: 'Press Enter or comma to add, Backspace to remove',
+                          helperText:
+                              'Press Enter or comma to add, Backspace to remove',
                           semanticsIdentifier: 'showcase-tag-input',
                           onChanged: (next) => setState(() => _tags = next),
                         ),
@@ -338,12 +345,14 @@ class _ControlsDataShowcaseSectionState
                               title: 'Zero-latency audit alerts',
                               subtitle: 'Stream policy events to live console',
                               value: _auditAlerts,
-                              onChanged: (v) => setState(() => _auditAlerts = v),
+                              onChanged: (v) =>
+                                  setState(() => _auditAlerts = v),
                             ),
                             const SizedBox(height: 4),
                             AppCheckboxTile(
                               title: 'Auto-sync presets',
-                              subtitle: 'Propagate theme updates across workspaces',
+                              subtitle:
+                                  'Propagate theme updates across workspaces',
                               value: _checkVal,
                               semanticsIdentifier: 'showcase-checkbox-tile',
                               onChanged: (v) => setState(() => _checkVal = v),
@@ -500,7 +509,10 @@ class _ControlsDataShowcaseSectionState
                       AppAvatarGroup(
                         maxVisible: 4,
                         avatars: [
-                          AppAvatar(initials: 'AL', status: AppAvatarStatus.online),
+                          AppAvatar(
+                            initials: 'AL',
+                            status: AppAvatarStatus.online,
+                          ),
                           AppAvatar(initials: 'MK'),
                           AppAvatar(initials: 'JR'),
                           AppAvatar(initials: 'SP'),
@@ -527,6 +539,35 @@ class _ControlsDataShowcaseSectionState
                     label: 'Syncing edge nodes',
                     value: null,
                     tone: AppProgressBarTone.success,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Progress rings & connection',
+                    style: type.labelSm.copyWith(color: colors.textMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  const Wrap(
+                    spacing: 16,
+                    runSpacing: 12,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      AppProgressRing(
+                        value: 0.72,
+                        caption: 'Encode',
+                        semanticsIdentifier: 'showcase-progress-ring',
+                      ),
+                      AppProgressRing(
+                        caption: 'Indexing',
+                        tone: AppProgressRingTone.success,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  AppConnectionBanner(
+                    status: AppConnectionStatus.reconnecting,
+                    detail: 'Live tail paused while the socket recovers.',
+                    onRetry: () {},
+                    semanticsIdentifier: 'showcase-connection-banner',
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -606,7 +647,8 @@ class _ControlsDataShowcaseSectionState
                       ),
                       AppAccordionItem(
                         title: 'Accessibility & keyboard navigation',
-                        subtitle: 'True :focus-visible ring via ZylvaniFocusVisibility',
+                        subtitle:
+                            'True :focus-visible ring via ZylvaniFocusVisibility',
                         body: Text(
                           'Press Tab or Arrow keys to reveal the crisp 2px focus ring; pointer clicks automatically suppress focus outlines.',
                           style: type.body.copyWith(color: colors.textMuted),
@@ -730,10 +772,8 @@ class _ControlsDataShowcaseSectionState
                     title: 'Could not load deployments',
                     body:
                         'The control plane timed out after 10 seconds. Try again or check status.',
-                    onRetry: () => showZylvaniToast(
-                      context,
-                      message: 'Retrying request…',
-                    ),
+                    onRetry: () =>
+                        showZylvaniToast(context, message: 'Retrying request…'),
                   ),
                 );
 

@@ -8,14 +8,12 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/zylvani_interactive_surface.dart';
 import 'chart_hover_overlay.dart';
+import 'app_chart_state.dart';
 
 /// Single category item for [AppBarChart] (supports one or more grouped values).
 @immutable
 class AppBarChartDatum {
-  const AppBarChartDatum({
-    required this.label,
-    required this.values,
-  });
+  const AppBarChartDatum({required this.label, required this.values});
 
   final String label;
   final List<double> values;
@@ -32,6 +30,11 @@ class AppBarChart extends StatefulWidget {
     this.height = 220,
     this.valueFormatter,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<AppBarChartDatum> data;
@@ -39,6 +42,23 @@ class AppBarChart extends StatefulWidget {
   final double height;
   final String Function(double value)? valueFormatter;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppBarChart> createState() => _AppBarChartState();
@@ -112,6 +132,18 @@ class _AppBarChartState extends State<AppBarChart> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.data.isEmpty,
+      height: widget.height,
+      emptyTitle: widget.emptyTitle ?? 'No categories',
+      emptyBody: widget.emptyBody ?? 'Add a series to plot this bar chart.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -121,15 +153,13 @@ class _AppBarChartState extends State<AppBarChart> {
         _hoveredIndex == null &&
         _keyboardIndex != null &&
         _keyboardIndex! < widget.data.length;
-    final activeIndex = _hoveredIndex ?? (keyboardActive ? _keyboardIndex : null);
+    final activeIndex =
+        _hoveredIndex ?? (keyboardActive ? _keyboardIndex : null);
     final hovered = activeIndex != null && activeIndex < widget.data.length
         ? widget.data[activeIndex]
         : null;
     final readoutAnchor = keyboardActive && _chartWidth > 0
-        ? Offset(
-            (activeIndex! + 0.5) * _chartWidth / widget.data.length,
-            0,
-          )
+        ? Offset((activeIndex! + 0.5) * _chartWidth / widget.data.length, 0)
         : (hovered != null ? _hoverPosition : null);
 
     return ZylvaniTestSemantics(
@@ -187,36 +217,40 @@ class _AppBarChartState extends State<AppBarChart> {
                       }),
                       onKeyEvent: _handleKey,
                       child: ChartHoverOverlay(
-                      anchor: readoutAnchor,
-                      tooltip: hovered == null
-                          ? null
-                          : ChartTooltipBubble(
-                              title: hovered.label,
-                              rows: [
-                                for (int i = 0; i < hovered.values.length; i++)
-                                  ChartTooltipRow(
-                                    label: i < widget.seriesLabels.length
-                                        ? widget.seriesLabels[i]
-                                        : 'Value',
-                                    value: _format(hovered.values[i]),
-                                    color: palette[i % palette.length],
-                                  ),
-                              ],
+                        anchor: readoutAnchor,
+                        tooltip: hovered == null
+                            ? null
+                            : ChartTooltipBubble(
+                                title: hovered.label,
+                                rows: [
+                                  for (
+                                    int i = 0;
+                                    i < hovered.values.length;
+                                    i++
+                                  )
+                                    ChartTooltipRow(
+                                      label: i < widget.seriesLabels.length
+                                          ? widget.seriesLabels[i]
+                                          : 'Value',
+                                      value: _format(hovered.values[i]),
+                                      color: palette[i % palette.length],
+                                    ),
+                                ],
+                              ),
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            size: Size(constraints.maxWidth, widget.height),
+                            painter: _BarChartPainter(
+                              data: widget.data,
+                              palette: palette,
+                              gridColor: colors.borderSubtle,
+                              hoverBgColor: colors.hoverOverlay,
+                              hoveredIndex: activeIndex,
                             ),
-                      child: RepaintBoundary(
-                      child: CustomPaint(
-                        size: Size(constraints.maxWidth, widget.height),
-                        painter: _BarChartPainter(
-                          data: widget.data,
-                          palette: palette,
-                          gridColor: colors.borderSubtle,
-                          hoverBgColor: colors.hoverOverlay,
-                          hoveredIndex: activeIndex,
+                          ),
                         ),
                       ),
                     ),
-                    ),
-                      ),
                   ),
                 );
               },
@@ -234,8 +268,9 @@ class _AppBarChartState extends State<AppBarChart> {
                     overflow: TextOverflow.ellipsis,
                     style: type.caption.copyWith(
                       color: activeIndex == i ? colors.text : colors.textMuted,
-                      fontWeight:
-                          activeIndex == i ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: activeIndex == i
+                          ? FontWeight.w600
+                          : FontWeight.w400,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -342,11 +377,7 @@ class _BarChartPainter extends CustomPainter {
 /// Series definition for [AppAreaChart].
 @immutable
 class AppAreaSeries {
-  const AppAreaSeries({
-    required this.name,
-    required this.values,
-    this.color,
-  });
+  const AppAreaSeries({required this.name, required this.values, this.color});
 
   final String name;
   final List<double> values;
@@ -364,6 +395,11 @@ class AppAreaChart extends StatefulWidget {
     this.height = 220,
     this.valueFormatter,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<AppAreaSeries> series;
@@ -371,6 +407,23 @@ class AppAreaChart extends StatefulWidget {
   final double height;
   final String Function(double value)? valueFormatter;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppAreaChart> createState() => _AppAreaChartState();
@@ -438,6 +491,18 @@ class _AppAreaChartState extends State<AppAreaChart> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.series.isEmpty || widget.labels.isEmpty,
+      height: widget.height,
+      emptyTitle: widget.emptyTitle ?? 'No series',
+      emptyBody: widget.emptyBody ?? 'Add a series to plot this area chart.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -513,53 +578,53 @@ class _AppAreaChartState extends State<AppAreaChart> {
                       }),
                       onKeyEvent: _handleKey,
                       child: ChartHoverOverlay(
-                      anchor: keyboardActive && _chartWidth > 0
-                          ? Offset(
-                              widget.labels.length == 1
-                                  ? _chartWidth / 2
-                                  : activeScrub! *
-                                        _chartWidth /
-                                        (widget.labels.length - 1),
-                              0,
-                            )
-                          : (activeScrub != null &&
-                                  activeScrub < widget.labels.length
-                              ? _scrubPosition
-                              : null),
-                      tooltip:
-                          activeScrub == null ||
-                                  activeScrub >= widget.labels.length
-                              ? null
-                              : ChartTooltipBubble(
-                                  title: widget.labels[activeScrub],
-                                  rows: [
-                                    for (final e in resolvedSeries)
-                                      ChartTooltipRow(
-                                        label: e.series.name,
-                                        value: _format(
-                                          activeScrub < e.series.values.length
-                                              ? e.series.values[activeScrub]
-                                              : 0.0,
-                                        ),
-                                        color: e.color,
+                        anchor: keyboardActive && _chartWidth > 0
+                            ? Offset(
+                                widget.labels.length == 1
+                                    ? _chartWidth / 2
+                                    : activeScrub! *
+                                          _chartWidth /
+                                          (widget.labels.length - 1),
+                                0,
+                              )
+                            : (activeScrub != null &&
+                                      activeScrub < widget.labels.length
+                                  ? _scrubPosition
+                                  : null),
+                        tooltip:
+                            activeScrub == null ||
+                                activeScrub >= widget.labels.length
+                            ? null
+                            : ChartTooltipBubble(
+                                title: widget.labels[activeScrub],
+                                rows: [
+                                  for (final e in resolvedSeries)
+                                    ChartTooltipRow(
+                                      label: e.series.name,
+                                      value: _format(
+                                        activeScrub < e.series.values.length
+                                            ? e.series.values[activeScrub]
+                                            : 0.0,
                                       ),
-                                  ],
-                                ),
-                      child: RepaintBoundary(
-                      child: CustomPaint(
-                        size: Size(constraints.maxWidth, widget.height),
-                        painter: _AreaChartPainter(
-                          series: resolvedSeries,
-                          pointCount: widget.labels.length,
-                          gridColor: colors.borderSubtle,
-                          guideColor: colors.borderStrong,
-                          surfaceColor: colors.surface,
-                          scrubIndex: activeScrub,
+                                      color: e.color,
+                                    ),
+                                ],
+                              ),
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            size: Size(constraints.maxWidth, widget.height),
+                            painter: _AreaChartPainter(
+                              series: resolvedSeries,
+                              pointCount: widget.labels.length,
+                              gridColor: colors.borderSubtle,
+                              guideColor: colors.borderStrong,
+                              surfaceColor: colors.surface,
+                              scrubIndex: activeScrub,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                    ),
-                      ),
                   ),
                 );
               },
@@ -572,28 +637,33 @@ class _AppAreaChartState extends State<AppAreaChart> {
               // never collide; the first and last labels always stay.
               final count = widget.labels.length;
               final scale = MediaQuery.textScalerOf(context).scale(1);
-              final perLabel = count == 0 ? 1.0 : labelConstraints.maxWidth / count;
+              final perLabel = count == 0
+                  ? 1.0
+                  : labelConstraints.maxWidth / count;
               final step = perLabel <= 0
                   ? 1
                   : math.max(1, (56 * scale / perLabel).ceil());
               return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (int i = 0; i < widget.labels.length; i++)
-                Flexible(
-                  child: Text(
-                    _showAxisLabel(i, count, step) ? widget.labels[i] : '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.caption.copyWith(
-                      color: activeScrub == i ? colors.text : colors.textMuted,
-                      fontWeight:
-                          activeScrub == i ? FontWeight.w600 : FontWeight.w400,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (int i = 0; i < widget.labels.length; i++)
+                    Flexible(
+                      child: Text(
+                        _showAxisLabel(i, count, step) ? widget.labels[i] : '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.caption.copyWith(
+                          color: activeScrub == i
+                              ? colors.text
+                              : colors.textMuted,
+                          fontWeight: activeScrub == i
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-            ],
+                ],
               );
             },
           ),
@@ -622,7 +692,10 @@ class _AreaChartPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (series.isEmpty || pointCount == 0 || size.width <= 0 || size.height <= 0) {
+    if (series.isEmpty ||
+        pointCount == 0 ||
+        size.width <= 0 ||
+        size.height <= 0) {
       return;
     }
 
@@ -652,7 +725,8 @@ class _AreaChartPainter extends CustomPainter {
       final points = <Offset>[];
       for (int i = 0; i < values.length; i++) {
         final x = i * stepX;
-        final y = topPad + usableH * (1 - (values[i].clamp(0.0, maxVal) / maxVal));
+        final y =
+            topPad + usableH * (1 - (values[i].clamp(0.0, maxVal) / maxVal));
         points.add(Offset(x, y));
       }
 
@@ -704,17 +778,10 @@ class _AreaChartPainter extends CustomPainter {
         final vals = entry.series.values;
         if (scrubIndex! >= vals.length) continue;
         final y =
-            topPad + usableH * (1 - (vals[scrubIndex!].clamp(0.0, maxVal) / maxVal));
-        canvas.drawCircle(
-          Offset(x, y),
-          5,
-          Paint()..color = entry.color,
-        );
-        canvas.drawCircle(
-          Offset(x, y),
-          2.2,
-          Paint()..color = surfaceColor,
-        );
+            topPad +
+            usableH * (1 - (vals[scrubIndex!].clamp(0.0, maxVal) / maxVal));
+        canvas.drawCircle(Offset(x, y), 5, Paint()..color = entry.color);
+        canvas.drawCircle(Offset(x, y), 2.2, Paint()..color = surfaceColor);
       }
     }
   }
@@ -731,11 +798,7 @@ class _AreaChartPainter extends CustomPainter {
 /// Slice model for [AppDonutChart].
 @immutable
 class AppDonutSlice {
-  const AppDonutSlice({
-    required this.label,
-    required this.value,
-    this.color,
-  });
+  const AppDonutSlice({required this.label, required this.value, this.color});
 
   final String label;
   final double value;
@@ -753,6 +816,11 @@ class AppDonutChart extends StatefulWidget {
     this.strokeWidth = 22,
     this.valueFormatter,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<AppDonutSlice> slices;
@@ -761,6 +829,23 @@ class AppDonutChart extends StatefulWidget {
   final double strokeWidth;
   final String Function(double value)? valueFormatter;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppDonutChart> createState() => _AppDonutChartState();
@@ -838,6 +923,20 @@ class _AppDonutChartState extends State<AppDonutChart> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty:
+          widget.slices.isEmpty ||
+          widget.slices.fold<double>(0, (s, e) => s + e.value) <= 0,
+      height: widget.size,
+      emptyTitle: widget.emptyTitle ?? 'No slices',
+      emptyBody: widget.emptyBody ?? 'Add a slice to plot this donut chart.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -852,10 +951,11 @@ class _AppDonutChartState extends State<AppDonutChart> {
     final total = widget.slices.fold<double>(0, (sum, s) => sum + s.value);
     final activeSlice =
         _activeIndex != null && _activeIndex! < widget.slices.length
-            ? widget.slices[_activeIndex!]
-            : null;
-    final centerValue =
-        activeSlice != null ? _format(activeSlice.value) : _format(total);
+        ? widget.slices[_activeIndex!]
+        : null;
+    final centerValue = activeSlice != null
+        ? _format(activeSlice.value)
+        : _format(total);
     final centerCaption = activeSlice?.label ?? widget.centerLabel;
 
     final resolvedSlices = [
@@ -894,48 +994,50 @@ class _AppDonutChartState extends State<AppDonutChart> {
                   }),
                   onKeyEvent: _handleKey,
                   child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    RepaintBoundary(
-                      child: CustomPaint(
-                        size: Size.square(widget.size),
-                        painter: _DonutChartPainter(
-                          slices: resolvedSlices,
-                          total: total,
-                          strokeWidth: widget.strokeWidth,
-                          trackColor: colors.borderSubtle,
-                          activeIndex: _activeIndex,
+                    alignment: Alignment.center,
+                    children: [
+                      RepaintBoundary(
+                        child: CustomPaint(
+                          size: Size.square(widget.size),
+                          painter: _DonutChartPainter(
+                            slices: resolvedSlices,
+                            total: total,
+                            strokeWidth: widget.strokeWidth,
+                            trackColor: colors.borderSubtle,
+                            activeIndex: _activeIndex,
+                          ),
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.all(widget.strokeWidth + 8),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            centerValue,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: type.heading.copyWith(
-                              color: colors.text,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                      Padding(
+                        padding: EdgeInsets.all(widget.strokeWidth + 8),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              centerValue,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.heading.copyWith(
+                                color: colors.text,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
-                          ),
-                          Text(
-                            centerCaption,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: type.caption.copyWith(
-                              color: colors.textMuted,
+                            Text(
+                              centerCaption,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.caption.copyWith(
+                                color: colors.textMuted,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
                   ),
+                ),
               ),
             ),
           ),
@@ -949,8 +1051,9 @@ class _AppDonutChartState extends State<AppDonutChart> {
                   if (i > 0) const SizedBox(height: 6),
                   () {
                     final entry = resolvedSlices[i];
-                    final pct =
-                        total > 0 ? (entry.slice.value / total * 100) : 0.0;
+                    final pct = total > 0
+                        ? (entry.slice.value / total * 100)
+                        : 0.0;
                     final isActive = _activeIndex == i;
                     return ZylvaniInteractiveSurface(
                       semanticsIdentifier: 'donut-legend-$i',
@@ -966,8 +1069,9 @@ class _AppDonutChartState extends State<AppDonutChart> {
                       borderRadius: BorderRadius.circular(
                         ZylvaniPrimitiveRadius.sm,
                       ),
-                      restingColor:
-                          isActive ? colors.hoverOverlay : Colors.transparent,
+                      restingColor: isActive
+                          ? colors.hoverOverlay
+                          : Colors.transparent,
                       selectedColor: colors.hoverOverlay,
                       hoverColor: colors.hoverOverlay,
                       restingBorderColor: Colors.transparent,
@@ -1086,10 +1190,7 @@ class _DonutChartPainter extends CustomPainter {
 }
 
 class _LegendItem extends StatelessWidget {
-  const _LegendItem({
-    required this.color,
-    required this.label,
-  });
+  const _LegendItem({required this.color, required this.label});
 
   final Color color;
   final String label;
@@ -1101,25 +1202,25 @@ class _LegendItem extends StatelessWidget {
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
       child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(3),
+            ),
           ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: theme.typography.caption.copyWith(
-            color: theme.colors.textMuted,
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: theme.typography.caption.copyWith(
+              color: theme.colors.textMuted,
+            ),
           ),
-        ),
-      ],
-    ),
+        ],
+      ),
     );
   }
 }

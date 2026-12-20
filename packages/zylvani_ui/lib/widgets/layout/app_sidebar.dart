@@ -7,11 +7,11 @@ import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
 import '../../theme/extensions/zylvani_typography.dart';
-import '../../theme/tokens/motion.dart';
 import '../buttons/app_icon_button.dart';
 import '../data/count_badge.dart';
 import '../typography/app_text.dart';
 import '../overlays/app_tooltip.dart';
+import '../../theme/zylvani_tokens.dart';
 
 /// Navigation item for [AppSidebar].
 class AppSidebarItem {
@@ -136,18 +136,12 @@ class _AppSidebarState extends State<AppSidebar> {
             width: double.infinity,
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                ?footer,
-                ?collapse,
-              ],
+              children: [?footer, ?collapse],
             ),
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ?footer,
-              ?collapse,
-            ],
+            children: [?footer, ?collapse],
           );
 
     return DecoratedBox(
@@ -174,8 +168,8 @@ class _AppSidebarState extends State<AppSidebar> {
       role: SemanticsRole.navigation,
       label: 'Sidebar navigation',
       child: AnimatedContainer(
-        duration: ZylvaniMotionTokens.normal,
-        curve: ZylvaniMotionTokens.easeInOut,
+        duration: context.tMotion.base,
+        curve: context.tMotion.standard,
         width: width,
         child: Container(
           decoration: BoxDecoration(
@@ -279,8 +273,8 @@ class _SidebarRow extends StatelessWidget {
         onTap: onTap,
         borderRadius: radii.smAll,
         child: AnimatedContainer(
-          duration: ZylvaniMotionTokens.fast,
-          curve: ZylvaniMotionTokens.easeOut,
+          duration: context.tMotion.fast,
+          curve: context.tMotion.enter,
           decoration: BoxDecoration(borderRadius: radii.smAll),
           padding: EdgeInsets.only(
             left: spacing.s3 + indent,

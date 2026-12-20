@@ -10,6 +10,7 @@ import '../buttons/zylvani_interactive_surface.dart';
 import '../dataviz/chart_hover_overlay.dart';
 import 'lttb_downsample.dart';
 import 'time_domain_controller.dart';
+import '../dataviz/app_chart_state.dart';
 
 /// Series definition for [AppHistogram] stacked or grouped buckets.
 @immutable
@@ -47,25 +48,22 @@ class ZylvaniHistogramBucket {
     isUtc: start.isUtc,
   );
 
-  double get total => values.values.fold<double>(0.0, (a, b) => a + math.max(0.0, b));
+  double get total =>
+      values.values.fold<double>(0.0, (a, b) => a + math.max(0.0, b));
 }
 
 /// Reusable brush-range selection descriptor emitted by [AppBrushRange] and
 /// [AppHistogram].
 @immutable
 class AppBrushRange {
-  const AppBrushRange({
-    required this.start,
-    required this.end,
-  });
+  const AppBrushRange({required this.start, required this.end});
 
   final DateTime start;
   final DateTime end;
 
-  DateTimeRange toDateTimeRange() =>
-      end.isBefore(start)
-          ? DateTimeRange(start: end, end: start)
-          : DateTimeRange(start: start, end: end);
+  DateTimeRange toDateTimeRange() => end.isBefore(start)
+      ? DateTimeRange(start: end, end: start)
+      : DateTimeRange(start: start, end: end);
 }
 
 /// High-density stacked or grouped telemetry histogram with single-pass
@@ -86,6 +84,11 @@ class AppHistogram extends StatefulWidget {
     this.onBrushCommitted,
     this.zoomOnBrush = true,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<ZylvaniHistogramBucket> buckets;
@@ -99,6 +102,23 @@ class AppHistogram extends StatefulWidget {
   final ValueChanged<AppBrushRange>? onBrushCommitted;
   final bool zoomOnBrush;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppHistogram> createState() => _AppHistogramState();
@@ -157,7 +177,9 @@ class _AppHistogramState extends State<AppHistogram> {
 
   @override
   void dispose() {
-    (widget.controller ?? _internalController)?.removeListener(_onDomainChanged);
+    (widget.controller ?? _internalController)?.removeListener(
+      _onDomainChanged,
+    );
     _internalController?.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -171,7 +193,8 @@ class _AppHistogramState extends State<AppHistogram> {
     final visible = _domain.visibleDomain;
     return widget.buckets
         .where(
-          (b) => !b.end.isBefore(visible.start) && !b.start.isAfter(visible.end),
+          (b) =>
+              !b.end.isBefore(visible.start) && !b.start.isAfter(visible.end),
         )
         .toList(growable: false);
   }
@@ -185,13 +208,13 @@ class _AppHistogramState extends State<AppHistogram> {
     }
     // Nearest bucket fallback.
     ZylvaniHistogramBucket best = visible.first;
-    var bestDiff = (best.midpoint.microsecondsSinceEpoch -
-            time.microsecondsSinceEpoch)
-        .abs();
+    var bestDiff =
+        (best.midpoint.microsecondsSinceEpoch - time.microsecondsSinceEpoch)
+            .abs();
     for (final b in visible.skip(1)) {
-      final d = (b.midpoint.microsecondsSinceEpoch -
-              time.microsecondsSinceEpoch)
-          .abs();
+      final d =
+          (b.midpoint.microsecondsSinceEpoch - time.microsecondsSinceEpoch)
+              .abs();
       if (d < bestDiff) {
         bestDiff = d;
         best = b;
@@ -253,8 +276,10 @@ class _AppHistogramState extends State<AppHistogram> {
     if (event.logicalKey == LogicalKeyboardKey.arrowRight ||
         event.logicalKey == LogicalKeyboardKey.arrowLeft) {
       final delta = event.logicalKey == LogicalKeyboardKey.arrowRight ? 1 : -1;
-      final next = ((_keyboardBucketIndex ?? -1) + delta)
-          .clamp(0, visible.length - 1);
+      final next = ((_keyboardBucketIndex ?? -1) + delta).clamp(
+        0,
+        visible.length - 1,
+      );
       _keyboardBucketIndex = next;
       final bucket = visible[next];
       _domain.setHoverTime(bucket.midpoint);
@@ -314,6 +339,18 @@ class _AppHistogramState extends State<AppHistogram> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.buckets.isEmpty,
+      height: widget.height,
+      emptyTitle: widget.emptyTitle ?? 'No events',
+      emptyBody: widget.emptyBody ?? 'No histogram buckets in this window.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -418,10 +455,10 @@ class _AppHistogramState extends State<AppHistogram> {
                         behavior: HitTestBehavior.opaque,
                         onTap: () => _focusNode.requestFocus(),
                         onDoubleTap: _domain.resetZoom,
-                        onHorizontalDragStart:
-                            (d) => _handleDragStart(d, chartWidth),
-                        onHorizontalDragUpdate:
-                            (d) => _handleDragUpdate(d, chartWidth),
+                        onHorizontalDragStart: (d) =>
+                            _handleDragStart(d, chartWidth),
+                        onHorizontalDragUpdate: (d) =>
+                            _handleDragUpdate(d, chartWidth),
                         onHorizontalDragEnd: _handleDragEnd,
                         child: ChartHoverOverlay(
                           anchor: hovered == null
@@ -447,29 +484,27 @@ class _AppHistogramState extends State<AppHistogram> {
                                     if (widget.series.length > 1)
                                       ChartTooltipRow(
                                         label: 'Total',
-                                        value: hovered.total
-                                            .round()
-                                            .toString(),
+                                        value: hovered.total.round().toString(),
                                       ),
                                   ],
                                 ),
                           child: RepaintBoundary(
-                          child: CustomPaint(
-                            size: Size(chartWidth, widget.height),
-                            painter: _AppHistogramPainter(
-                              buckets: visible,
-                              series: widget.series,
-                              seriesColors: seriesColors,
-                              visibleDomain: _domain.visibleDomain,
-                              hoverTime: _domain.hoverTime,
-                              brushSelection: _domain.brushSelection,
-                              annotations: widget.annotations,
-                              stacked: widget.stacked,
-                              colors: colors,
-                              resolveTone: _resolveTone,
+                            child: CustomPaint(
+                              size: Size(chartWidth, widget.height),
+                              painter: _AppHistogramPainter(
+                                buckets: visible,
+                                series: widget.series,
+                                seriesColors: seriesColors,
+                                visibleDomain: _domain.visibleDomain,
+                                hoverTime: _domain.hoverTime,
+                                brushSelection: _domain.brushSelection,
+                                annotations: widget.annotations,
+                                stacked: widget.stacked,
+                                colors: colors,
+                                resolveTone: _resolveTone,
+                              ),
                             ),
                           ),
-                        ),
                         ),
                       ),
                     );
@@ -482,24 +517,24 @@ class _AppHistogramState extends State<AppHistogram> {
                 children: [
                   Flexible(
                     child: Text(
-                    _formatClock(_domain.visibleDomain.start),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.mono.copyWith(
-                      fontSize: 10,
-                      color: colors.textSubtle,
-                    ),
+                      _formatClock(_domain.visibleDomain.start),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.mono.copyWith(
+                        fontSize: 10,
+                        color: colors.textSubtle,
+                      ),
                     ),
                   ),
                   Flexible(
                     child: Text(
-                    _formatClock(_domain.visibleDomain.end),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.mono.copyWith(
-                      fontSize: 10,
-                      color: colors.textSubtle,
-                    ),
+                      _formatClock(_domain.visibleDomain.end),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.mono.copyWith(
+                        fontSize: 10,
+                        color: colors.textSubtle,
+                      ),
                     ),
                   ),
                 ],

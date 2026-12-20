@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/zylvani_tokens.dart';
+import '../feedback/app_error_state.dart';
+import '../feedback/app_skeleton.dart';
 
 /// One dashboard widget: header 44, padding 16, independent loading and
 /// error, stale badge, and edit mode (dashed border, grip, resize corner).
@@ -34,39 +36,22 @@ class WidgetFrame extends StatelessWidget {
     final t = context.tText;
     Widget body;
     if (loading) {
-      body = Column(
+      body = const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final f in const [0.4, 0.9, 0.7])
-            FractionallySizedBox(
-              widthFactor: f,
-              child: Container(
-                height: 12,
-                margin: const EdgeInsets.only(bottom: 10),
-                decoration: BoxDecoration(
-                  color: c.skeletonBase,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-            ),
+          AppSkeleton.line(width: 120),
+          SizedBox(height: 10),
+          AppSkeleton.line(),
+          SizedBox(height: 10),
+          AppSkeleton.line(width: 180),
         ],
       );
     } else if (error != null) {
-      body = Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline, color: c.dangerFg, size: 20),
-            const SizedBox(height: 6),
-            Text(
-              error!,
-              textAlign: TextAlign.center,
-              style: t.body.copyWith(color: c.fgMuted),
-            ),
-            if (onRetry != null)
-              TextButton(onPressed: onRetry, child: const Text('Retry')),
-          ],
-        ),
+      body = AppErrorState(
+        title: 'Could not load widget',
+        body: error!,
+        onRetry: onRetry,
+        compact: true,
       );
     } else {
       body = child;
@@ -140,22 +125,24 @@ class WidgetFrame extends StatelessWidget {
       ),
     );
     if (!editing) return frame;
-    return RepaintBoundary(child: CustomPaint(
-      foregroundPainter: _DashedBorder(
-        color: c.borderStrong,
-        radius: context.tRadii.md,
+    return RepaintBoundary(
+      child: CustomPaint(
+        foregroundPainter: _DashedBorder(
+          color: c.borderStrong,
+          radius: context.tRadii.md,
+        ),
+        child: Stack(
+          children: [
+            frame,
+            Positioned(
+              right: 2,
+              bottom: 2,
+              child: Icon(Icons.south_east, size: 14, color: c.fgSubtle),
+            ),
+          ],
+        ),
       ),
-      child: Stack(
-        children: [
-          frame,
-          Positioned(
-            right: 2,
-            bottom: 2,
-            child: Icon(Icons.south_east, size: 14, color: c.fgSubtle),
-          ),
-        ],
-      ),
-    ));
+    );
   }
 }
 

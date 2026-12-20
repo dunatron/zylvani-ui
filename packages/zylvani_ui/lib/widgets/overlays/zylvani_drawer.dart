@@ -9,6 +9,8 @@ import '../../theme/tokens/breakpoints.dart';
 import '../buttons/app_icon_button.dart';
 import '../feedback/zylvani_focus_return.dart';
 import '../feedback/zylvani_overlay_lifecycle.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
+import '../../theme/zylvani_tokens.dart';
 
 /// Which edge a [ZylvaniDrawer] slides in from on desktop/tablet widths.
 enum ZylvaniDrawerSide { right, left }
@@ -37,7 +39,7 @@ Future<T?> showZylvaniDrawer<T>({
   final opener = FocusManager.instance.primaryFocus;
   final zylvaniTheme = ZylvaniTheme.of(context);
   final drawerTheme = zylvaniTheme.drawer;
-  final reducedMotion = MediaQuery.disableAnimationsOf(context);
+  final reducedMotion = zylvaniReduceMotionOf(context);
 
   final future = showGeneralDialog<T>(
     context: context,
@@ -45,8 +47,9 @@ Future<T?> showZylvaniDrawer<T>({
     barrierDismissible: barrierDismissible,
     barrierLabel: semanticLabel ?? title,
     barrierColor: drawerTheme.scrimColor,
-    transitionDuration:
-        reducedMotion ? Duration.zero : zylvaniTheme.motion.moderate,
+    transitionDuration: reducedMotion
+        ? Duration.zero
+        : zylvaniTheme.motion.moderate,
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       return ZylvaniTheme(
         data: zylvaniTheme,
@@ -71,16 +74,17 @@ Future<T?> showZylvaniDrawer<T>({
       if (reducedMotion) return child;
       final curved = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
+        curve: context.tMotion.enter,
+        reverseCurve: context.tMotion.exit,
       );
       final compact =
-          MediaQuery.sizeOf(dialogContext).width < ZylvaniBreakpoints.compactMax;
+          MediaQuery.sizeOf(dialogContext).width <
+          ZylvaniBreakpoints.compactMax;
       final beginOffset = compact
           ? const Offset(0, 0.06)
           : (side == ZylvaniDrawerSide.right
-              ? const Offset(1, 0)
-              : const Offset(-1, 0));
+                ? const Offset(1, 0)
+                : const Offset(-1, 0));
 
       return SlideTransition(
         position: Tween<Offset>(
@@ -161,8 +165,8 @@ class ZylvaniDrawer extends StatelessWidget {
         final alignment = compact
             ? Alignment.center
             : (side == ZylvaniDrawerSide.right
-                ? Alignment.centerRight
-                : Alignment.centerLeft);
+                  ? Alignment.centerRight
+                  : Alignment.centerLeft);
 
         final border = compact
             ? null
@@ -271,8 +275,8 @@ class ZylvaniDrawer extends StatelessWidget {
                                     AppIconButton(
                                       semanticsIdentifier:
                                           semanticsIdentifier != null
-                                              ? '$semanticsIdentifier-close'
-                                              : 'zylvani-drawer-close',
+                                          ? '$semanticsIdentifier-close'
+                                          : 'zylvani-drawer-close',
                                       icon: AppIcons.close,
                                       tooltip: 'Close (Esc)',
                                       onPressed: () => _handleClose(context),

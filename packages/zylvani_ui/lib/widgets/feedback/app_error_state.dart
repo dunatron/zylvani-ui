@@ -12,6 +12,7 @@ import '../buttons/app_button_variant.dart';
 import '../buttons/zylvani_interactive_surface.dart';
 import '../layout/v_gap.dart';
 import '../typography/app_text.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Canonical Warm Obsidian error state surface with danger icon badge,
 /// headline, description, Retry CTA, optional ghost action, and expandable
@@ -74,9 +75,8 @@ class _AppErrorStateState extends State<AppErrorState> {
     final colors = context.zylvaniColors;
     final spacing = context.zylvaniSpacing;
     final theme = ZylvaniTheme.of(context);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reduceMotion = zylvaniReduceMotionOf(context);
+    final duration = reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
     final width = MediaQuery.sizeOf(context).width;
     final desktop = width >= ZylvaniBreakpoints.navigationPhoneMax;
     final actionHeight = widget.compact
@@ -177,16 +177,16 @@ class _AppErrorStateState extends State<AppErrorState> {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Text(
-                    _showDetails
-                        ? 'Hide technical details'
-                        : 'Technical details',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.caption.copyWith(
-                      color: theme.colors.textMuted,
-                      fontWeight: FontWeight.w500,
+                      _showDetails
+                          ? 'Hide technical details'
+                          : 'Technical details',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.caption.copyWith(
+                        color: theme.colors.textMuted,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
                   ),
                 ],
               ),

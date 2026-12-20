@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Option item for [AppRadioList].
 class AppRadioOption<T> {
@@ -194,7 +195,7 @@ class _RadioRowState<T> extends State<_RadioRow<T>> {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final reducedMotion = zylvaniReduceMotionOf(context);
     final duration = reducedMotion
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
@@ -205,8 +206,8 @@ class _RadioRowState<T> extends State<_RadioRow<T>> {
     final bg = widget.selected
         ? selectedBg
         : _hovered && widget.enabled
-            ? hoverBg
-            : Colors.transparent;
+        ? hoverBg
+        : Colors.transparent;
 
     return Semantics(
       inMutuallyExclusiveGroup: true,
@@ -291,10 +292,10 @@ class _RadioRowState<T> extends State<_RadioRow<T>> {
                               color: !widget.enabled
                                   ? colors.borderSubtle
                                   : widget.selected
-                                      ? colors.accent
-                                      : (_hovered
-                                            ? colors.borderStrong
-                                            : colors.border),
+                                  ? colors.accent
+                                  : (_hovered
+                                        ? colors.borderStrong
+                                        : colors.border),
                               width: 1.5,
                             ),
                           ),

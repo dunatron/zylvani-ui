@@ -5,13 +5,14 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import 'keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Reusable interactive surface primitive that unifies hover, press,
 /// keyboard focus-visible, selected, and disabled states with smooth
 /// token-driven transitions and zero Material inkwell floods.
 ///
 /// Designed for interactive cards, list rows, filter pills, nav items,
-/// and clickable tiles. Respects [MediaQuery.disableAnimationsOf].
+/// and clickable tiles. Respects [zylvaniReduceMotionOf].
 class ZylvaniInteractiveSurface extends StatefulWidget {
   const ZylvaniInteractiveSurface({
     super.key,
@@ -144,7 +145,7 @@ class _ZylvaniInteractiveSurfaceState extends State<ZylvaniInteractiveSurface> {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final radii = theme.radii;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final reducedMotion = zylvaniReduceMotionOf(context);
     final forced = widget.forcedStates ?? const <WidgetState>{};
 
     final enabled = _isEnabled;

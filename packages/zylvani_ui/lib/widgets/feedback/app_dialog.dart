@@ -16,6 +16,8 @@ import '../layout/zylvani_layout.dart';
 import '../typography/app_text.dart';
 import 'zylvani_focus_return.dart';
 import 'zylvani_overlay_lifecycle.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
+import '../../theme/zylvani_tokens.dart';
 
 Future<T?> _showAnimatedZylvaniDialog<T>({
   required BuildContext context,
@@ -24,7 +26,7 @@ Future<T?> _showAnimatedZylvaniDialog<T>({
   required WidgetBuilder builder,
 }) {
   final zTheme = ZylvaniTheme.of(context);
-  final reducedMotion = MediaQuery.disableAnimationsOf(context);
+  final reducedMotion = zylvaniReduceMotionOf(context);
   final duration = reducedMotion ? Duration.zero : zTheme.motion.moderate;
 
   return showGeneralDialog<T>(
@@ -47,8 +49,8 @@ Future<T?> _showAnimatedZylvaniDialog<T>({
       if (reducedMotion) return child;
       final curved = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
+        curve: context.tMotion.enter,
+        reverseCurve: context.tMotion.exit,
       );
       return FadeTransition(
         opacity: curved,
@@ -299,7 +301,10 @@ class AppDialog extends StatelessWidget {
           borderRadius: radii.lgAll,
           border: isDark
               ? Border(
-                  top: BorderSide(color: zTheme.elevation.topHighlight, width: 1),
+                  top: BorderSide(
+                    color: zTheme.elevation.topHighlight,
+                    width: 1,
+                  ),
                 )
               : null,
         ),

@@ -16,6 +16,7 @@ export 'relative_time.dart';
 export 'usage_meter.dart';
 export 'app_pagination.dart';
 export 'app_progress_bar.dart';
+export 'app_progress_ring.dart';
 export 'app_key_value_list.dart';
 export 'app_code_block.dart';
 export 'app_copy_chip.dart';

@@ -7,6 +7,7 @@ import '../../src/theme/zylvani_theme_data.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// One selectable option in an [AppCombobox].
 @immutable
@@ -95,7 +96,9 @@ class _AppComboboxState<T> extends State<AppCombobox<T>> {
   final LayerLink _layerLink = LayerLink();
   final OverlayPortalController _portalController = OverlayPortalController();
   final GlobalKey _triggerKey = GlobalKey();
-  final FocusNode _triggerFocusNode = FocusNode(debugLabel: 'AppComboboxTrigger');
+  final FocusNode _triggerFocusNode = FocusNode(
+    debugLabel: 'AppComboboxTrigger',
+  );
   final FocusNode _searchFocusNode = FocusNode(debugLabel: 'AppComboboxSearch');
   final TextEditingController _searchController = TextEditingController();
 
@@ -275,9 +278,8 @@ class _AppComboboxState<T> extends State<AppCombobox<T>> {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reduceMotion = zylvaniReduceMotionOf(context);
+    final duration = reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
 
     final selectedItems = widget.multiSelect
         ? [
@@ -314,11 +316,8 @@ class _AppComboboxState<T> extends State<AppCombobox<T>> {
           ],
           OverlayPortal(
             controller: _portalController,
-            overlayChildBuilder: (overlayContext) => _buildPopover(
-              overlayContext,
-              theme: theme,
-              duration: duration,
-            ),
+            overlayChildBuilder: (overlayContext) =>
+                _buildPopover(overlayContext, theme: theme, duration: duration),
             child: CompositedTransformTarget(
               link: _layerLink,
               child: KeyedSubtree(
@@ -333,8 +332,9 @@ class _AppComboboxState<T> extends State<AppCombobox<T>> {
                   restingColor: colors.surface,
                   hoverColor: colors.raised,
                   pressedColor: colors.muted,
-                  restingBorderColor:
-                      _isOpen ? colors.borderStrong : colors.border,
+                  restingBorderColor: _isOpen
+                      ? colors.borderStrong
+                      : colors.border,
                   hoverBorderColor: colors.borderStrong,
                   pressScale: 1.0,
                   padding: const EdgeInsets.symmetric(
@@ -643,11 +643,10 @@ class _ComboboxOptionRow<T> extends StatelessWidget {
                       Text(
                         item.label,
                         style: type.body.copyWith(
-                          color: item.enabled
-                              ? colors.text
-                              : colors.textSubtle,
-                          fontWeight:
-                              isSelected ? FontWeight.w600 : FontWeight.w400,
+                          color: item.enabled ? colors.text : colors.textSubtle,
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.w400,
                         ),
                       ),
                       if (item.subtitle != null)

@@ -4,11 +4,11 @@ import '../../foundation/app_icons.dart';
 import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
 import '../../theme/extensions/zylvani_typography.dart';
-import '../../theme/tokens/motion.dart';
 import '../feedback/app_help_content.dart';
 import '../feedback/app_help_tip.dart';
 import 'zylvani_layout.dart';
 import 'v_gap.dart';
+import '../../theme/zylvani_tokens.dart';
 
 /// Labeled content block with optional trailing action.
 ///
@@ -182,21 +182,14 @@ class _SectionBody extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) ...[
-          SizedBox(width: spacing.s3),
-          trailing!,
-        ],
+        if (trailing != null) ...[SizedBox(width: spacing.s3), trailing!],
         if (onToggle != null) ...[
           SizedBox(width: spacing.s2),
           AnimatedRotation(
             turns: open ? 0.5 : 0,
-            duration: ZylvaniMotionTokens.normal,
-            curve: ZylvaniMotionTokens.easeOut,
-            child: Icon(
-              AppIcons.expandMore,
-              size: 20,
-              color: colors.fgMuted,
-            ),
+            duration: context.tMotion.base,
+            curve: context.tMotion.enter,
+            child: Icon(AppIcons.expandMore, size: 20, color: colors.fgMuted),
           ),
         ],
       ],
@@ -216,16 +209,13 @@ class _SectionBody extends StatelessWidget {
               child: InkWell(onTap: onToggle, child: header),
             ),
           AnimatedSize(
-            duration: ZylvaniMotionTokens.normal,
-            curve: ZylvaniMotionTokens.easeOut,
+            duration: context.tMotion.base,
+            curve: context.tMotion.enter,
             alignment: Alignment.topCenter,
             child: open
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      VGap.md(),
-                      child,
-                    ],
+                    children: [VGap.md(), child],
                   )
                 : const SizedBox(width: double.infinity),
           ),

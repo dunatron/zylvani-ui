@@ -3,12 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../theme/zylvani_tokens.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Temporary 2px accent left bar after focus returns to a row from a detail.
 ///
 /// Distinct from permanent selected/focus chrome and from [flashZylvaniFocus]
 /// (full-border overlay). Hold is always 2s; fade uses [ZylvaniMotion.slow]
-/// with the exit curve — reduced motion (via [MediaQuery.disableAnimationsOf]
+/// with the exit curve — reduced motion (via [zylvaniReduceMotionOf]
 /// / [BuildContext.zylvaniMotion]) shortens the fade only.
 class FocusReturnTrail extends StatefulWidget {
   const FocusReturnTrail({

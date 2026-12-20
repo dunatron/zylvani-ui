@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
+import '../../theme/zylvani_tokens.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Semantic operational state rendered by [AppStatusPill].
 enum AppStatusTone { operational, building, degraded, paused, offline }
@@ -44,7 +46,7 @@ class _AppStatusPillState extends State<AppStatusPill>
     super.initState();
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1800),
+      duration: ZylvaniMotion.standardMotion.shimmerPeriod,
     );
   }
 
@@ -61,7 +63,7 @@ class _AppStatusPillState extends State<AppStatusPill>
   }
 
   void _syncPulse() {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = zylvaniReduceMotionOf(context);
     if (_shouldPulse && !reduceMotion) {
       if (!_pulseController.isAnimating) {
         _pulseController.repeat();
@@ -92,7 +94,7 @@ class _AppStatusPillState extends State<AppStatusPill>
   Widget build(BuildContext context) {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = zylvaniReduceMotionOf(context);
 
     final (Color dotColor, Color bgColor) = switch (widget.tone) {
       AppStatusTone.operational => (colors.success, colors.successBg),
@@ -122,57 +124,57 @@ class _AppStatusPillState extends State<AppStatusPill>
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 10,
-              height: 10,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  if (_shouldPulse && !reduceMotion)
-                    AnimatedBuilder(
-                      animation: _pulseController,
-                      builder: (_, _) {
-                        final t = _pulseController.value;
-                        return Transform.scale(
-                          scale: 1.0 + t * 1.15,
-                          child: Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: dotColor.withValues(
-                                alpha: (1.0 - t) * 0.45,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 10,
+                height: 10,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (_shouldPulse && !reduceMotion)
+                      AnimatedBuilder(
+                        animation: _pulseController,
+                        builder: (_, _) {
+                          final t = _pulseController.value;
+                          return Transform.scale(
+                            scale: 1.0 + t * 1.15,
+                            child: Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: dotColor.withValues(
+                                  alpha: (1.0 - t) * 0.45,
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: dotColor,
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: dotColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 7),
-            Text(
-              text,
-              style: theme.typography.caption.copyWith(
-                color: widget.tone == AppStatusTone.paused
-                    ? colors.textMuted
-                    : dotColor,
-                fontWeight: FontWeight.w500,
+              const SizedBox(width: 7),
+              Text(
+                text,
+                style: theme.typography.caption.copyWith(
+                  color: widget.tone == AppStatusTone.paused
+                      ? colors.textMuted
+                      : dotColor,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );

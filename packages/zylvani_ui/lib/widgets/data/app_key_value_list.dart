@@ -7,6 +7,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Single key-value entry inside [AppKeyValueList].
 @immutable
@@ -135,18 +136,18 @@ class _KeyValueRowState extends State<_KeyValueRow> {
 
     final masked = widget.item.secret && !_revealed;
     final displayText = masked ? '••••••••••••' : widget.item.value;
-    final valueStyle = (widget.item.monospace || widget.item.secret
-            ? type.mono
-            : type.body)
-        .copyWith(
-          color: masked ? colors.textSubtle : colors.text,
-          fontWeight: FontWeight.w500,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        );
+    final valueStyle =
+        (widget.item.monospace || widget.item.secret ? type.mono : type.body)
+            .copyWith(
+              color: masked ? colors.textSubtle : colors.text,
+              fontWeight: FontWeight.w500,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            );
 
     return ZylvaniTestSemantics(
       identifier: widget.item.semanticsIdentifier,
-      label: '${widget.item.label}: ${masked ? 'Hidden value' : widget.item.value}',
+      label:
+          '${widget.item.label}: ${masked ? 'Hidden value' : widget.item.value}',
       container: true,
       explicitChildNodes: true,
       child: Padding(
@@ -180,31 +181,31 @@ class _KeyValueRowState extends State<_KeyValueRow> {
                         const SizedBox(width: 8),
                         Flexible(
                           child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.raised,
-                            borderRadius: BorderRadius.circular(
-                              ZylvaniPrimitiveRadius.pill,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2.5,
                             ),
-                            border: Border.all(
-                              color: isDark
-                                  ? Colors.transparent
-                                  : colors.borderSubtle,
+                            decoration: BoxDecoration(
+                              color: colors.raised,
+                              borderRadius: BorderRadius.circular(
+                                ZylvaniPrimitiveRadius.pill,
+                              ),
+                              border: Border.all(
+                                color: isDark
+                                    ? Colors.transparent
+                                    : colors.borderSubtle,
+                              ),
+                            ),
+                            child: Text(
+                              widget.item.badge!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.captionStrong.copyWith(
+                                color: colors.textMuted,
+                                fontSize: 11,
+                              ),
                             ),
                           ),
-                          child: Text(
-                            widget.item.badge!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: type.captionStrong.copyWith(
-                              color: colors.textMuted,
-                              fontSize: 11,
-                            ),
-                          ),
-                        ),
                         ),
                       ],
                     ],
@@ -217,16 +218,17 @@ class _KeyValueRowState extends State<_KeyValueRow> {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerRight,
                       child: _MiniActionPill(
-                    label: _revealed ? 'Hide' : 'Reveal',
-                    icon: _revealed
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    minWidth: 74,
-                    semanticsIdentifier: widget.item.semanticsIdentifier != null
-                        ? '${widget.item.semanticsIdentifier}-reveal'
-                        : null,
-                    onTap: () => setState(() => _revealed = !_revealed),
-                  ),
+                        label: _revealed ? 'Hide' : 'Reveal',
+                        icon: _revealed
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        minWidth: 74,
+                        semanticsIdentifier:
+                            widget.item.semanticsIdentifier != null
+                            ? '${widget.item.semanticsIdentifier}-reveal'
+                            : null,
+                        onTap: () => setState(() => _revealed = !_revealed),
+                      ),
                     ),
                   ),
                 ],
@@ -237,17 +239,18 @@ class _KeyValueRowState extends State<_KeyValueRow> {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerRight,
                       child: _MiniActionPill(
-                    label: _copied ? 'Copied' : 'Copy',
-                    icon: _copied
-                        ? Icons.check_rounded
-                        : Icons.content_copy_rounded,
-                    highlighted: _copied,
-                    minWidth: 76,
-                    semanticsIdentifier: widget.item.semanticsIdentifier != null
-                        ? '${widget.item.semanticsIdentifier}-copy'
-                        : null,
-                    onTap: _copy,
-                  ),
+                        label: _copied ? 'Copied' : 'Copy',
+                        icon: _copied
+                            ? Icons.check_rounded
+                            : Icons.content_copy_rounded,
+                        highlighted: _copied,
+                        minWidth: 76,
+                        semanticsIdentifier:
+                            widget.item.semanticsIdentifier != null
+                            ? '${widget.item.semanticsIdentifier}-copy'
+                            : null,
+                        onTap: _copy,
+                      ),
                     ),
                   ),
                 ],
@@ -310,7 +313,7 @@ class _MiniActionPillState extends State<_MiniActionPill> {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -356,7 +359,9 @@ class _MiniActionPillState extends State<_MiniActionPill> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: bg,
-                borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+                borderRadius: BorderRadius.circular(
+                  ZylvaniPrimitiveRadius.pill,
+                ),
               ),
               child: AnimatedSwitcher(
                 duration: duration,

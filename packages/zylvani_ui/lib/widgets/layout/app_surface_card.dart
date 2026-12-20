@@ -4,6 +4,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Visual surface treatment for [AppSurfaceCard].
 enum AppSurfaceCardVariant {
@@ -59,7 +60,7 @@ class _AppSurfaceCardState extends State<AppSurfaceCard> {
     final colors = theme.colors;
     final isDark = theme.isDark;
     final interactive = widget.onTap != null;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -81,9 +82,12 @@ class _AppSurfaceCardState extends State<AppSurfaceCard> {
               : baseBg);
 
     final borderColor = switch (widget.variant) {
-      AppSurfaceCardVariant.bento => isDark
-          ? (interactive && _hovered ? colors.borderSubtle : Colors.transparent)
-          : colors.borderSubtle,
+      AppSurfaceCardVariant.bento =>
+        isDark
+            ? (interactive && _hovered
+                  ? colors.borderSubtle
+                  : Colors.transparent)
+            : colors.borderSubtle,
       AppSurfaceCardVariant.elevated =>
         interactive && _hovered ? colors.border : colors.borderSubtle,
       AppSurfaceCardVariant.outlined =>

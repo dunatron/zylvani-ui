@@ -18,6 +18,7 @@ import 'dart:ui' show FontFeature, lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zylvani_ui/foundation/zylvani_layout_size.dart';
+import 'package:zylvani_ui/foundation/zylvani_reduce_motion.dart';
 import 'package:zylvani_ui/src/theme/zylvani_tokens.g.dart';
 
 /// WCAG contrast ratio. Alpha is ignored; pass opaque colours.
@@ -2483,7 +2484,7 @@ class ZylvaniElevation extends ThemeExtension<ZylvaniElevation> {
   }
 }
 
-/// Motion tokens. Use [ZylvaniMotion.reduced] when MediaQuery.disableAnimationsOf(context) is true.
+/// Motion tokens. Use [ZylvaniMotion.reduced] when zylvaniReduceMotionOf(context) is true.
 @immutable
 class ZylvaniMotion extends ThemeExtension<ZylvaniMotion> {
   const ZylvaniMotion({
@@ -2612,10 +2613,8 @@ abstract final class ZylvaniStates {
 
   /// Focus ring stroke colour and width. Prefer [KeyboardFocusRing] /
   /// [FocusRingPainter] — never paint as [BoxShadow].
-  static ({Color color, double width}) focusRing(ZylvaniColors c) => (
-    color: c.focusRing,
-    width: focusRingWidth,
-  );
+  static ({Color color, double width}) focusRing(ZylvaniColors c) =>
+      (color: c.focusRing, width: focusRingWidth);
 }
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -2704,9 +2703,11 @@ Color _seedFgSubtle(ColorScheme cs) {
   final surface = cs.brightness == Brightness.dark
       ? cs.surfaceContainerLow
       : cs.surfaceContainerLowest;
-  final fails = [canvas, surface, cs.surfaceContainerHigh].any(
-    (background) => contrastRatio(blended, background) < 4.5,
-  );
+  final fails = [
+    canvas,
+    surface,
+    cs.surfaceContainerHigh,
+  ].any((background) => contrastRatio(blended, background) < 4.5);
   return fails ? cs.onSurfaceVariant : blended;
 }
 
@@ -2735,7 +2736,7 @@ extension ZylvaniTokensX on BuildContext {
   ZylvaniElevation get tElevation =>
       Theme.of(this).extension<ZylvaniElevation>() ?? ZylvaniElevation.dark;
   ZylvaniElevation get zylvaniElevation => tElevation;
-  ZylvaniMotion get tMotion => MediaQuery.disableAnimationsOf(this)
+  ZylvaniMotion get tMotion => zylvaniReduceMotionOf(this)
       ? ZylvaniMotion.reduced
       : (Theme.of(this).extension<ZylvaniMotion>() ??
             ZylvaniMotion.standardMotion);

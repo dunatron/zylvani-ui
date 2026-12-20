@@ -9,10 +9,7 @@ import '../showcase_controller.dart';
 /// - Motion & Transition Playground (tactile cards, animated tabs, smooth
 ///   collapsible sliver section, live theme/preset morphing, overlay triggers)
 class StatesMotionShowcaseSection extends StatefulWidget {
-  const StatesMotionShowcaseSection({
-    super.key,
-    required this.controller,
-  });
+  const StatesMotionShowcaseSection({super.key, required this.controller});
 
   final ZylvaniShowcaseController controller;
 
@@ -23,27 +20,35 @@ class StatesMotionShowcaseSection extends StatefulWidget {
 
 class _StatesMotionShowcaseSectionState
     extends State<StatesMotionShowcaseSection> {
-  String _lastAction = 'Hover, press, or Tab through controls to feel the states';
+  String _lastAction =
+      'Hover, press, or Tab through controls to feel the states';
   int _selectedCard = 0;
   int _activeTab = 0;
   bool _chipSelected = true;
 
-  static const _tabLabels = ['Overview', 'Tokens', 'Transitions', 'Accessibility'];
+  static const _tabLabels = [
+    'Overview',
+    'Tokens',
+    'Transitions',
+    'Accessibility',
+  ];
 
   static const _tactileCards = [
     (
       title: 'Tactile Surface',
-      subtitle: '100ms hover border shift + 0.985 press scale + dark topHighlight',
+      subtitle:
+          '100ms hover border shift + 0.985 press scale + dark topHighlight',
       tag: 'Surface',
     ),
     (
       title: 'Keyboard Focus-Visible',
-      subtitle: '2px outside cobalt ring via KeyboardFocusRing — never Material ink floods',
+      subtitle:
+          '2px outside cobalt ring via KeyboardFocusRing — never Material ink floods',
       tag: 'WCAG 2.4.7',
     ),
     (
       title: 'Reduced Motion Safe',
-      subtitle: 'Every AnimatedContainer & overlay honors MediaQuery.disableAnimationsOf',
+      subtitle: 'Animations honour reduced motion and accessible navigation',
       tag: 'A11y',
     ),
   ];
@@ -71,7 +76,8 @@ class _StatesMotionShowcaseSectionState
         // 1. Live Interactive Feel Strip
         ZylvaniSliverSection(
           title: 'Live Interaction Feel',
-          subtitle: 'Pointer hover, press scale, Tab focus ring, and cursor states',
+          subtitle:
+              'Pointer hover, press scale, Tab focus ring, and cursor states',
           sticky: false,
           sliver: SliverToBoxAdapter(
             child: Container(
@@ -118,21 +124,29 @@ class _StatesMotionShowcaseSectionState
                         icon: AppIcons.add,
                         outlined: true,
                         tooltip: 'Outlined icon button',
-                        onPressed: () => _record('Activated Outlined IconButton'),
+                        onPressed: () =>
+                            _record('Activated Outlined IconButton'),
                       ),
                       AppSelectableChip(
-                        label: Text(_chipSelected ? 'Selected Pill' : 'Filter Pill'),
+                        label: Text(
+                          _chipSelected ? 'Selected Pill' : 'Filter Pill',
+                        ),
                         selected: _chipSelected,
                         onSelected: (v) {
                           setState(() => _chipSelected = v);
-                          _record('Toggled chip -> ${v ? "Selected" : "Resting"}');
+                          _record(
+                            'Toggled chip -> ${v ? "Selected" : "Resting"}',
+                          );
                         },
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: colors.bg,
                       borderRadius: BorderRadius.circular(radii.sm),
@@ -152,7 +166,8 @@ class _StatesMotionShowcaseSectionState
         // 2. Side-by-Side State Matrix
         ZylvaniSliverSection(
           title: 'State Matrix',
-          subtitle: 'Deterministic comparison of Resting / Hover / Pressed / Focus / Disabled',
+          subtitle:
+              'Deterministic comparison of Resting / Hover / Pressed / Focus / Disabled',
           sticky: false,
           sliver: SliverToBoxAdapter(
             child: Container(
@@ -208,7 +223,8 @@ class _StatesMotionShowcaseSectionState
         // 3. Motion & Transition Playground
         ZylvaniSliverSection(
           title: 'Motion & Transition Playground',
-          subtitle: 'Interactive cards, gliding tabs, live theme morphing, and overlays',
+          subtitle:
+              'Interactive cards, gliding tabs, live theme morphing, and overlays',
           sticky: false,
           sliver: SliverToBoxAdapter(
             child: Column(
@@ -229,7 +245,9 @@ class _StatesMotionShowcaseSectionState
                               selected: _selectedCard == i,
                               onTap: () {
                                 setState(() => _selectedCard = i);
-                                _record('Selected card: ${_tactileCards[i].title}');
+                                _record(
+                                  'Selected card: ${_tactileCards[i].title}',
+                                );
                               },
                             ),
                             if (i < _tactileCards.length - 1)
@@ -250,7 +268,9 @@ class _StatesMotionShowcaseSectionState
                               selected: _selectedCard == i,
                               onTap: () {
                                 setState(() => _selectedCard = i);
-                                _record('Selected card: ${_tactileCards[i].title}');
+                                _record(
+                                  'Selected card: ${_tactileCards[i].title}',
+                                );
                               },
                             ),
                           ),
@@ -297,10 +317,7 @@ class _StatesMotionShowcaseSectionState
                         semanticsIdentifierPrefix: 'motion-tab',
                         tabs: [
                           for (var i = 0; i < _tabLabels.length; i++)
-                            AppTab(
-                              label: _tabLabels[i],
-                              id: '$i',
-                            ),
+                            AppTab(label: _tabLabels[i], id: '$i'),
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -309,7 +326,8 @@ class _StatesMotionShowcaseSectionState
                         runSpacing: 8,
                         children: [
                           AppButton(
-                            label: widget.controller.brightness == Brightness.dark
+                            label:
+                                widget.controller.brightness == Brightness.dark
                                 ? 'Morph to Mono Light'
                                 : 'Morph to Mono Dark',
                             size: AppButtonSize.sm,
@@ -385,7 +403,8 @@ class _StatesMotionShowcaseSectionState
                             variant: AppButtonVariant.ghost,
                             onPressed: () => showZylvaniToast(
                               context,
-                              message: 'Motion tokens active (fast 100ms / base 160ms / moderate 240ms)',
+                              message:
+                                  'Motion tokens active (fast 100ms / base 160ms / moderate 240ms)',
                             ),
                           ),
                         ],
@@ -401,7 +420,8 @@ class _StatesMotionShowcaseSectionState
         // 4. Collapsible Sliver Section Demo
         ZylvaniSliverSection(
           title: 'Collapsible Sliver Transition',
-          subtitle: 'Click header to collapse/expand with smooth chevron rotation & fade',
+          subtitle:
+              'Click header to collapse/expand with smooth chevron rotation & fade',
           collapsible: true,
           sticky: false,
           count: 3,
@@ -609,32 +629,32 @@ class _TactileCardTile extends StatelessWidget {
               const SizedBox(width: 8),
               Flexible(
                 child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: selected ? colors.accent : colors.bg,
-                  borderRadius: BorderRadius.circular(radii.full),
-                  border: Border.all(
-                    color: selected ? colors.accent : colors.border,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected ? colors.accent : colors.bg,
+                    borderRadius: BorderRadius.circular(radii.full),
+                    border: Border.all(
+                      color: selected ? colors.accent : colors.border,
+                    ),
+                  ),
+                  child: Text(
+                    tag,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.caption.copyWith(
+                      color: selected ? colors.accentInk : colors.textMuted,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
-                child: Text(
-                  tag,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.caption.copyWith(
-                    color: selected ? colors.accentInk : colors.textMuted,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          Text(
-            subtitle,
-            style: type.caption.copyWith(color: colors.textMuted),
-          ),
+          Text(subtitle, style: type.caption.copyWith(color: colors.textMuted)),
         ],
       ),
     );

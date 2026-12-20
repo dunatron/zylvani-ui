@@ -6,6 +6,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import 'app_span_waterfall.dart';
+import '../dataviz/app_chart_state.dart';
 
 enum _MinimapDragMode { none, pan, resizeLeft, resizeRight, brushNew }
 
@@ -21,6 +22,11 @@ class AppTraceMinimap extends StatefulWidget {
     this.totalDuration,
     this.height = 56,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<ZylvaniSpanNode> spans;
@@ -28,6 +34,23 @@ class AppTraceMinimap extends StatefulWidget {
   final Duration? totalDuration;
   final double height;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppTraceMinimap> createState() => _AppTraceMinimapState();
@@ -68,13 +91,19 @@ class _AppTraceMinimapState extends State<AppTraceMinimap> {
     switch (_dragMode) {
       case _MinimapDragMode.resizeLeft:
         widget.controller.setRange(
-          math.min(frac, _initialEnd - ZylvaniTraceViewportController.minWindowSpan),
+          math.min(
+            frac,
+            _initialEnd - ZylvaniTraceViewportController.minWindowSpan,
+          ),
           _initialEnd,
         );
       case _MinimapDragMode.resizeRight:
         widget.controller.setRange(
           _initialStart,
-          math.max(frac, _initialStart + ZylvaniTraceViewportController.minWindowSpan),
+          math.max(
+            frac,
+            _initialStart + ZylvaniTraceViewportController.minWindowSpan,
+          ),
         );
       case _MinimapDragMode.pan:
         final delta = frac - _dragAnchorFraction;
@@ -94,6 +123,18 @@ class _AppTraceMinimapState extends State<AppTraceMinimap> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.spans.isEmpty,
+      height: widget.height,
+      emptyTitle: widget.emptyTitle ?? 'No spans',
+      emptyBody: widget.emptyBody ?? 'Nothing to overview.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -101,7 +142,8 @@ class _AppTraceMinimapState extends State<AppTraceMinimap> {
         widget.totalDuration ?? computeZylvaniTraceDuration(widget.spans);
 
     return ZylvaniTestSemantics(
-      identifier: widget.semanticsIdentifier ?? 'zylvani.telemetry.trace_minimap',
+      identifier:
+          widget.semanticsIdentifier ?? 'zylvani.telemetry.trace_minimap',
       label: 'Trace viewport minimap',
       child: Container(
         decoration: BoxDecoration(
@@ -161,14 +203,19 @@ class _AppTraceMinimapState extends State<AppTraceMinimap> {
             AnimatedBuilder(
               animation: widget.controller,
               builder: (context, _) {
-                final startUs = (totalDuration.inMicroseconds *
-                        widget.controller.startFraction)
-                    .round();
-                final endUs = (totalDuration.inMicroseconds *
-                        widget.controller.endFraction)
-                    .round();
+                final startUs =
+                    (totalDuration.inMicroseconds *
+                            widget.controller.startFraction)
+                        .round();
+                final endUs =
+                    (totalDuration.inMicroseconds *
+                            widget.controller.endFraction)
+                        .round();
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: colors.raised,
                     border: Border(top: BorderSide(color: colors.borderSubtle)),

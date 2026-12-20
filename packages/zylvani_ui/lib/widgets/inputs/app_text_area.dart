@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Multi-line Warm Obsidian text area with label, helper/error text, live
 /// tabular character counter, and smooth 180ms hover/focus border transitions.
@@ -95,9 +96,10 @@ class _AppTextAreaState extends State<AppTextArea> {
     final colors = theme.colors;
     final type = theme.typography;
     final input = theme.input;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reducedMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reducedMotion = zylvaniReduceMotionOf(context);
+    final duration = reducedMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast;
 
     final count = _controller.text.length;
     final overLimit = widget.maxLength != null && count > widget.maxLength!;
@@ -108,10 +110,10 @@ class _AppTextAreaState extends State<AppTextArea> {
     final borderColor = hasError
         ? input.errorBorderColor
         : focused
-            ? input.focusedBorderColor
-            : _hovered && widget.enabled
-                ? colors.borderStrong
-                : input.borderColor;
+        ? input.focusedBorderColor
+        : _hovered && widget.enabled
+        ? colors.borderStrong
+        : input.borderColor;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,13 +184,11 @@ class _AppTextAreaState extends State<AppTextArea> {
                         style: type.caption.copyWith(color: colors.error),
                       )
                     : widget.helperText != null
-                        ? Text(
-                            widget.helperText!,
-                            style: type.caption.copyWith(
-                              color: colors.textMuted,
-                            ),
-                          )
-                        : const SizedBox.shrink(),
+                    ? Text(
+                        widget.helperText!,
+                        style: type.caption.copyWith(color: colors.textMuted),
+                      )
+                    : const SizedBox.shrink(),
               ),
               if (widget.maxLength != null)
                 Text(

@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/tokens/breakpoints.dart';
 import '../../theme/tokens/measure.dart';
-import '../../theme/tokens/motion.dart';
+import '../../theme/zylvani_tokens.dart';
 
 /// One-line horizontal scroll that bleeds to the screen edge on phone.
 ///
@@ -148,8 +148,8 @@ class _AppScrollRowState extends State<AppScrollRow> {
       _controller
           .animateTo(
             offset,
-            duration: ZylvaniMotionTokens.normal,
-            curve: ZylvaniMotionTokens.easeOut,
+            duration: context.tMotion.base,
+            curve: context.tMotion.enter,
           )
           .then((_) {
             if (mounted) _syncClipped();

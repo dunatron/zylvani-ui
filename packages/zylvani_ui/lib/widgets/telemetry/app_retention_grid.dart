@@ -7,6 +7,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../dataviz/chart_hover_overlay.dart';
+import '../dataviz/app_chart_state.dart';
 
 /// One cohort row in [AppRetentionGrid].
 @immutable
@@ -55,6 +56,11 @@ class AppRetentionGrid extends StatefulWidget {
     this.showAverageRow = true,
     this.onSelectCell,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<ZylvaniRetentionCohort> cohorts;
@@ -64,6 +70,23 @@ class AppRetentionGrid extends StatefulWidget {
   final bool showAverageRow;
   final ValueChanged<ZylvaniRetentionCellSelection>? onSelectCell;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppRetentionGrid> createState() => _AppRetentionGridState();
@@ -117,10 +140,7 @@ class _AppRetentionGridState extends State<AppRetentionGrid> {
     return avgs;
   }
 
-  (Color bg, Color fg) _cellColors(
-    double? pct,
-    ZylvaniSemanticColors colors,
-  ) {
+  (Color bg, Color fg) _cellColors(double? pct, ZylvaniSemanticColors colors) {
     if (pct == null) {
       return (colors.raised.withValues(alpha: 0.45), colors.textSubtle);
     }
@@ -143,13 +163,26 @@ class _AppRetentionGridState extends State<AppRetentionGrid> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.cohorts.isEmpty,
+      height: 240,
+      emptyTitle: widget.emptyTitle ?? 'No cohorts',
+      emptyBody: widget.emptyBody ?? 'Retention appears once cohorts land.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
     final labels = _resolvedLabels;
     final periodCount = labels.length;
-    final averages =
-        widget.showAverageRow ? _computeAverages(periodCount) : const <double?>[];
+    final averages = widget.showAverageRow
+        ? _computeAverages(periodCount)
+        : const <double?>[];
 
     ZylvaniRetentionCellSelection? hoveredInfo;
     if (_hoveredRow != null &&
@@ -179,7 +212,8 @@ class _AppRetentionGridState extends State<AppRetentionGrid> {
         tooltip: hoveredInfo == null
             ? null
             : ChartTooltipBubble(
-                title: '${hoveredInfo.cohort.label} · ${labels[hoveredInfo.periodIndex]}',
+                title:
+                    '${hoveredInfo.cohort.label} · ${labels[hoveredInfo.periodIndex]}',
                 rows: [
                   ChartTooltipRow(
                     label: 'Retained',
@@ -187,186 +221,193 @@ class _AppRetentionGridState extends State<AppRetentionGrid> {
                   ),
                   ChartTooltipRow(
                     label: 'Users',
-                    value: '${_formatInt(hoveredInfo.retainedCount)} of ${_formatInt(hoveredInfo.cohort.cohortSize)}',
+                    value:
+                        '${_formatInt(hoveredInfo.retainedCount)} of ${_formatInt(hoveredInfo.cohort.cohortSize)}',
                   ),
                 ],
               ),
         child: Container(
-        key: _overlayAnchorKey,
-        padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
-          border: Border.all(color: colors.borderSubtle),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (widget.title != null || widget.subtitle != null) ...[
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (widget.title != null)
-                    Text(
-                      widget.title!,
-                      style: type.bodyStrong.copyWith(color: colors.text),
-                    ),
-                  if (widget.subtitle != null)
-                    Text(
-                      widget.subtitle!,
-                      style: type.caption.copyWith(color: colors.textMuted),
-                    ),
-                ],
-              ),
-              const SizedBox(height: ZylvaniPrimitiveSpace.s3),
-            ],
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      SizedBox(
-                        width: 112,
-                        child: Text(
-                          'Cohort',
-                          style: type.labelSm.copyWith(
-                            color: colors.textSubtle,
-                          ),
-                        ),
+          key: _overlayAnchorKey,
+          padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
+            border: Border.all(color: colors.borderSubtle),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.title != null || widget.subtitle != null) ...[
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.title != null)
+                      Text(
+                        widget.title!,
+                        style: type.bodyStrong.copyWith(color: colors.text),
                       ),
-                      SizedBox(
-                        width: 68,
-                        child: Text(
-                          'Users',
-                          textAlign: TextAlign.end,
-                          style: type.labelSm.copyWith(
-                            color: colors.textSubtle,
-                          ),
-                        ),
+                    if (widget.subtitle != null)
+                      Text(
+                        widget.subtitle!,
+                        style: type.caption.copyWith(color: colors.textMuted),
                       ),
-                      const SizedBox(width: ZylvaniPrimitiveSpace.s2),
-                      for (var col = 0; col < periodCount; col++)
-                        Container(
-                          width: 60,
-                          margin: const EdgeInsets.symmetric(horizontal: 2),
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          decoration: BoxDecoration(
-                            color: _hoveredCol == col
-                                ? colors.hoverOverlay
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(
-                              ZylvaniPrimitiveRadius.xs,
-                            ),
-                          ),
-                          child: Text(
-                            labels[col],
-                            textAlign: TextAlign.center,
-                            style: type.monoSm.copyWith(
-                              color: _hoveredCol == col
-                                  ? colors.text
-                                  : colors.textSubtle,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: ZylvaniPrimitiveSpace.s1),
-                  for (var row = 0; row < widget.cohorts.length; row++) ...[
-                    _buildCohortRow(
-                      rowIndex: row,
-                      cohort: widget.cohorts[row],
-                      periodCount: periodCount,
-                      colors: colors,
-                      type: type,
-                    ),
-                    const SizedBox(height: 3),
                   ],
-                  if (widget.showAverageRow && averages.isNotEmpty) ...[
-                    const SizedBox(height: ZylvaniPrimitiveSpace.s1),
-                    Container(
-                      padding: const EdgeInsets.only(top: 6),
-                      decoration: BoxDecoration(
-                        border: Border(
-                          top: BorderSide(color: colors.borderSubtle),
+                ),
+                const SizedBox(height: ZylvaniPrimitiveSpace.s3),
+              ],
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 112,
+                          child: Text(
+                            'Cohort',
+                            style: type.labelSm.copyWith(
+                              color: colors.textSubtle,
+                            ),
+                          ),
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 112,
-                            child: Text(
-                              'Average',
-                              style: type.captionStrong.copyWith(
-                                color: colors.text,
-                              ),
+                        SizedBox(
+                          width: 68,
+                          child: Text(
+                            'Users',
+                            textAlign: TextAlign.end,
+                            style: type.labelSm.copyWith(
+                              color: colors.textSubtle,
                             ),
                           ),
-                          SizedBox(
-                            width: 68,
-                            child: Text(
-                              _formatInt(
-                                widget.cohorts.fold<int>(
-                                  0,
-                                  (sum, c) => sum + c.cohortSize,
-                                ),
+                        ),
+                        const SizedBox(width: ZylvaniPrimitiveSpace.s2),
+                        for (var col = 0; col < periodCount; col++)
+                          Container(
+                            width: 60,
+                            margin: const EdgeInsets.symmetric(horizontal: 2),
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            decoration: BoxDecoration(
+                              color: _hoveredCol == col
+                                  ? colors.hoverOverlay
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(
+                                ZylvaniPrimitiveRadius.xs,
                               ),
-                              textAlign: TextAlign.end,
+                            ),
+                            child: Text(
+                              labels[col],
+                              textAlign: TextAlign.center,
                               style: type.monoSm.copyWith(
-                                color: colors.textMuted,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+                                color: _hoveredCol == col
+                                    ? colors.text
+                                    : colors.textSubtle,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
-                          const SizedBox(width: ZylvaniPrimitiveSpace.s2),
-                          for (var col = 0; col < periodCount; col++)
-                            Container(
-                              width: 60,
-                              height: 30,
-                              margin: const EdgeInsets.symmetric(horizontal: 2),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: colors.raised,
-                                borderRadius: BorderRadius.circular(
-                                  ZylvaniPrimitiveRadius.xs,
+                      ],
+                    ),
+                    const SizedBox(height: ZylvaniPrimitiveSpace.s1),
+                    for (var row = 0; row < widget.cohorts.length; row++) ...[
+                      _buildCohortRow(
+                        rowIndex: row,
+                        cohort: widget.cohorts[row],
+                        periodCount: periodCount,
+                        colors: colors,
+                        type: type,
+                      ),
+                      const SizedBox(height: 3),
+                    ],
+                    if (widget.showAverageRow && averages.isNotEmpty) ...[
+                      const SizedBox(height: ZylvaniPrimitiveSpace.s1),
+                      Container(
+                        padding: const EdgeInsets.only(top: 6),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            top: BorderSide(color: colors.borderSubtle),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 112,
+                              child: Text(
+                                'Average',
+                                style: type.captionStrong.copyWith(
+                                  color: colors.text,
                                 ),
-                                border: Border.all(color: colors.borderSubtle),
                               ),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                                  child: Text(
-                                    averages[col] != null
-                                        ? '${averages[col]!.toStringAsFixed(1)}%'
-                                        : '—',
-                                    style: type.monoSm.copyWith(
-                                      color: colors.text,
-                                      fontWeight: FontWeight.w600,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
+                            ),
+                            SizedBox(
+                              width: 68,
+                              child: Text(
+                                _formatInt(
+                                  widget.cohorts.fold<int>(
+                                    0,
+                                    (sum, c) => sum + c.cohortSize,
+                                  ),
+                                ),
+                                textAlign: TextAlign.end,
+                                style: type.monoSm.copyWith(
+                                  color: colors.textMuted,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: ZylvaniPrimitiveSpace.s2),
+                            for (var col = 0; col < periodCount; col++)
+                              Container(
+                                width: 60,
+                                height: 30,
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 2,
+                                ),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: colors.raised,
+                                  borderRadius: BorderRadius.circular(
+                                    ZylvaniPrimitiveRadius.xs,
+                                  ),
+                                  border: Border.all(
+                                    color: colors.borderSubtle,
+                                  ),
+                                ),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    child: Text(
+                                      averages[col] != null
+                                          ? '${averages[col]!.toStringAsFixed(1)}%'
+                                          : '—',
+                                      style: type.monoSm.copyWith(
+                                        color: colors.text,
+                                        fontWeight: FontWeight.w600,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );
@@ -413,7 +454,9 @@ class _AppRetentionGridState extends State<AppRetentionGrid> {
             rowIndex: rowIndex,
             colIndex: col,
             cohort: cohort,
-            pct: col < cohort.percentages.length ? cohort.percentages[col] : null,
+            pct: col < cohort.percentages.length
+                ? cohort.percentages[col]
+                : null,
             colors: colors,
             type: type,
           ),
@@ -482,8 +525,8 @@ class _AppRetentionGridState extends State<AppRetentionGrid> {
               color: isExact
                   ? colors.text
                   : isCrosshair
-                      ? colors.borderStrong
-                      : Colors.transparent,
+                  ? colors.borderStrong
+                  : Colors.transparent,
               width: isExact ? 1.5 : 1,
             ),
           ),

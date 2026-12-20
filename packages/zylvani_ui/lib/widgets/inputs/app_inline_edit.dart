@@ -8,6 +8,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Click-to-edit / Enter-to-edit inline text field with subtle hover pill,
 /// pencil affordance, validation, async save spinner, and zero layout jitter.
@@ -41,7 +42,9 @@ class AppInlineEdit extends StatefulWidget {
 
 class _AppInlineEditState extends State<AppInlineEdit> {
   final TextEditingController _controller = TextEditingController();
-  final FocusNode _displayFocusNode = FocusNode(debugLabel: 'AppInlineEditDisplay');
+  final FocusNode _displayFocusNode = FocusNode(
+    debugLabel: 'AppInlineEditDisplay',
+  );
   final FocusNode _inputFocusNode = FocusNode(debugLabel: 'AppInlineEditInput');
 
   bool _editing = false;
@@ -163,9 +166,8 @@ class _AppInlineEditState extends State<AppInlineEdit> {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reduceMotion = zylvaniReduceMotionOf(context);
+    final duration = reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
     final effectiveStyle = (widget.style ?? type.body).copyWith(
       color: widget.value.isEmpty ? colors.textSubtle : colors.text,
     );
@@ -293,8 +295,9 @@ class _AppInlineEditState extends State<AppInlineEdit> {
               restingBorderColor: Colors.transparent,
               hoverBorderColor: colors.borderSubtle,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              semanticLabel:
-                  widget.value.isEmpty ? widget.placeholder : widget.value,
+              semanticLabel: widget.value.isEmpty
+                  ? widget.placeholder
+                  : widget.value,
               semanticHint: 'Activate to edit inline',
               child: Row(
                 mainAxisSize: MainAxisSize.min,

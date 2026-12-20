@@ -7,6 +7,7 @@ import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../buttons/zylvani_interactive_surface.dart';
 import 'app_kbd.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Base class for entries inside an [AppContextMenu].
 @immutable
@@ -101,14 +102,15 @@ Future<void> showAppContextMenu(
   double maxWidth = 280,
   String? semanticsIdentifier,
 }) {
-  final reduceMotion = MediaQuery.disableAnimationsOf(context);
+  final reduceMotion = zylvaniReduceMotionOf(context);
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Dismiss context menu',
     barrierColor: Colors.transparent,
-    transitionDuration:
-        reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast,
+    transitionDuration: reduceMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.fast,
     pageBuilder: (dialogContext, animation, secondaryAnimation) {
       return _AppContextMenuOverlay(
         position: position,
@@ -282,7 +284,8 @@ class _AppContextMenuOverlayState extends State<_AppContextMenuOverlay> {
                   scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
                   alignment: Alignment.topLeft,
                   child: ZylvaniTestSemantics(
-                    identifier: widget.semanticsIdentifier ?? 'app-context-menu',
+                    identifier:
+                        widget.semanticsIdentifier ?? 'app-context-menu',
                     label: 'Context menu',
                     scopesRoute: true,
                     namesRoute: true,
@@ -345,7 +348,10 @@ class _AppContextMenuOverlayState extends State<_AppContextMenuOverlay> {
         child: entry.label == null
             ? Divider(height: 1, color: colors.borderSubtle)
             : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 2,
+                ),
                 child: Text(
                   entry.label!,
                   style: type.caption.copyWith(

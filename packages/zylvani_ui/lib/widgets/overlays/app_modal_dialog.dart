@@ -7,6 +7,7 @@ import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/app_button.dart';
 import '../buttons/app_button_variant.dart';
 import '../buttons/app_icon_button.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Warm Obsidian 28px-radius modal dialog surface with optional icon badge,
 /// title/subtitle header, close button, body, and bottom action row.
@@ -61,103 +62,103 @@ class AppModalDialog extends StatelessWidget {
             container: true,
             explicitChildNodes: true,
             child: Material(
-        type: MaterialType.transparency,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: Container(
-            margin: const EdgeInsets.all(20),
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: colors.raised,
-              borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.panel),
-              border: Border.all(color: colors.borderSubtle),
-              boxShadow: [
-                BoxShadow(
-                  color: colors.bg.withValues(alpha: isDark ? 0.65 : 0.2),
-                  blurRadius: 40,
-                  offset: const Offset(0, 16),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (icon != null) ...[
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: iconBg,
-                          borderRadius: BorderRadius.circular(
-                            ZylvaniPrimitiveRadius.md,
-                          ),
-                          border: Border.all(color: colors.borderSubtle),
-                        ),
-                        child: Icon(icon, size: 20, color: iconFg),
+              type: MaterialType.transparency,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: Container(
+                  margin: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: colors.raised,
+                    borderRadius: BorderRadius.circular(
+                      ZylvaniPrimitiveRadius.panel,
+                    ),
+                    border: Border.all(color: colors.borderSubtle),
+                    boxShadow: [
+                      BoxShadow(
+                        color: colors.bg.withValues(alpha: isDark ? 0.65 : 0.2),
+                        blurRadius: 40,
+                        offset: const Offset(0, 16),
                       ),
-                      const SizedBox(width: 14),
                     ],
-                    Expanded(
-                      child: Column(
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              title,
-                              style: theme.typography.title.copyWith(
-                                color: colors.text,
-                                fontWeight: FontWeight.w500,
+                          if (icon != null) ...[
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: iconBg,
+                                borderRadius: BorderRadius.circular(
+                                  ZylvaniPrimitiveRadius.md,
+                                ),
+                                border: Border.all(color: colors.borderSubtle),
                               ),
+                              child: Icon(icon, size: 20, color: iconFg),
+                            ),
+                            const SizedBox(width: 14),
+                          ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Semantics(
+                                  header: true,
+                                  child: Text(
+                                    title,
+                                    style: theme.typography.title.copyWith(
+                                      color: colors.text,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                if (subtitle != null) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    subtitle!,
+                                    style: theme.typography.caption.copyWith(
+                                      color: colors.textMuted,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
-                          if (subtitle != null) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              subtitle!,
-                              style: theme.typography.caption.copyWith(
-                                color: colors.textMuted,
-                              ),
+                          if (showCloseButton)
+                            AppIconButton(
+                              icon: Icons.close_rounded,
+                              tooltip: 'Close dialog',
+                              semanticsIdentifier: '$id-close',
+                              onPressed:
+                                  onClose ??
+                                  () => Navigator.of(context).maybePop(),
                             ),
-                          ],
                         ],
                       ),
-                    ),
-                    if (showCloseButton)
-                      AppIconButton(
-                        icon: Icons.close_rounded,
-                        tooltip: 'Close dialog',
-                        semanticsIdentifier: '$id-close',
-                        onPressed:
-                            onClose ?? () => Navigator.of(context).maybePop(),
-                      ),
-                  ],
-                ),
-                if (body != null) ...[
-                  const SizedBox(height: 16),
-                  body!,
-                ],
-                if (actions.isNotEmpty) ...[
-                  const SizedBox(height: 22),
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: actions,
+                      if (body != null) ...[const SizedBox(height: 16), body!],
+                      if (actions.isNotEmpty) ...[
+                        const SizedBox(height: 22),
+                        Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: actions,
+                        ),
+                      ],
+                    ],
                   ),
-                ],
-              ],
+                ),
+              ),
             ),
           ),
         ),
       ),
-    ),
-    ),
-    ),
     );
   }
 }
@@ -178,7 +179,7 @@ Future<T?> showAppModalDialog<T>({
   String? semanticsIdentifier,
 }) {
   final theme = ZylvaniTheme.of(context);
-  final reduceMotion = MediaQuery.disableAnimationsOf(context);
+  final reduceMotion = zylvaniReduceMotionOf(context);
 
   return showGeneralDialog<T>(
     context: context,
@@ -246,7 +247,11 @@ Future<bool?> showAppConfirmDialog({
   return showAppModalDialog<bool>(
     context: context,
     title: title,
-    icon: icon ?? (destructive ? Icons.warning_amber_rounded : Icons.help_outline_rounded),
+    icon:
+        icon ??
+        (destructive
+            ? Icons.warning_amber_rounded
+            : Icons.help_outline_rounded),
     destructive: destructive,
     semanticsIdentifier: id,
     body: Builder(
@@ -254,9 +259,7 @@ Future<bool?> showAppConfirmDialog({
         final theme = ZylvaniTheme.of(ctx);
         return Text(
           message,
-          style: theme.typography.body.copyWith(
-            color: theme.colors.textMuted,
-          ),
+          style: theme.typography.body.copyWith(color: theme.colors.textMuted),
         );
       },
     ),

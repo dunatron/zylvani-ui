@@ -7,6 +7,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Display mode for [AppDiffViewer].
 enum AppDiffViewMode { unified, split }
@@ -190,15 +191,27 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
   }
 
   List<({AppDiffLine? left, AppDiffLine? right, bool isHunk, String? hunkText})>
-      _buildSplitRows() {
+  _buildSplitRows() {
     final rows =
-        <({AppDiffLine? left, AppDiffLine? right, bool isHunk, String? hunkText})>[];
+        <
+          ({
+            AppDiffLine? left,
+            AppDiffLine? right,
+            bool isHunk,
+            String? hunkText,
+          })
+        >[];
     final lines = widget.lines;
     int i = 0;
     while (i < lines.length) {
       final line = lines[i];
       if (line.type == AppDiffLineType.hunk) {
-        rows.add((left: null, right: null, isHunk: true, hunkText: line.content));
+        rows.add((
+          left: null,
+          right: null,
+          isHunk: true,
+          hunkText: line.content,
+        ));
         i++;
       } else if (line.type == AppDiffLineType.context) {
         rows.add((left: line, right: line, isHunk: false, hunkText: null));
@@ -212,7 +225,9 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
         while (i < lines.length && lines[i].type == AppDiffLineType.added) {
           added.add(lines[i++]);
         }
-        final count = removed.length > added.length ? removed.length : added.length;
+        final count = removed.length > added.length
+            ? removed.length
+            : added.length;
         for (int j = 0; j < count; j++) {
           rows.add((
             left: j < removed.length ? removed[j] : null,
@@ -232,7 +247,7 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -261,7 +276,8 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier ?? 'app-diff-viewer',
-      label: 'Diff viewer for ${widget.filePath}, +$addedCount additions, -$removedCount removals',
+      label:
+          'Diff viewer for ${widget.filePath}, +$addedCount additions, -$removedCount removals',
       container: true,
       explicitChildNodes: true,
       child: Container(
@@ -285,9 +301,7 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
               ),
               decoration: BoxDecoration(
                 color: colors.raised,
-                border: Border(
-                  bottom: BorderSide(color: colors.borderSubtle),
-                ),
+                border: Border(bottom: BorderSide(color: colors.borderSubtle)),
               ),
               child: Wrap(
                 spacing: ZylvaniPrimitiveSpace.s3,
@@ -334,29 +348,31 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
                         padding: const EdgeInsets.all(2),
                         decoration: BoxDecoration(
                           color: colors.bg,
-                          borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
+                          borderRadius: BorderRadius.circular(
+                            ZylvaniPrimitiveRadius.pill,
+                          ),
                           border: Border.all(color: colors.borderSubtle),
                         ),
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
                           child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _ModePill(
-                              label: 'Unified',
-                              selected: _mode == AppDiffViewMode.unified,
-                              onTap: () => _setMode(AppDiffViewMode.unified),
-                              semanticsIdentifier: 'diff-mode-unified',
-                            ),
-                            _ModePill(
-                              label: 'Split',
-                              selected: _mode == AppDiffViewMode.split,
-                              onTap: () => _setMode(AppDiffViewMode.split),
-                              semanticsIdentifier: 'diff-mode-split',
-                            ),
-                          ],
-                        ),
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _ModePill(
+                                label: 'Unified',
+                                selected: _mode == AppDiffViewMode.unified,
+                                onTap: () => _setMode(AppDiffViewMode.unified),
+                                semanticsIdentifier: 'diff-mode-unified',
+                              ),
+                              _ModePill(
+                                label: 'Split',
+                                selected: _mode == AppDiffViewMode.split,
+                                onTap: () => _setMode(AppDiffViewMode.split),
+                                semanticsIdentifier: 'diff-mode-split',
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       // Zero-width-jump Copy Patch button
@@ -365,9 +381,15 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
                         semanticLabel: _copied ? 'Patch copied' : 'Copy patch',
                         onTap: _copyPatch,
                         duration: duration,
-                        borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
-                        restingColor: _copied ? colors.successBg : colors.surface,
-                        hoverColor: _copied ? colors.successBg : colors.hoverOverlay,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
+                        restingColor: _copied
+                            ? colors.successBg
+                            : colors.surface,
+                        hoverColor: _copied
+                            ? colors.successBg
+                            : colors.hoverOverlay,
                         restingBorderColor: _copied
                             ? colors.success.withValues(alpha: 0.35)
                             : colors.borderSubtle,
@@ -382,36 +404,42 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
                             ExcludeSemantics(
                               child: Opacity(
                                 opacity: 0,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const SizedBox(width: 14),
-                                  const SizedBox(width: 6),
-                                  Text('Copy Patch', style: type.labelSm),
-                                ],
-                              ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const SizedBox(width: 14),
+                                    const SizedBox(width: 6),
+                                    Text('Copy Patch', style: type.labelSm),
+                                  ],
+                                ),
                               ),
                             ),
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.centerLeft,
                               child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  _copied ? Icons.check_rounded : Icons.copy_rounded,
-                                  size: 14,
-                                  color: _copied ? colors.success : colors.textMuted,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  _copied ? 'Copied' : 'Copy Patch',
-                                  style: type.labelSm.copyWith(
-                                    color: _copied ? colors.success : colors.text,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _copied
+                                        ? Icons.check_rounded
+                                        : Icons.copy_rounded,
+                                    size: 14,
+                                    color: _copied
+                                        ? colors.success
+                                        : colors.textMuted,
                                   ),
-                                ),
-                              ],
-                            ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    _copied ? 'Copied' : 'Copy Patch',
+                                    style: type.labelSm.copyWith(
+                                      color: _copied
+                                          ? colors.success
+                                          : colors.text,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -542,8 +570,8 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
       builder: (context, constraints) {
         final halfWidth =
             constraints.maxWidth.isFinite && constraints.maxWidth >= 560
-                ? constraints.maxWidth / 2
-                : 320.0;
+            ? constraints.maxWidth / 2
+            : 320.0;
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: SizedBox(
@@ -617,19 +645,19 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
     final bg = isRemoved
         ? colors.errorBg
         : isAdded
-            ? colors.successBg
-            : Colors.transparent;
+        ? colors.successBg
+        : Colors.transparent;
     final fg = isRemoved
         ? colors.error
         : isAdded
-            ? colors.success
-            : colors.textSubtle;
+        ? colors.success
+        : colors.textSubtle;
     final lineNum = isLeft ? line.oldLineNumber : line.newLineNumber;
     final marker = isRemoved
         ? '-'
         : isAdded
-            ? '+'
-            : ' ';
+        ? '+'
+        : ' ';
 
     return Container(
       color: bg,
@@ -666,11 +694,7 @@ class _AppDiffViewerState extends State<AppDiffViewer> {
 }
 
 class _StatPill extends StatelessWidget {
-  const _StatPill({
-    required this.label,
-    required this.fg,
-    required this.bg,
-  });
+  const _StatPill({required this.label, required this.fg, required this.bg});
 
   final String label;
   final Color fg;

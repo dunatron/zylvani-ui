@@ -7,15 +7,10 @@ import '../../foundation/zylvani_semantics.dart';
 import '../dataviz/chart_hover_overlay.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
+import '../dataviz/app_chart_state.dart';
 
 /// Health classification for a single time bucket in [AppStatusStrip].
-enum ZylvaniStatusLevel {
-  operational,
-  degraded,
-  outage,
-  maintenance,
-  unknown,
-}
+enum ZylvaniStatusLevel { operational, degraded, outage, maintenance, unknown }
 
 /// One time bucket rendered as a pill bar inside [AppStatusStrip].
 @immutable
@@ -55,6 +50,11 @@ class AppStatusStrip extends StatefulWidget {
     this.startLabel,
     this.endLabel,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<ZylvaniStatusBucket> buckets;
@@ -67,6 +67,23 @@ class AppStatusStrip extends StatefulWidget {
   final String? startLabel;
   final String? endLabel;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppStatusStrip> createState() => _AppStatusStripState();
@@ -180,16 +197,8 @@ class _AppStatusStripState extends State<AppStatusStrip> {
         colors.success,
         colors.successBg,
       ),
-      ZylvaniStatusLevel.degraded => (
-        'Degraded',
-        colors.warn,
-        colors.warnBg,
-      ),
-      ZylvaniStatusLevel.outage => (
-        'Outage',
-        colors.error,
-        colors.errorBg,
-      ),
+      ZylvaniStatusLevel.degraded => ('Degraded', colors.warn, colors.warnBg),
+      ZylvaniStatusLevel.outage => ('Outage', colors.error, colors.errorBg),
       ZylvaniStatusLevel.maintenance => (
         'Maintenance',
         colors.info,
@@ -226,13 +235,26 @@ class _AppStatusStripState extends State<AppStatusStrip> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.buckets.isEmpty,
+      height: 96,
+      emptyTitle: widget.emptyTitle ?? 'No status history',
+      emptyBody: widget.emptyBody ?? 'No buckets in this window.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
     final overall = _computedOverallUptime;
     final overallLabel = '${overall.toStringAsFixed(2)}%';
     final activeIdx = _activeIndex;
-    final activeBucket = (activeIdx != null &&
+    final activeBucket =
+        (activeIdx != null &&
             activeIdx >= 0 &&
             activeIdx < widget.buckets.length)
         ? widget.buckets[activeIdx]
@@ -241,15 +263,16 @@ class _AppStatusStripState extends State<AppStatusStrip> {
     final overallColor = overall >= 99.9
         ? colors.success
         : overall >= 99.0
-            ? colors.warn
-            : colors.error;
+        ? colors.warn
+        : colors.error;
     final overallBg = overall >= 99.9
         ? colors.successBg
         : overall >= 99.0
-            ? colors.warnBg
-            : colors.errorBg;
+        ? colors.warnBg
+        : colors.errorBg;
 
-    final startText = widget.startLabel ??
+    final startText =
+        widget.startLabel ??
         (widget.buckets.isNotEmpty
             ? '${widget.buckets.length} buckets'
             : 'No buckets');
@@ -282,151 +305,157 @@ class _AppStatusStripState extends State<AppStatusStrip> {
                     bucket: activeBucket,
                     statusMeta: _statusMeta(activeBucket.status, colors),
                     formattedDate:
-                        activeBucket.label ?? _formatDate(activeBucket.timestamp),
+                        activeBucket.label ??
+                        _formatDate(activeBucket.timestamp),
                   ),
                 ),
           child: Container(
-          key: _overlayAnchorKey,
-          padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
-            border: Border.all(
-              color: _hasFocus ? colors.focusRing : colors.borderSubtle,
-              width: _hasFocus ? 2 : 1,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Wrap(
-                spacing: ZylvaniPrimitiveSpace.s3,
-                runSpacing: ZylvaniPrimitiveSpace.s2,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (widget.title != null)
-                        Text(
-                          widget.title!,
-                          style: type.bodyStrong.copyWith(color: colors.text),
-                        ),
-                      if (widget.subtitle != null)
-                        Text(
-                          widget.subtitle!,
-                          style: type.caption.copyWith(color: colors.textMuted),
-                        ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: ZylvaniPrimitiveSpace.s3,
-                      vertical: ZylvaniPrimitiveSpace.s1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: overallBg,
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.pill,
-                      ),
-                    ),
-                    child: Text(
-                      '$overallLabel uptime',
-                      style: type.monoSm.copyWith(
-                        color: overallColor,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ),
-                ],
+            key: _overlayAnchorKey,
+            padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
+              border: Border.all(
+                color: _hasFocus ? colors.focusRing : colors.borderSubtle,
+                width: _hasFocus ? 2 : 1,
               ),
-              const SizedBox(height: ZylvaniPrimitiveSpace.s3),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = constraints.maxWidth;
-                  return MouseRegion(
-                    cursor: widget.buckets.isNotEmpty
-                        ? SystemMouseCursors.click
-                        : SystemMouseCursors.basic,
-                    onHover: (event) {
-                      if (widget.buckets.isEmpty) return;
-                      final idx = _indexForDx(event.localPosition.dx, width);
-                      if (idx != _hoveredIndex || event.position != _hoverGlobal) {
-                        setState(() {
-                          _hoveredIndex = idx;
-                          _hoverGlobal = event.position;
-                        });
-                      }
-                    },
-                    onExit: (_) {
-                      if (_hoveredIndex != null) {
-                        setState(() {
-                          _hoveredIndex = null;
-                          _hoverGlobal = null;
-                        });
-                      }
-                    },
-                    child: GestureDetector(
-                      key: const ValueKey('status-strip-canvas'),
-                      onTapUp: (details) {
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Wrap(
+                  spacing: ZylvaniPrimitiveSpace.s3,
+                  runSpacing: ZylvaniPrimitiveSpace.s2,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.title != null)
+                          Text(
+                            widget.title!,
+                            style: type.bodyStrong.copyWith(color: colors.text),
+                          ),
+                        if (widget.subtitle != null)
+                          Text(
+                            widget.subtitle!,
+                            style: type.caption.copyWith(
+                              color: colors.textMuted,
+                            ),
+                          ),
+                      ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ZylvaniPrimitiveSpace.s3,
+                        vertical: ZylvaniPrimitiveSpace.s1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: overallBg,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
+                      ),
+                      child: Text(
+                        '$overallLabel uptime',
+                        style: type.monoSm.copyWith(
+                          color: overallColor,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: ZylvaniPrimitiveSpace.s3),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth;
+                    return MouseRegion(
+                      cursor: widget.buckets.isNotEmpty
+                          ? SystemMouseCursors.click
+                          : SystemMouseCursors.basic,
+                      onHover: (event) {
                         if (widget.buckets.isEmpty) return;
-                        _focusNode.requestFocus();
-                        final idx =
-                            _indexForDx(details.localPosition.dx, width);
-                        setState(() => _focusedIndex = idx);
-                        widget.onSelectBucket?.call(widget.buckets[idx]);
+                        final idx = _indexForDx(event.localPosition.dx, width);
+                        if (idx != _hoveredIndex ||
+                            event.position != _hoverGlobal) {
+                          setState(() {
+                            _hoveredIndex = idx;
+                            _hoverGlobal = event.position;
+                          });
+                        }
                       },
-                      child: SizedBox(
-                        key: _canvasKey,
-                        height: widget.barHeight,
-                        width: double.infinity,
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            painter: _StatusStripPainter(
-                              buckets: widget.buckets,
-                              activeIndex: activeIdx,
-                              operationalColor: colors.success,
-                              degradedColor: colors.warn,
-                              outageColor: colors.error,
-                              maintenanceColor: colors.info,
-                              unknownColor: colors.borderStrong,
-                              highlightColor: colors.text,
+                      onExit: (_) {
+                        if (_hoveredIndex != null) {
+                          setState(() {
+                            _hoveredIndex = null;
+                            _hoverGlobal = null;
+                          });
+                        }
+                      },
+                      child: GestureDetector(
+                        key: const ValueKey('status-strip-canvas'),
+                        onTapUp: (details) {
+                          if (widget.buckets.isEmpty) return;
+                          _focusNode.requestFocus();
+                          final idx = _indexForDx(
+                            details.localPosition.dx,
+                            width,
+                          );
+                          setState(() => _focusedIndex = idx);
+                          widget.onSelectBucket?.call(widget.buckets[idx]);
+                        },
+                        child: SizedBox(
+                          key: _canvasKey,
+                          height: widget.barHeight,
+                          width: double.infinity,
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: _StatusStripPainter(
+                                buckets: widget.buckets,
+                                activeIndex: activeIdx,
+                                operationalColor: colors.success,
+                                degradedColor: colors.warn,
+                                outageColor: colors.error,
+                                maintenanceColor: colors.info,
+                                unknownColor: colors.borderStrong,
+                                highlightColor: colors.text,
+                              ),
                             ),
                           ),
                         ),
                       ),
+                    );
+                  },
+                ),
+                const SizedBox(height: ZylvaniPrimitiveSpace.s2),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        startText,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.caption.copyWith(color: colors.textSubtle),
+                      ),
                     ),
-                  );
-                },
-              ),
-              const SizedBox(height: ZylvaniPrimitiveSpace.s2),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Flexible(
-                    child: Text(
-                      startText,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.caption.copyWith(color: colors.textSubtle),
+                    const SizedBox(width: ZylvaniPrimitiveSpace.s2),
+                    Flexible(
+                      child: Text(
+                        endText,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: type.caption.copyWith(color: colors.textSubtle),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: ZylvaniPrimitiveSpace.s2),
-                  Flexible(
-                    child: Text(
-                      endText,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: type.caption.copyWith(color: colors.textSubtle),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -443,9 +472,7 @@ class _AppStatusStripState extends State<AppStatusStrip> {
     final canvas = _canvasKey.currentContext?.findRenderObject();
     if (canvas is! RenderBox || !canvas.hasSize) return null;
     final slot = canvas.size.width / widget.buckets.length;
-    final global = canvas.localToGlobal(
-      Offset(slot * activeIdx + slot / 2, 0),
-    );
+    final global = canvas.localToGlobal(Offset(slot * activeIdx + slot / 2, 0));
     return anchorBox.globalToLocal(global);
   }
 }
@@ -492,10 +519,7 @@ class _BucketDetailBanner extends StatelessWidget {
               color: bg,
               borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
             ),
-            child: Text(
-              label,
-              style: type.labelSm.copyWith(color: fg),
-            ),
+            child: Text(label, style: type.labelSm.copyWith(color: fg)),
           ),
           Text(
             formattedDate,
@@ -550,12 +574,12 @@ class _StatusStripPainter extends CustomPainter {
   final Color highlightColor;
 
   Color _colorFor(ZylvaniStatusLevel level) => switch (level) {
-        ZylvaniStatusLevel.operational => operationalColor,
-        ZylvaniStatusLevel.degraded => degradedColor,
-        ZylvaniStatusLevel.outage => outageColor,
-        ZylvaniStatusLevel.maintenance => maintenanceColor,
-        ZylvaniStatusLevel.unknown => unknownColor,
-      };
+    ZylvaniStatusLevel.operational => operationalColor,
+    ZylvaniStatusLevel.degraded => degradedColor,
+    ZylvaniStatusLevel.outage => outageColor,
+    ZylvaniStatusLevel.maintenance => maintenanceColor,
+    ZylvaniStatusLevel.unknown => unknownColor,
+  };
 
   @override
   void paint(Canvas canvas, Size size) {

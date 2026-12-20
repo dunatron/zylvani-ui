@@ -7,6 +7,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Warm Obsidian code and CLI snippet container with an elevated header bar
 /// (language/filename pill badge + animated `Copy` → `Copied` pill button),
@@ -64,7 +65,7 @@ class _AppCodeBlockState extends State<AppCodeBlock> {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -107,37 +108,37 @@ class _AppCodeBlockState extends State<AppCodeBlock> {
                 children: [
                   Flexible(
                     child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 3.5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.pill,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 3.5,
                       ),
-                    ),
-                    child: Text(
-                      headerLabel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.monoSm.copyWith(
-                        fontSize: 11.5,
-                        color: colors.textMuted,
-                        fontWeight: FontWeight.w500,
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
                       ),
-                  ),
+                      child: Text(
+                        headerLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.monoSm.copyWith(
+                          fontSize: 11.5,
+                          color: colors.textMuted,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ),
                   ),
                   if (widget.filename != null && widget.language != null) ...[
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                      widget.language!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.caption.copyWith(color: colors.textSubtle),
-                    ),
+                        widget.language!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.caption.copyWith(color: colors.textSubtle),
+                      ),
                     ),
                   ],
                   const Spacer(),

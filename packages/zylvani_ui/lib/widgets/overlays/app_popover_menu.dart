@@ -6,6 +6,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import 'app_kbd.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Base entry type for [AppPopoverMenu].
 sealed class AppMenuEntry {
@@ -60,11 +61,8 @@ class AppPopoverMenu extends StatefulWidget {
   final List<AppMenuEntry> entries;
 
   /// Trigger builder receiving a [toggle] callback and current [isOpen] state.
-  final Widget Function(
-    BuildContext context,
-    VoidCallback toggle,
-    bool isOpen,
-  ) builder;
+  final Widget Function(BuildContext context, VoidCallback toggle, bool isOpen)
+  builder;
 
   final double width;
   final Alignment targetAnchor;
@@ -123,7 +121,7 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
       _activeEnabledIdx = -1;
     });
     _portal.show();
-    final disableAnim = MediaQuery.disableAnimationsOf(context);
+    final disableAnim = zylvaniReduceMotionOf(context);
     if (disableAnim) {
       _anim.value = 1.0;
     } else {
@@ -142,7 +140,7 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
       _open = false;
       _activeEnabledIdx = -1;
     });
-    final disableAnim = MediaQuery.disableAnimationsOf(context);
+    final disableAnim = zylvaniReduceMotionOf(context);
     if (!disableAnim) {
       await _anim.reverse();
     } else {
@@ -218,7 +216,8 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
           final colors = theme.colors;
           final enabledItems = _enabledItems;
           final activeItem =
-              (_activeEnabledIdx >= 0 && _activeEnabledIdx < enabledItems.length)
+              (_activeEnabledIdx >= 0 &&
+                  _activeEnabledIdx < enabledItems.length)
               ? enabledItems[_activeEnabledIdx]
               : null;
 
@@ -252,7 +251,8 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
                           alignment: widget.followerAnchor,
                           child: ZylvaniTestSemantics(
                             identifier:
-                                widget.semanticsIdentifier ?? 'app-popover-menu',
+                                widget.semanticsIdentifier ??
+                                'app-popover-menu',
                             label: 'Menu',
                             container: true,
                             explicitChildNodes: true,
@@ -271,7 +271,8 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
                                 ),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: [
                                     for (final entry in widget.entries)
                                       switch (entry) {
@@ -342,7 +343,7 @@ class _PopoverMenuRowState extends State<_PopoverMenuRow> {
     final colors = theme.colors;
     final type = theme.typography;
     final enabled = widget.item.enabled;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
     final active = _hovered || widget.highlighted;

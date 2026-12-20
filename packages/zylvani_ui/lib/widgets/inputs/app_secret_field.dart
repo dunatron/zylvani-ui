@@ -7,6 +7,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Masked secret input/display field with Reveal/Hide eye toggle, zero-width-jump
 /// Copy button, optional `onGenerate` key generator trigger, and an optional
@@ -128,7 +129,7 @@ class _AppSecretFieldState extends State<AppSecretField> {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
     final score = AppSecretField.evaluateStrength(_controller.text);
@@ -210,7 +211,9 @@ class _AppSecretFieldState extends State<AppSecretField> {
                     // Reveal / Hide toggle (zero-width-jump)
                     ZylvaniInteractiveSurface(
                       semanticsIdentifier: 'secret-toggle-reveal',
-                      semanticLabel: _revealed ? 'Hide secret' : 'Reveal secret',
+                      semanticLabel: _revealed
+                          ? 'Hide secret'
+                          : 'Reveal secret',
                       semanticToggled: _revealed,
                       onTap: () => setState(() => _revealed = !_revealed),
                       duration: duration,
@@ -230,14 +233,14 @@ class _AppSecretFieldState extends State<AppSecretField> {
                           ExcludeSemantics(
                             child: Opacity(
                               opacity: 0,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(width: 14),
-                                const SizedBox(width: 5),
-                                Text('Reveal', style: type.labelSm),
-                              ],
-                            ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const SizedBox(width: 14),
+                                  const SizedBox(width: 5),
+                                  Text('Reveal', style: type.labelSm),
+                                ],
+                              ),
                             ),
                           ),
                           Row(
@@ -253,7 +256,9 @@ class _AppSecretFieldState extends State<AppSecretField> {
                               const SizedBox(width: 5),
                               Text(
                                 _revealed ? 'Hide' : 'Reveal',
-                                style: type.labelSm.copyWith(color: colors.text),
+                                style: type.labelSm.copyWith(
+                                  color: colors.text,
+                                ),
                               ),
                             ],
                           ),
@@ -270,8 +275,9 @@ class _AppSecretFieldState extends State<AppSecretField> {
                         ZylvaniPrimitiveRadius.pill,
                       ),
                       restingColor: _copied ? colors.successBg : colors.surface,
-                      hoverColor:
-                          _copied ? colors.successBg : colors.hoverOverlay,
+                      hoverColor: _copied
+                          ? colors.successBg
+                          : colors.hoverOverlay,
                       restingBorderColor: _copied
                           ? colors.success.withValues(alpha: 0.4)
                           : colors.borderSubtle,
@@ -285,14 +291,14 @@ class _AppSecretFieldState extends State<AppSecretField> {
                           ExcludeSemantics(
                             child: Opacity(
                               opacity: 0,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const SizedBox(width: 14),
-                                const SizedBox(width: 5),
-                                Text('Copied', style: type.labelSm),
-                              ],
-                            ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const SizedBox(width: 14),
+                                  const SizedBox(width: 5),
+                                  Text('Copied', style: type.labelSm),
+                                ],
+                              ),
                             ),
                           ),
                           Row(
@@ -311,8 +317,7 @@ class _AppSecretFieldState extends State<AppSecretField> {
                               Text(
                                 _copied ? 'Copied' : 'Copy',
                                 style: type.labelSm.copyWith(
-                                  color:
-                                      _copied ? colors.success : colors.text,
+                                  color: _copied ? colors.success : colors.text,
                                 ),
                               ),
                             ],
@@ -340,20 +345,22 @@ class _AppSecretFieldState extends State<AppSecretField> {
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
                           child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.auto_awesome_rounded,
-                              size: 14,
-                              color: colors.accent,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              'Generate',
-                              style: type.labelSm.copyWith(color: colors.text),
-                            ),
-                          ],
-                        ),
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.auto_awesome_rounded,
+                                size: 14,
+                                color: colors.accent,
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                'Generate',
+                                style: type.labelSm.copyWith(
+                                  color: colors.text,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                   ],

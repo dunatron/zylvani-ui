@@ -9,6 +9,7 @@ import '../../theme/extensions/zylvani_typography.dart';
 import '../dataviz/chart_hover_overlay.dart';
 import 'lttb_downsample.dart';
 import 'time_domain_controller.dart';
+import '../dataviz/app_chart_state.dart';
 
 /// Single 2D cell inside [AppHeatmap].
 @immutable
@@ -82,6 +83,11 @@ class AppHeatmap extends StatefulWidget {
     this.height = 188,
     this.title,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<String> timeLabels;
@@ -93,6 +99,23 @@ class AppHeatmap extends StatefulWidget {
   final double height;
   final String? title;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppHeatmap> createState() => _AppHeatmapState();
@@ -166,6 +189,21 @@ class _AppHeatmapState extends State<AppHeatmap> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty:
+          widget.buckets.isEmpty ||
+          widget.timeLabels.isEmpty ||
+          widget.valueLabels.isEmpty,
+      height: widget.height,
+      emptyTitle: widget.emptyTitle ?? 'No density',
+      emptyBody: widget.emptyBody ?? 'No heatmap cells in this window.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -190,7 +228,10 @@ class _AppHeatmapState extends State<AppHeatmap> {
           children: [
             if (widget.title != null || widget.percentiles.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 child: Wrap(
                   spacing: 10,
                   runSpacing: 6,
@@ -219,7 +260,9 @@ class _AppHeatmapState extends State<AppHeatmap> {
                               const SizedBox(width: 4),
                               Text(
                                 p.label,
-                                style: type.monoSm.copyWith(color: colors.textMuted),
+                                style: type.monoSm.copyWith(
+                                  color: colors.textMuted,
+                                ),
                               ),
                             ],
                           ),
@@ -238,16 +281,20 @@ class _AppHeatmapState extends State<AppHeatmap> {
                     int? syncedCol;
                     if (listenable?.hoverTime != null &&
                         widget.timeLabels.isNotEmpty) {
-                      final f = listenable!.fractionForTime(listenable.hoverTime!);
-                      syncedCol = (f * widget.timeLabels.length)
-                          .floor()
-                          .clamp(0, widget.timeLabels.length - 1);
+                      final f = listenable!.fractionForTime(
+                        listenable.hoverTime!,
+                      );
+                      syncedCol = (f * widget.timeLabels.length).floor().clamp(
+                        0,
+                        widget.timeLabels.length - 1,
+                      );
                     }
                     return MouseRegion(
                       onHover: (e) {
                         final cell = _cellAt(e.localPosition, size);
                         _hoverPosition = e.localPosition;
-                        if (cell?.$1 != _hoverTimeIdx || cell?.$2 != _hoverValueIdx) {
+                        if (cell?.$1 != _hoverTimeIdx ||
+                            cell?.$2 != _hoverValueIdx) {
                           setState(() {
                             _hoverTimeIdx = cell?.$1;
                             _hoverValueIdx = cell?.$2;
@@ -304,13 +351,15 @@ class _AppHeatmapState extends State<AppHeatmap> {
                                 });
                               },
                         child: ChartHoverOverlay(
-                          anchor: _hoverTimeIdx != null &&
+                          anchor:
+                              _hoverTimeIdx != null &&
                                   _hoverValueIdx != null &&
                                   _hoverTimeIdx! < widget.timeLabels.length &&
                                   _hoverValueIdx! < widget.valueLabels.length
                               ? _hoverPosition
                               : null,
-                          tooltip: _hoverTimeIdx != null &&
+                          tooltip:
+                              _hoverTimeIdx != null &&
                                   _hoverValueIdx != null &&
                                   _hoverTimeIdx! < widget.timeLabels.length &&
                                   _hoverValueIdx! < widget.valueLabels.length
@@ -318,7 +367,8 @@ class _AppHeatmapState extends State<AppHeatmap> {
                                   title: widget.timeLabels[_hoverTimeIdx!],
                                   rows: [
                                     ChartTooltipRow(
-                                      label: 'bin ${widget.valueLabels[_hoverValueIdx!]}',
+                                      label:
+                                          'bin ${widget.valueLabels[_hoverValueIdx!]}',
                                       value: (hoveredBucket?.count ?? 0)
                                           .toStringAsFixed(0),
                                       valueColor: null,
@@ -327,23 +377,23 @@ class _AppHeatmapState extends State<AppHeatmap> {
                                 )
                               : null,
                           child: RepaintBoundary(
-                          child: CustomPaint(
-                            size: size,
-                            painter: _HeatmapPainter(
-                              timeLabels: widget.timeLabels,
-                              valueLabels: widget.valueLabels,
-                              bucketMap: _bucketMap,
-                              maxCount: _maxCount,
-                              percentiles: widget.percentiles,
-                              hoverTimeIdx: _hoverTimeIdx ?? syncedCol,
-                              hoverValueIdx: _hoverValueIdx,
-                              dragAnchor: _dragAnchorCell,
-                              dragCurrent: _dragCurrentCell,
-                              colors: colors,
-                              typography: type,
+                            child: CustomPaint(
+                              size: size,
+                              painter: _HeatmapPainter(
+                                timeLabels: widget.timeLabels,
+                                valueLabels: widget.valueLabels,
+                                bucketMap: _bucketMap,
+                                maxCount: _maxCount,
+                                percentiles: widget.percentiles,
+                                hoverTimeIdx: _hoverTimeIdx ?? syncedCol,
+                                hoverValueIdx: _hoverValueIdx,
+                                dragAnchor: _dragAnchorCell,
+                                dragCurrent: _dragCurrentCell,
+                                colors: colors,
+                                typography: type,
+                              ),
                             ),
                           ),
-                        ),
                         ),
                       ),
                     );
@@ -397,7 +447,8 @@ Color _heatmapColor(double t, ZylvaniSemanticColors colors) {
   final clamped = t.clamp(0.0, 1.0);
   if (clamped <= 0.001) return colors.raised;
   if (clamped < 0.35) {
-    return Color.lerp(colors.infoBg, colors.info, clamped / 0.35) ?? colors.info;
+    return Color.lerp(colors.infoBg, colors.info, clamped / 0.35) ??
+        colors.info;
   }
   if (clamped < 0.72) {
     return Color.lerp(colors.info, colors.accent, (clamped - 0.35) / 0.37) ??
@@ -453,7 +504,9 @@ class _HeatmapPainter extends CustomPainter {
     for (var c = 0; c < cols; c++) {
       for (var r = 0; r < rows; r++) {
         final b = bucketMap[(c, r)];
-        final intensity = b == null ? 0.0 : (b.count / maxCount).clamp(0.0, 1.0);
+        final intensity = b == null
+            ? 0.0
+            : (b.count / maxCount).clamp(0.0, 1.0);
         final x = yAxisW + c * cellW;
         final y = topPad + (rows - 1 - r) * cellH;
         final rect = Rect.fromLTWH(
@@ -481,7 +534,9 @@ class _HeatmapPainter extends CustomPainter {
           started = false;
           continue;
         }
-        final norm = series.normalized ? v.clamp(0.0, 1.0) : (v / rows).clamp(0.0, 1.0);
+        final norm = series.normalized
+            ? v.clamp(0.0, 1.0)
+            : (v / rows).clamp(0.0, 1.0);
         final px = yAxisW + (i + 0.5) * cellW;
         final py = topPad + plotH * (1.0 - norm);
         if (!started) {
@@ -555,7 +610,10 @@ class _HeatmapPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: valueLabels[r],
-          style: typography.monoSm.copyWith(fontSize: 10, color: colors.textSubtle),
+          style: typography.monoSm.copyWith(
+            fontSize: 10,
+            color: colors.textSubtle,
+          ),
         ),
         maxLines: 1,
         textDirection: TextDirection.ltr,
@@ -588,7 +646,10 @@ class _HeatmapPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: timeLabels[c],
-          style: typography.monoSm.copyWith(fontSize: 10, color: colors.textSubtle),
+          style: typography.monoSm.copyWith(
+            fontSize: 10,
+            color: colors.textSubtle,
+          ),
         ),
         maxLines: 1,
         textDirection: TextDirection.ltr,
@@ -637,6 +698,11 @@ class AppDurationHistogram extends StatelessWidget {
     this.height = 132,
     this.title,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<ZylvaniDurationBucket> buckets;
@@ -647,15 +713,43 @@ class AppDurationHistogram extends StatelessWidget {
   final String? title;
   final String? semanticsIdentifier;
 
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
+
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: loading,
+      error: error,
+      empty: buckets.isEmpty,
+      height: height,
+      emptyTitle: emptyTitle ?? 'No durations',
+      emptyBody: emptyBody ?? 'No duration samples in this window.',
+      onRetry: onRetry,
+      semanticsIdentifier: semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
 
     return ZylvaniTestSemantics(
-      identifier:
-          semanticsIdentifier ?? 'zylvani.telemetry.duration_histogram',
+      identifier: semanticsIdentifier ?? 'zylvani.telemetry.duration_histogram',
       label: title ?? 'Duration distribution histogram',
       child: Container(
         decoration: BoxDecoration(
@@ -668,9 +762,15 @@ class AppDurationHistogram extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (title != null || p50Ms != null || p95Ms != null || p99Ms != null)
+            if (title != null ||
+                p50Ms != null ||
+                p95Ms != null ||
+                p99Ms != null)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 child: Wrap(
                   spacing: 10,
                   runSpacing: 6,
@@ -678,7 +778,10 @@ class AppDurationHistogram extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     if (title != null)
-                      Text(title!, style: type.label.copyWith(color: colors.text)),
+                      Text(
+                        title!,
+                        style: type.label.copyWith(color: colors.text),
+                      ),
                     Wrap(
                       spacing: 10,
                       runSpacing: 4,
@@ -780,7 +883,11 @@ class _DurationHistogramPainter extends CustomPainter {
         ..color = color
         ..strokeWidth = 1.5;
       for (double y = topPad; y < topPad + plotH; y += 6) {
-        canvas.drawLine(Offset(x, y), Offset(x, math.min(y + 3.5, topPad + plotH)), paint);
+        canvas.drawLine(
+          Offset(x, y),
+          Offset(x, math.min(y + 3.5, topPad + plotH)),
+          paint,
+        );
       }
       final tp = TextPainter(
         text: TextSpan(
@@ -793,7 +900,9 @@ class _DurationHistogramPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      final lx = (x - tp.width / 2).clamp(0.0, math.max(0.0, size.width - tp.width)).toDouble();
+      final lx = (x - tp.width / 2)
+          .clamp(0.0, math.max(0.0, size.width - tp.width))
+          .toDouble();
       tp.paint(canvas, Offset(lx, 0));
     }
 
@@ -805,7 +914,10 @@ class _DurationHistogramPainter extends CustomPainter {
     final startTp = TextPainter(
       text: TextSpan(
         text: buckets.first.label ?? '${minMs.toStringAsFixed(0)}ms',
-        style: typography.monoSm.copyWith(fontSize: 10, color: colors.textSubtle),
+        style: typography.monoSm.copyWith(
+          fontSize: 10,
+          color: colors.textSubtle,
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -814,7 +926,10 @@ class _DurationHistogramPainter extends CustomPainter {
     final endTp = TextPainter(
       text: TextSpan(
         text: buckets.last.label ?? '${maxMs.toStringAsFixed(0)}ms',
-        style: typography.monoSm.copyWith(fontSize: 10, color: colors.textSubtle),
+        style: typography.monoSm.copyWith(
+          fontSize: 10,
+          color: colors.textSubtle,
+        ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();

@@ -9,6 +9,7 @@ import '../buttons/zylvani_interactive_surface.dart';
 import '../dataviz/chart_hover_overlay.dart';
 import 'lttb_downsample.dart';
 import 'time_domain_controller.dart';
+import '../dataviz/app_chart_state.dart';
 
 /// Single metric series rendered inside [AppTimeSeriesChart].
 @immutable
@@ -53,6 +54,11 @@ class AppTimeSeriesChart extends StatefulWidget {
     this.zoomOnBrush = true,
     this.showLegend = true,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<ZylvaniTimeSeries> series;
@@ -66,6 +72,23 @@ class AppTimeSeriesChart extends StatefulWidget {
   final bool zoomOnBrush;
   final bool showLegend;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppTimeSeriesChart> createState() => _AppTimeSeriesChartState();
@@ -121,7 +144,9 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
 
   @override
   void dispose() {
-    (widget.controller ?? _internalController)?.removeListener(_onDomainChanged);
+    (widget.controller ?? _internalController)?.removeListener(
+      _onDomainChanged,
+    );
     _internalController?.dispose();
     super.dispose();
   }
@@ -199,6 +224,19 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty:
+          widget.series.isEmpty || widget.series.every((s) => s.points.isEmpty),
+      height: widget.height,
+      emptyTitle: widget.emptyTitle ?? 'No samples',
+      emptyBody: widget.emptyBody ?? 'No points in this time window.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
@@ -344,10 +382,11 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final chartWidth = constraints.maxWidth;
-                  final downsampled = <ZylvaniTimeSeries, List<ZylvaniTimePoint>>{
-                    for (final s in activeSeries)
-                      s: _prepareSeriesPoints(s, chartWidth),
-                  };
+                  final downsampled =
+                      <ZylvaniTimeSeries, List<ZylvaniTimePoint>>{
+                        for (final s in activeSeries)
+                          s: _prepareSeriesPoints(s, chartWidth),
+                      };
 
                   return MouseRegion(
                     cursor: SystemMouseCursors.precise,
@@ -378,7 +417,9 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
                         final t = _domain.timeForFraction(
                           (d.localPosition.dx / chartWidth).clamp(0.0, 1.0),
                         );
-                        final start = t.isBefore(_dragAnchor!) ? t : _dragAnchor!;
+                        final start = t.isBefore(_dragAnchor!)
+                            ? t
+                            : _dragAnchor!;
                         final end = t.isBefore(_dragAnchor!) ? _dragAnchor! : t;
                         _domain.setBrushSelection(
                           DateTimeRange(start: start, end: end),
@@ -426,24 +467,24 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
                                 ],
                               ),
                         child: RepaintBoundary(
-                        child: CustomPaint(
-                          size: Size(chartWidth, widget.height),
-                          painter: _AppTimeSeriesPainter(
-                            seriesPoints: downsampled,
-                            visibleDomain: _domain.visibleDomain,
-                            hoverTime: hoverTime,
-                            brushSelection: _domain.brushSelection,
-                            thresholds: widget.thresholds,
-                            annotations: widget.annotations,
-                            colors: colors,
-                            textStyle: type.mono.copyWith(
-                              fontSize: 10,
-                              color: colors.textSubtle,
+                          child: CustomPaint(
+                            size: Size(chartWidth, widget.height),
+                            painter: _AppTimeSeriesPainter(
+                              seriesPoints: downsampled,
+                              visibleDomain: _domain.visibleDomain,
+                              hoverTime: hoverTime,
+                              brushSelection: _domain.brushSelection,
+                              thresholds: widget.thresholds,
+                              annotations: widget.annotations,
+                              colors: colors,
+                              textStyle: type.mono.copyWith(
+                                fontSize: 10,
+                                color: colors.textSubtle,
+                              ),
+                              resolveTone: _resolveTone,
                             ),
-                            resolveTone: _resolveTone,
                           ),
                         ),
-                      ),
                       ),
                     ),
                   );
@@ -456,24 +497,24 @@ class _AppTimeSeriesChartState extends State<AppTimeSeriesChart> {
               children: [
                 Flexible(
                   child: Text(
-                  _formatClock(_domain.visibleDomain.start),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.mono.copyWith(
-                    fontSize: 10,
-                    color: colors.textSubtle,
-                  ),
+                    _formatClock(_domain.visibleDomain.start),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.mono.copyWith(
+                      fontSize: 10,
+                      color: colors.textSubtle,
+                    ),
                   ),
                 ),
                 Flexible(
                   child: Text(
-                  _formatClock(_domain.visibleDomain.end),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.mono.copyWith(
-                    fontSize: 10,
-                    color: colors.textSubtle,
-                  ),
+                    _formatClock(_domain.visibleDomain.end),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.mono.copyWith(
+                      fontSize: 10,
+                      color: colors.textSubtle,
+                    ),
                   ),
                 ),
               ],

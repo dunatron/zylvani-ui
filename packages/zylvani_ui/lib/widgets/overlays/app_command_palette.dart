@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import 'app_kbd.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Single actionable entry inside [AppCommandPalette].
 @immutable
@@ -53,10 +54,8 @@ Future<AppCommandItem?> showAppCommandPalette({
   String? semanticsIdentifier,
 }) {
   final theme = ZylvaniTheme.of(context);
-  final disableAnim = MediaQuery.disableAnimationsOf(context);
-  final duration = disableAnim
-      ? Duration.zero
-      : ZylvaniPrimitiveMotion.normal;
+  final disableAnim = zylvaniReduceMotionOf(context);
+  final duration = disableAnim ? Duration.zero : ZylvaniPrimitiveMotion.normal;
 
   return showGeneralDialog<AppCommandItem>(
     context: context,
@@ -243,211 +242,224 @@ class _AppCommandPaletteState extends State<AppCommandPalette> {
         policy: OrderedTraversalPolicy(),
         child: ZylvaniTestSemantics(
           identifier: widget.semanticsIdentifier ?? 'app-command-palette',
-      label: 'Command Palette',
-      container: true,
-      explicitChildNodes: true,
-      child: Focus(
-        onKeyEvent: _handleKeyEvent,
-        child: Material(
-          color: Colors.transparent,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: widget.maxWidth),
-            child: Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: colors.raised,
-                borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.panel),
-                border: Border.all(color: colors.borderSubtle),
-                boxShadow: theme.elevation.e3,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Top pill search header
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                    child: Container(
-                      height: 44,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        borderRadius: BorderRadius.circular(
-                          ZylvaniPrimitiveRadius.pill,
-                        ),
-                        border: Border.all(color: colors.borderSubtle),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.search_rounded,
-                            size: 18,
-                            color: colors.textMuted,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: ZylvaniTestSemantics(
-                              identifier: 'command-palette-search',
-                              label: widget.placeholder,
-                                                            child: TextField(
-                                controller: _controller,
-                                focusNode: _inputFocus,
-                                autofocus: widget.autofocus,
-                                style: type.body.copyWith(color: colors.text),
-                                cursorColor: colors.accent,
-                                decoration: InputDecoration(
-                                  isDense: true,
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  filled: false,
-                                  contentPadding: EdgeInsets.zero,
-                                  hintText: widget.placeholder,
-                                  hintStyle: type.body.copyWith(
-                                    color: colors.textSubtle,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (_query.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: _PaletteClearButton(
-                                onTap: () => _controller.clear(),
-                              ),
-                            ),
-                          const AppKbd('Esc'),
-                        ],
-                      ),
+          label: 'Command Palette',
+          container: true,
+          explicitChildNodes: true,
+          child: Focus(
+            onKeyEvent: _handleKeyEvent,
+            child: Material(
+              color: Colors.transparent,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: widget.maxWidth),
+                child: Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: colors.raised,
+                    borderRadius: BorderRadius.circular(
+                      ZylvaniPrimitiveRadius.panel,
                     ),
+                    border: Border.all(color: colors.borderSubtle),
+                    boxShadow: theme.elevation.e3,
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
-                  // Results list
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: widget.maxListHeight),
-                    child: filtered.isEmpty
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 36,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Top pill search header
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                        child: Container(
+                          height: 44,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(
+                            color: colors.surface,
+                            borderRadius: BorderRadius.circular(
+                              ZylvaniPrimitiveRadius.pill,
                             ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.search_off_rounded,
-                                  size: 28,
-                                  color: colors.textSubtle,
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  widget.emptyTitle,
-                                  style: type.label.copyWith(
-                                    color: colors.text,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  widget.emptySubtitle,
-                                  style: type.caption.copyWith(
-                                    color: colors.textMuted,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
-                            ),
-                          )
-                        : ListView(
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                            border: Border.all(color: colors.borderSubtle),
+                          ),
+                          child: Row(
                             children: [
-                              for (final entry in grouped.entries) ...[
-                                if (entry.key != null)
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      12,
-                                      8,
-                                      12,
-                                      6,
+                              Icon(
+                                Icons.search_rounded,
+                                size: 18,
+                                color: colors.textMuted,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: ZylvaniTestSemantics(
+                                  identifier: 'command-palette-search',
+                                  label: widget.placeholder,
+                                  child: TextField(
+                                    controller: _controller,
+                                    focusNode: _inputFocus,
+                                    autofocus: widget.autofocus,
+                                    style: type.body.copyWith(
+                                      color: colors.text,
                                     ),
-                                    child: Text(
-                                      entry.key!.toUpperCase(),
-                                      style: type.captionStrong.copyWith(
+                                    cursorColor: colors.accent,
+                                    decoration: InputDecoration(
+                                      isDense: true,
+                                      border: InputBorder.none,
+                                      enabledBorder: InputBorder.none,
+                                      focusedBorder: InputBorder.none,
+                                      filled: false,
+                                      contentPadding: EdgeInsets.zero,
+                                      hintText: widget.placeholder,
+                                      hintStyle: type.body.copyWith(
                                         color: colors.textSubtle,
-                                        letterSpacing: 0.6,
-                                        fontSize: 10.5,
                                       ),
                                     ),
                                   ),
-                                for (final (flatIndex, item) in entry.value)
-                                  _CommandRow(
-                                    item: item,
-                                    active: flatIndex == safeActive,
-                                    onHover: () {
-                                      if (_activeIndex != flatIndex) {
-                                        setState(
-                                          () => _activeIndex = flatIndex,
-                                        );
-                                      }
-                                    },
-                                    onTap: () {
-                                      if (widget.onSelected != null) {
-                                        widget.onSelected!(item);
-                                      } else {
-                                        item.onSelected?.call();
-                                      }
-                                    },
+                                ),
+                              ),
+                              if (_query.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 6),
+                                  child: _PaletteClearButton(
+                                    onTap: () => _controller.clear(),
                                   ),
-                              ],
+                                ),
+                              const AppKbd('Esc'),
                             ],
                           ),
+                        ),
+                      ),
+                      Divider(height: 1, color: colors.borderSubtle),
+                      // Results list
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: widget.maxListHeight,
+                        ),
+                        child: filtered.isEmpty
+                            ? Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                  vertical: 36,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.search_off_rounded,
+                                      size: 28,
+                                      color: colors.textSubtle,
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      widget.emptyTitle,
+                                      style: type.label.copyWith(
+                                        color: colors.text,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      widget.emptySubtitle,
+                                      style: type.caption.copyWith(
+                                        color: colors.textMuted,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : ListView(
+                                shrinkWrap: true,
+                                padding: const EdgeInsets.fromLTRB(
+                                  10,
+                                  8,
+                                  10,
+                                  10,
+                                ),
+                                children: [
+                                  for (final entry in grouped.entries) ...[
+                                    if (entry.key != null)
+                                      Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          12,
+                                          8,
+                                          12,
+                                          6,
+                                        ),
+                                        child: Text(
+                                          entry.key!.toUpperCase(),
+                                          style: type.captionStrong.copyWith(
+                                            color: colors.textSubtle,
+                                            letterSpacing: 0.6,
+                                            fontSize: 10.5,
+                                          ),
+                                        ),
+                                      ),
+                                    for (final (flatIndex, item) in entry.value)
+                                      _CommandRow(
+                                        item: item,
+                                        active: flatIndex == safeActive,
+                                        onHover: () {
+                                          if (_activeIndex != flatIndex) {
+                                            setState(
+                                              () => _activeIndex = flatIndex,
+                                            );
+                                          }
+                                        },
+                                        onTap: () {
+                                          if (widget.onSelected != null) {
+                                            widget.onSelected!(item);
+                                          } else {
+                                            item.onSelected?.call();
+                                          }
+                                        },
+                                      ),
+                                  ],
+                                ],
+                              ),
+                      ),
+                      Divider(height: 1, color: colors.borderSubtle),
+                      // Subtle keyboard hint footer
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            const AppShortcutHint(keys: ['↑', '↓']),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Navigate',
+                              style: type.caption.copyWith(
+                                color: colors.textSubtle,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            const AppKbd('⏎'),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Select',
+                              style: type.caption.copyWith(
+                                color: colors.textSubtle,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              '${filtered.length} ${filtered.length == 1 ? 'result' : 'results'}',
+                              style: type.caption.copyWith(
+                                color: colors.textSubtle,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  Divider(height: 1, color: colors.borderSubtle),
-                  // Subtle keyboard hint footer
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      children: [
-                        const AppShortcutHint(keys: ['↑', '↓']),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Navigate',
-                          style: type.caption.copyWith(
-                            color: colors.textSubtle,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        const AppKbd('⏎'),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Select',
-                          style: type.caption.copyWith(
-                            color: colors.textSubtle,
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          '${filtered.length} ${filtered.length == 1 ? 'result' : 'results'}',
-                          style: type.caption.copyWith(
-                            color: colors.textSubtle,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
         ),
-      ),
-      ),
       ),
     );
   }
@@ -468,7 +480,7 @@ class _PaletteClearButtonState extends State<_PaletteClearButton> {
   @override
   Widget build(BuildContext context) {
     final colors = ZylvaniTheme.of(context).colors;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -516,7 +528,7 @@ class _CommandRow extends StatelessWidget {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 

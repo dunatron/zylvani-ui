@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
@@ -11,6 +10,7 @@ import '../lists/list_density.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../buttons/zylvani_interactive_surface.dart';
 import '../lists/list_window_end.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Which size classes keep a column.
 enum ZylvaniColumnPriority {
@@ -354,7 +354,10 @@ class ZylvaniDataTable<T> extends StatelessWidget {
   }) {
     final c = context.tColors;
     final t = context.tText;
-    final visibleCols = _visible(medium, hiddenColumnLabels: hiddenColumnLabels);
+    final visibleCols = _visible(
+      medium,
+      hiddenColumnLabels: hiddenColumnLabels,
+    );
     return RepaintBoundary(
       child: Container(
         height: ZylvaniListDensity.headerHeight,
@@ -376,8 +379,9 @@ class ZylvaniDataTable<T> extends StatelessWidget {
                             child: Text(
                               visibleCols[idx].label,
                               overflow: TextOverflow.ellipsis,
-                              style: ZylvaniListDensity.header(t)
-                                  .copyWith(color: c.fgMuted),
+                              style: ZylvaniListDensity.header(
+                                t,
+                              ).copyWith(color: c.fgMuted),
                             ),
                           ),
                           ?visibleCols[idx].headerTrailing,
@@ -436,7 +440,10 @@ class ZylvaniDataTable<T> extends StatelessWidget {
                   semanticsIdentifier: rowSelectionSemanticsIdentifier,
                 ),
               ),
-            for (final col in _visible(medium, hiddenColumnLabels: hiddenColumnLabels))
+            for (final col in _visible(
+              medium,
+              hiddenColumnLabels: hiddenColumnLabels,
+            ))
               _cellBox(
                 col,
                 col.cell(context, row),
@@ -529,38 +536,40 @@ class ZylvaniDataTable<T> extends StatelessWidget {
                         if (rest.isNotEmpty) const SizedBox(height: 6),
                         LayoutBuilder(
                           builder: (context, restConstraints) => Wrap(
-                          spacing: 12,
-                          runSpacing: 4,
-                          children: [
-                            for (final col in rest)
-                              ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: restConstraints.maxWidth,
+                            spacing: 12,
+                            runSpacing: 4,
+                            children: [
+                              for (final col in rest)
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: restConstraints.maxWidth,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          '${col.label} ',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: t.caption.copyWith(
+                                            color: c.fgSubtle,
+                                          ),
+                                        ),
+                                      ),
+                                      Flexible(
+                                        child: DefaultTextStyle(
+                                          style: t.caption.copyWith(
+                                            color: c.fgMuted,
+                                          ),
+                                          child: col.cell(context, row),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                    '${col.label} ',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: t.caption.copyWith(
-                                      color: c.fgSubtle,
-                                    ),
-                                  ),
-                                  ),
-                                  Flexible(
-                                    child: DefaultTextStyle(
-                                    style: t.caption.copyWith(color: c.fgMuted),
-                                    child: col.cell(context, row),
-                                  ),
-                                  ),
-                                ],
-                              ),
-                              ),
-                          ],
-                        ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -769,7 +778,6 @@ class ZylvaniDataTableSliver<T> extends StatelessWidget {
   }
 }
 
-
 class _InteractiveTableRow extends StatefulWidget {
   const _InteractiveTableRow({
     required this.selected,
@@ -809,7 +817,9 @@ class _InteractiveTableRowState extends State<_InteractiveTableRow> {
         widget.baseColor,
       );
     } else if (widget.selected) {
-      bg = _hovered ? Color.alphaBlend(c.stateHover, c.stateSelected) : c.stateSelected;
+      bg = _hovered
+          ? Color.alphaBlend(c.stateHover, c.stateSelected)
+          : c.stateSelected;
     } else if (_hovered) {
       bg = Color.alphaBlend(
         sem.text.withValues(alpha: isDark ? 0.04 : 0.03),
@@ -837,10 +847,12 @@ class _InteractiveTableRowState extends State<_InteractiveTableRow> {
         onTap: widget.onTap,
         onTapDown: interactive ? (_) => setState(() => _pressed = true) : null,
         onTapUp: interactive ? (_) => setState(() => _pressed = false) : null,
-        onTapCancel: interactive ? () => setState(() => _pressed = false) : null,
+        onTapCancel: interactive
+            ? () => setState(() => _pressed = false)
+            : null,
         child: AnimatedContainer(
           duration: duration,
-          curve: Curves.easeOutCubic,
+          curve: context.tMotion.enter,
           constraints: BoxConstraints(minHeight: widget.minHeight),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           decoration: BoxDecoration(
@@ -859,7 +871,6 @@ class _InteractiveTableRowState extends State<_InteractiveTableRow> {
     );
   }
 }
-
 
 class _ZylvaniDataTableV2Shell<T> extends StatefulWidget {
   const _ZylvaniDataTableV2Shell({required this.table});
@@ -922,7 +933,9 @@ class _ZylvaniDataTableV2ShellState<T>
     }
     if (key == LogicalKeyboardKey.keyK || key == LogicalKeyboardKey.arrowUp) {
       final cur = _effectiveActiveIndex;
-      final curPos = cur == null ? visibleIndices.length : visibleIndices.indexOf(cur);
+      final curPos = cur == null
+          ? visibleIndices.length
+          : visibleIndices.indexOf(cur);
       final nextPos = (curPos - 1).clamp(0, visibleIndices.length - 1);
       final nextIdx = visibleIndices[nextPos];
       setState(() => _internalActiveIndex = nextIdx);
@@ -956,8 +969,8 @@ class _ZylvaniDataTableV2ShellState<T>
         if (t.rowFilter != null
             ? t.rowFilter!(t.rows[i], q)
             : (t.rowSemanticsSummary?.call(t.rows[i]) ?? t.rows[i].toString())
-                .toLowerCase()
-                .contains(q))
+                  .toLowerCase()
+                  .contains(q))
           i,
     ];
   }
@@ -968,9 +981,8 @@ class _ZylvaniDataTableV2ShellState<T>
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
+    final reduceMotion = zylvaniReduceMotionOf(context);
+    final duration = reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.fast;
 
     final visibleIndices = _computeVisibleIndices();
     final hasBulkBar =
@@ -1081,7 +1093,11 @@ class _ZylvaniDataTableV2ShellState<T>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.view_column_outlined, size: 14, color: colors.textMuted),
+              Icon(
+                Icons.view_column_outlined,
+                size: 14,
+                color: colors.textMuted,
+              ),
               const SizedBox(width: 6),
               Text('Columns', style: type.caption.copyWith(color: colors.text)),
             ],
@@ -1095,7 +1111,10 @@ class _ZylvaniDataTableV2ShellState<T>
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Row(
           children: [
-            if (searchBar != null) Expanded(child: searchBar) else const Spacer(),
+            if (searchBar != null)
+              Expanded(child: searchBar)
+            else
+              const Spacer(),
             const SizedBox(width: 8),
             columnsMenu,
           ],
@@ -1109,8 +1128,9 @@ class _ZylvaniDataTableV2ShellState<T>
       widthOverrides: t.resizableColumns ? _columnWidths : null,
       onResizeColumn: t.resizableColumns ? _resizeColumn : null,
       headerTopBar: topBar,
-      hiddenColumnLabels:
-          _hiddenColumnLabels.isEmpty ? null : _hiddenColumnLabels,
+      hiddenColumnLabels: _hiddenColumnLabels.isEmpty
+          ? null
+          : _hiddenColumnLabels,
       activeRowIndex: _effectiveActiveIndex,
     );
 
@@ -1218,9 +1238,10 @@ class _ColumnResizeHandleState extends State<_ColumnResizeHandle> {
   Widget build(BuildContext context) {
     final colors = ZylvaniTheme.of(context).colors;
     final active = _hovered || _dragging;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final duration =
-        reduceMotion ? Duration.zero : ZylvaniPrimitiveMotion.instant;
+    final reduceMotion = zylvaniReduceMotionOf(context);
+    final duration = reduceMotion
+        ? Duration.zero
+        : ZylvaniPrimitiveMotion.instant;
 
     return Semantics(
       label: 'Resize ${widget.label} column',
@@ -1231,8 +1252,7 @@ class _ColumnResizeHandleState extends State<_ColumnResizeHandle> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onHorizontalDragStart: (_) => setState(() => _dragging = true),
-          onHorizontalDragUpdate: (details) =>
-              widget.onDelta(details.delta.dx),
+          onHorizontalDragUpdate: (details) => widget.onDelta(details.delta.dx),
           onHorizontalDragEnd: (_) => setState(() => _dragging = false),
           onHorizontalDragCancel: () => setState(() => _dragging = false),
           child: SizedBox(

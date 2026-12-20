@@ -6,6 +6,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/tokens/elevation.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Interactive before/after split comparison surface wrapped in a
 /// [RepaintBoundary], supporting smooth pointer drag across the full surface
@@ -102,9 +103,9 @@ class _AppCompareSliderState extends State<AppCompareSlider> {
   Widget build(BuildContext context) {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
-    final radius = widget.borderRadius ??
-        BorderRadius.circular(ZylvaniPrimitiveRadius.lg);
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final radius =
+        widget.borderRadius ?? BorderRadius.circular(ZylvaniPrimitiveRadius.lg);
+    final disableAnimations = zylvaniReduceMotionOf(context);
     final pos = _position;
     final pct = (pos * 100).round();
 
@@ -212,8 +213,10 @@ class _AppCompareSliderState extends State<AppCompareSlider> {
                                   ),
                                 ),
                                 Positioned(
-                                  left: (dividerX - 18)
-                                      .clamp(4.0, (width - 40).clamp(4.0, width)),
+                                  left: (dividerX - 18).clamp(
+                                    4.0,
+                                    (width - 40).clamp(4.0, width),
+                                  ),
                                   top: (height / 2) - 18,
                                   child: AnimatedScale(
                                     scale: _dragging ? 1.08 : 1.0,
@@ -233,7 +236,10 @@ class _AppCompareSliderState extends State<AppCompareSlider> {
                                               : colors.border,
                                           width: 1.5,
                                         ),
-                                        boxShadow: ZylvaniElevationTokens.forBrightness(theme.brightness),
+                                        boxShadow:
+                                            ZylvaniElevationTokens.forBrightness(
+                                              theme.brightness,
+                                            ),
                                       ),
                                       child: Icon(
                                         Icons.compare_arrows_rounded,
@@ -289,9 +295,7 @@ class _ComparePill extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.bg.withValues(alpha: 0.78),
         borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
-        border: Border.all(
-          color: colors.borderSubtle.withValues(alpha: 0.8),
-        ),
+        border: Border.all(color: colors.borderSubtle.withValues(alpha: 0.8)),
       ),
       child: Text(
         label,

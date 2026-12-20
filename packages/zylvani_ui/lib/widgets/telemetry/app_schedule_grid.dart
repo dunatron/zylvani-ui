@@ -8,6 +8,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../dataviz/chart_hover_overlay.dart';
+import '../dataviz/app_chart_state.dart';
 
 /// Semantic color tone for a shift block in [AppScheduleGrid].
 enum ZylvaniScheduleTone { accent, info, success, warn, neutral }
@@ -65,6 +66,11 @@ class AppScheduleGrid extends StatefulWidget {
     this.onSelectShift,
     this.showCurrentOnCall = true,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<ZylvaniScheduleLayer> layers;
@@ -76,6 +82,23 @@ class AppScheduleGrid extends StatefulWidget {
   final ValueChanged<ZylvaniScheduleShift>? onSelectShift;
   final bool showCurrentOnCall;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppScheduleGrid> createState() => _AppScheduleGridState();
@@ -134,6 +157,7 @@ class _AppScheduleGridState extends State<AppScheduleGrid> {
     }
     return KeyEventResult.ignored;
   }
+
   Offset? _hoverGlobal;
   final GlobalKey _overlayAnchorKey = GlobalKey();
   final Map<String, GlobalKey> _shiftKeys = <String, GlobalKey>{};
@@ -201,15 +225,16 @@ class _AppScheduleGridState extends State<AppScheduleGrid> {
   }
 
   List<DateTime> _buildTicks() {
-    final totalMs =
-        widget.rangeEnd.difference(widget.rangeStart).inMilliseconds;
+    final totalMs = widget.rangeEnd
+        .difference(widget.rangeStart)
+        .inMilliseconds;
     if (totalMs <= 0) return const [];
     final totalHours = totalMs / (1000 * 3600);
     final stepHours = totalHours <= 24
         ? 4
         : totalHours <= 72
-            ? 12
-            : 24;
+        ? 12
+        : 24;
     final ticks = <DateTime>[];
     var cursor = widget.rangeStart;
     while (!cursor.isAfter(widget.rangeEnd) && ticks.length < 16) {
@@ -256,17 +281,30 @@ class _AppScheduleGridState extends State<AppScheduleGrid> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty: widget.layers.isEmpty,
+      height: 200,
+      emptyTitle: widget.emptyTitle ?? 'No rotations',
+      emptyBody: widget.emptyBody ?? 'Add a layer to see the on-call grid.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
     final totalSpan = widget.rangeEnd.difference(widget.rangeStart);
     final totalMs = math.max(1, totalSpan.inMilliseconds);
     final nowTime = widget.now;
-    final nowFraction = (nowTime != null &&
+    final nowFraction =
+        (nowTime != null &&
             !nowTime.isBefore(widget.rangeStart) &&
             !nowTime.isAfter(widget.rangeEnd))
         ? (nowTime.difference(widget.rangeStart).inMilliseconds / totalMs)
-            .clamp(0.0, 1.0)
+              .clamp(0.0, 1.0)
         : null;
     final currentOnCall = nowTime != null && widget.showCurrentOnCall
         ? _activeShiftsAt(nowTime)
@@ -297,279 +335,309 @@ class _AppScheduleGridState extends State<AppScheduleGrid> {
         }),
         onKeyEvent: _handleKey,
         child: ChartHoverOverlay(
-        anchor: _scheduleAnchor(activeShift),
-        tooltip: activeShift == null
-            ? null
-            : ChartTooltipBubble(
-                title: activeShift.assignee,
-                rows: [
-                  ChartTooltipRow(
-                    label: activeShift.isOverride ? 'Override' : 'Shift',
-                    value: _formatRange(activeShift.start, activeShift.end),
-                  ),
-                  if (activeShift.note != null && activeShift.note!.isNotEmpty)
-                    ChartTooltipRow(label: 'Note', value: activeShift.note!),
-                ],
-              ),
-        child: Container(
-        key: _overlayAnchorKey,
-        padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
-          border: Border.all(color: colors.borderSubtle),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (widget.title != null || currentOnCall.isNotEmpty) ...[
-              Wrap(
-                spacing: ZylvaniPrimitiveSpace.s3,
-                runSpacing: ZylvaniPrimitiveSpace.s2,
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (widget.title != null)
-                    Text(
-                      widget.title!,
-                      style: type.bodyStrong.copyWith(color: colors.text),
+          anchor: _scheduleAnchor(activeShift),
+          tooltip: activeShift == null
+              ? null
+              : ChartTooltipBubble(
+                  title: activeShift.assignee,
+                  rows: [
+                    ChartTooltipRow(
+                      label: activeShift.isOverride ? 'Override' : 'Shift',
+                      value: _formatRange(activeShift.start, activeShift.end),
                     ),
-                  if (currentOnCall.isNotEmpty)
-                    Wrap(
-                      spacing: ZylvaniPrimitiveSpace.s2,
-                      runSpacing: ZylvaniPrimitiveSpace.s1,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
+                    if (activeShift.note != null &&
+                        activeShift.note!.isNotEmpty)
+                      ChartTooltipRow(label: 'Note', value: activeShift.note!),
+                  ],
+                ),
+          child: Container(
+            key: _overlayAnchorKey,
+            padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
+              border: Border.all(color: colors.borderSubtle),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.title != null || currentOnCall.isNotEmpty) ...[
+                  Wrap(
+                    spacing: ZylvaniPrimitiveSpace.s3,
+                    runSpacing: ZylvaniPrimitiveSpace.s2,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (widget.title != null)
                         Text(
-                          'Current On-Call:',
-                          style: type.captionStrong.copyWith(
-                            color: colors.textMuted,
-                          ),
+                          widget.title!,
+                          style: type.bodyStrong.copyWith(color: colors.text),
                         ),
-                        for (final (layer, shift) in currentOnCall)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: ZylvaniPrimitiveSpace.s2,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: shift.isOverride
-                                  ? colors.warnBg
-                                  : colors.raised,
-                              borderRadius: BorderRadius.circular(
-                                ZylvaniPrimitiveRadius.pill,
-                              ),
-                              border: Border.all(
-                                color: shift.isOverride
-                                    ? colors.warn
-                                    : colors.borderSubtle,
-                              ),
-                            ),
-                            child: Text(
-                              '${layer.name}: ${shift.assignee}${shift.isOverride ? ' (Override)' : ''}',
-                              style: type.captionStrong.copyWith(
-                                color: shift.isOverride
-                                    ? colors.warn
-                                    : colors.text,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                ],
-              ),
-              const SizedBox(height: ZylvaniPrimitiveSpace.s3),
-            ],
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final minTimelineWidth = math.max(
-                  420.0,
-                  constraints.maxWidth - 136,
-                );
-                const labelColWidth = 128.0;
-                const trackHeight = 40.0;
-                final totalGridWidth = labelColWidth + minTimelineWidth;
-
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: SizedBox(
-                    width: math.max(constraints.maxWidth, totalGridWidth),
-                    child: LayoutBuilder(
-                      builder: (context, inner) {
-                        final timelineWidth =
-                            math.max(240.0, inner.maxWidth - labelColWidth);
-                        final tickFractions = [
-                          for (final t in ticks)
-                            (t.difference(widget.rangeStart).inMilliseconds /
-                                    totalMs)
-                                .clamp(0.0, 1.0),
-                        ];
-
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          mainAxisSize: MainAxisSize.min,
+                      if (currentOnCall.isNotEmpty)
+                        Wrap(
+                          spacing: ZylvaniPrimitiveSpace.s2,
+                          runSpacing: ZylvaniPrimitiveSpace.s1,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Row(
-                              children: [
-                                SizedBox(
-                                  width: labelColWidth,
-                                  child: Text(
-                                    'Layer',
-                                    style: type.labelSm.copyWith(
-                                      color: colors.textSubtle,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(
-                                  width: timelineWidth,
-                                  height: 24,
-                                  child: Stack(
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      for (var i = 0; i < ticks.length; i++)
-                                        Positioned(
-                                          left: (tickFractions[i] *
-                                                  timelineWidth)
-                                              .clamp(
-                                            0.0,
-                                            math.max(0.0, timelineWidth - 72),
-                                          ),
-                                          top: 0,
-                                          child: Text(
-                                            _formatTick(ticks[i], totalSpan),
-                                            style: type.monoSm.copyWith(
-                                              color: colors.textSubtle,
-                                              fontFeatures: const [
-                                                FontFeature.tabularFigures(),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      if (nowFraction != null)
-                                        Positioned(
-                                          left: (nowFraction * timelineWidth -
-                                                  18)
-                                              .clamp(
-                                            0.0,
-                                            math.max(0.0, timelineWidth - 36),
-                                          ),
-                                          top: 0,
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 5,
-                                              vertical: 1,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: colors.accent,
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                ZylvaniPrimitiveRadius.pill,
-                                              ),
-                                            ),
-                                            child: Text(
-                                              'NOW',
-                                              style: type.labelSm.copyWith(
-                                                color: colors.accentInk,
-                                                fontSize: 10,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              'Current On-Call:',
+                              style: type.captionStrong.copyWith(
+                                color: colors.textMuted,
+                              ),
                             ),
-                            const SizedBox(height: ZylvaniPrimitiveSpace.s2),
-                            for (final layer in widget.layers) ...[
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: ZylvaniPrimitiveSpace.s2,
+                            for (final (layer, shift) in currentOnCall)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: ZylvaniPrimitiveSpace.s2,
+                                  vertical: 3,
                                 ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                decoration: BoxDecoration(
+                                  color: shift.isOverride
+                                      ? colors.warnBg
+                                      : colors.raised,
+                                  borderRadius: BorderRadius.circular(
+                                    ZylvaniPrimitiveRadius.pill,
+                                  ),
+                                  border: Border.all(
+                                    color: shift.isOverride
+                                        ? colors.warn
+                                        : colors.borderSubtle,
+                                  ),
+                                ),
+                                child: Text(
+                                  '${layer.name}: ${shift.assignee}${shift.isOverride ? ' (Override)' : ''}',
+                                  style: type.captionStrong.copyWith(
+                                    color: shift.isOverride
+                                        ? colors.warn
+                                        : colors.text,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: ZylvaniPrimitiveSpace.s3),
+                ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final minTimelineWidth = math.max(
+                      420.0,
+                      constraints.maxWidth - 136,
+                    );
+                    const labelColWidth = 128.0;
+                    const trackHeight = 40.0;
+                    final totalGridWidth = labelColWidth + minTimelineWidth;
+
+                    return SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: SizedBox(
+                        width: math.max(constraints.maxWidth, totalGridWidth),
+                        child: LayoutBuilder(
+                          builder: (context, inner) {
+                            final timelineWidth = math.max(
+                              240.0,
+                              inner.maxWidth - labelColWidth,
+                            );
+                            final tickFractions = [
+                              for (final t in ticks)
+                                (t
+                                            .difference(widget.rangeStart)
+                                            .inMilliseconds /
+                                        totalMs)
+                                    .clamp(0.0, 1.0),
+                            ];
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Row(
                                   children: [
                                     SizedBox(
                                       width: labelColWidth,
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(
-                                          right: ZylvaniPrimitiveSpace.s2,
-                                        ),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              layer.name,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: type.label.copyWith(
-                                                color: colors.text,
-                                              ),
-                                            ),
-                                            if (layer.subtitle != null)
-                                              Text(
-                                                layer.subtitle!,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: type.caption.copyWith(
-                                                  color: colors.textSubtle,
-                                                ),
-                                              ),
-                                          ],
+                                      child: Text(
+                                        'Layer',
+                                        style: type.labelSm.copyWith(
+                                          color: colors.textSubtle,
                                         ),
                                       ),
                                     ),
                                     SizedBox(
                                       width: timelineWidth,
-                                      height: trackHeight,
+                                      height: 24,
                                       child: Stack(
+                                        clipBehavior: Clip.none,
                                         children: [
-                                          Positioned.fill(
-                                            child: RepaintBoundary(
-                                              child: CustomPaint(
-                                                painter: _ScheduleTrackPainter(
-                                                  tickFractions: tickFractions,
-                                                  nowFraction: nowFraction,
-                                                  trackBg: colors.raised,
-                                                  gridLineColor:
-                                                      colors.borderSubtle,
-                                                  nowLineColor: colors.accent,
+                                          for (var i = 0; i < ticks.length; i++)
+                                            Positioned(
+                                              left:
+                                                  (tickFractions[i] *
+                                                          timelineWidth)
+                                                      .clamp(
+                                                        0.0,
+                                                        math.max(
+                                                          0.0,
+                                                          timelineWidth - 72,
+                                                        ),
+                                                      ),
+                                              top: 0,
+                                              child: Text(
+                                                _formatTick(
+                                                  ticks[i],
+                                                  totalSpan,
+                                                ),
+                                                style: type.monoSm.copyWith(
+                                                  color: colors.textSubtle,
+                                                  fontFeatures: const [
+                                                    FontFeature.tabularFigures(),
+                                                  ],
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                          for (final shift in layer.shifts)
-                                            _buildShiftBlock(
-                                              shift: shift,
-                                              totalMs: totalMs,
-                                              timelineWidth: timelineWidth,
-                                              trackHeight: trackHeight,
-                                              colors: colors,
-                                              type: type,
+                                          if (nowFraction != null)
+                                            Positioned(
+                                              left:
+                                                  (nowFraction * timelineWidth -
+                                                          18)
+                                                      .clamp(
+                                                        0.0,
+                                                        math.max(
+                                                          0.0,
+                                                          timelineWidth - 36,
+                                                        ),
+                                                      ),
+                                              top: 0,
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 5,
+                                                      vertical: 1,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: colors.accent,
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        ZylvaniPrimitiveRadius
+                                                            .pill,
+                                                      ),
+                                                ),
+                                                child: Text(
+                                                  'NOW',
+                                                  style: type.labelSm.copyWith(
+                                                    color: colors.accentInk,
+                                                    fontSize: 10,
+                                                  ),
+                                                ),
+                                              ),
                                             ),
                                         ],
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            ],
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                );
-              },
+                                const SizedBox(
+                                  height: ZylvaniPrimitiveSpace.s2,
+                                ),
+                                for (final layer in widget.layers) ...[
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      bottom: ZylvaniPrimitiveSpace.s2,
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        SizedBox(
+                                          width: labelColWidth,
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                              right: ZylvaniPrimitiveSpace.s2,
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  layer.name,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: type.label.copyWith(
+                                                    color: colors.text,
+                                                  ),
+                                                ),
+                                                if (layer.subtitle != null)
+                                                  Text(
+                                                    layer.subtitle!,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: type.caption
+                                                        .copyWith(
+                                                          color:
+                                                              colors.textSubtle,
+                                                        ),
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        SizedBox(
+                                          width: timelineWidth,
+                                          height: trackHeight,
+                                          child: Stack(
+                                            children: [
+                                              Positioned.fill(
+                                                child: RepaintBoundary(
+                                                  child: CustomPaint(
+                                                    painter:
+                                                        _ScheduleTrackPainter(
+                                                          tickFractions:
+                                                              tickFractions,
+                                                          nowFraction:
+                                                              nowFraction,
+                                                          trackBg:
+                                                              colors.raised,
+                                                          gridLineColor: colors
+                                                              .borderSubtle,
+                                                          nowLineColor:
+                                                              colors.accent,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ),
+                                              for (final shift in layer.shifts)
+                                                _buildShiftBlock(
+                                                  shift: shift,
+                                                  totalMs: totalMs,
+                                                  timelineWidth: timelineWidth,
+                                                  trackHeight: trackHeight,
+                                                  colors: colors,
+                                                  type: type,
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
         ),
       ),
-        ),
     );
   }
 
@@ -637,39 +705,39 @@ class _AppScheduleGridState extends State<AppScheduleGrid> {
           key: _shiftKeys.putIfAbsent(shift.id, GlobalKey.new),
           onTap: () => widget.onSelectShift?.call(shift),
           child: KeyedSubtree(
-          key: ValueKey('schedule-shift-${shift.id}'),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(
-              color: isHovered ? bg.withValues(alpha: 0.95) : bg,
-              borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.sm),
-              border: Border.all(
-                color: isSelected || isHovered ? fg : border,
-                width: isSelected || shift.isOverride ? 1.5 : 1,
-              ),
-            ),
-            alignment: Alignment.centerLeft,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (shift.isOverride && width > 72) ...[
-                  Icon(Icons.bolt_rounded, size: 12, color: fg),
-                  const SizedBox(width: 3),
-                ],
-                Expanded(
-                  child: Text(
-                    shift.assignee,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.captionStrong.copyWith(color: fg),
-                  ),
+            key: ValueKey('schedule-shift-${shift.id}'),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                color: isHovered ? bg.withValues(alpha: 0.95) : bg,
+                borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.sm),
+                border: Border.all(
+                  color: isSelected || isHovered ? fg : border,
+                  width: isSelected || shift.isOverride ? 1.5 : 1,
                 ),
-              ],
+              ),
+              alignment: Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (shift.isOverride && width > 72) ...[
+                    Icon(Icons.bolt_rounded, size: 12, color: fg),
+                    const SizedBox(width: 3),
+                  ],
+                  Expanded(
+                    child: Text(
+                      shift.assignee,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.captionStrong.copyWith(color: fg),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-        ),
     );
   }
 }

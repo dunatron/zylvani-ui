@@ -5,6 +5,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Card model rendered inside an [AppKanbanLane].
 @immutable
@@ -47,21 +48,15 @@ class AppKanbanLane<T> {
 /// Payload passed when a card is dragged across lanes.
 @immutable
 class _KanbanDragPayload<T> {
-  const _KanbanDragPayload({
-    required this.card,
-    required this.fromLaneId,
-  });
+  const _KanbanDragPayload({required this.card, required this.fromLaneId});
 
   final AppKanbanCard<T> card;
   final String fromLaneId;
 }
 
 /// Callback signature invoked when a card moves from one lane to another.
-typedef AppKanbanMoveCallback<T> = void Function(
-  AppKanbanCard<T> card,
-  String fromLaneId,
-  String toLaneId,
-);
+typedef AppKanbanMoveCallback<T> =
+    void Function(AppKanbanCard<T> card, String fromLaneId, String toLaneId);
 
 /// Horizontal scrollable multi-lane Kanban board with count pills, WIP limit
 /// warnings, drag-and-drop card moves across lanes with drop-zone highlight,
@@ -83,7 +78,8 @@ class AppKanbanBoard<T> extends StatelessWidget {
   final AppKanbanMoveCallback<T>? onCardMoved;
   final ValueChanged<AppKanbanCard<T>>? onCardTap;
   final ValueChanged<String>? onAddCard;
-  final Widget Function(BuildContext context, AppKanbanCard<T> card)? cardBuilder;
+  final Widget Function(BuildContext context, AppKanbanCard<T> card)?
+  cardBuilder;
   final double laneWidth;
   final double minLaneHeight;
   final String? semanticsIdentifier;
@@ -93,7 +89,7 @@ class AppKanbanBoard<T> extends StatelessWidget {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final type = theme.typography;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 
@@ -108,8 +104,13 @@ class AppKanbanBoard<T> extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (int laneIndex = 0; laneIndex < lanes.length; laneIndex++) ...[
-                if (laneIndex > 0) const SizedBox(width: ZylvaniPrimitiveSpace.s4),
+              for (
+                int laneIndex = 0;
+                laneIndex < lanes.length;
+                laneIndex++
+              ) ...[
+                if (laneIndex > 0)
+                  const SizedBox(width: ZylvaniPrimitiveSpace.s4),
                 _buildLane(
                   context: context,
                   lane: lanes[laneIndex],
@@ -135,8 +136,9 @@ class AppKanbanBoard<T> extends StatelessWidget {
     required Duration duration,
   }) {
     final overWip = lane.wipLimit != null && lane.cards.length > lane.wipLimit!;
-    final nextLaneId =
-        laneIndex + 1 < lanes.length ? lanes[laneIndex + 1].id : null;
+    final nextLaneId = laneIndex + 1 < lanes.length
+        ? lanes[laneIndex + 1].id
+        : null;
 
     return DragTarget<_KanbanDragPayload<T>>(
       onWillAcceptWithDetails: (details) =>
@@ -161,8 +163,8 @@ class AppKanbanBoard<T> extends StatelessWidget {
               color: isTargeted
                   ? colors.accent
                   : overWip
-                      ? colors.warn.withValues(alpha: 0.6)
-                      : colors.borderSubtle,
+                  ? colors.warn.withValues(alpha: 0.6)
+                  : colors.borderSubtle,
               width: isTargeted ? 1.5 : 1.0,
             ),
           ),
@@ -250,7 +252,9 @@ class AppKanbanBoard<T> extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: colors.bg.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.md),
+                    borderRadius: BorderRadius.circular(
+                      ZylvaniPrimitiveRadius.md,
+                    ),
                     border: Border.all(color: colors.borderSubtle),
                   ),
                   child: Text(
@@ -279,7 +283,9 @@ class AppKanbanBoard<T> extends StatelessWidget {
                   semanticsIdentifier: 'kanban-add-${lane.id}',
                   semanticLabel: 'Add item to ${lane.title}',
                   onTap: () => onAddCard!(lane.id),
-                  borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.md),
+                  borderRadius: BorderRadius.circular(
+                    ZylvaniPrimitiveRadius.md,
+                  ),
                   restingColor: Colors.transparent,
                   hoverColor: colors.hoverOverlay,
                   restingBorderColor: colors.borderSubtle,
@@ -290,7 +296,11 @@ class AppKanbanBoard<T> extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.add_rounded, size: 16, color: colors.textMuted),
+                      Icon(
+                        Icons.add_rounded,
+                        size: 16,
+                        color: colors.textMuted,
+                      ),
                       const SizedBox(width: 4),
                       Flexible(
                         child: Text(
@@ -353,7 +363,8 @@ class AppKanbanBoard<T> extends StatelessWidget {
   }) {
     return ZylvaniInteractiveSurface(
       semanticsIdentifier: 'kanban-card-${card.id}',
-      semanticLabel: '${card.title}${card.badge != null ? ', ${card.badge}' : ''}',
+      semanticLabel:
+          '${card.title}${card.badge != null ? ', ${card.badge}' : ''}',
       onTap: onCardTap != null ? () => onCardTap!(card) : null,
       borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.md),
       restingColor: colors.surface,

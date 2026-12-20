@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
+import 'app_chart_state.dart';
 
 /// A single proportional slice inside [AppSegmentedBar].
 class AppSegmentedBarSegment {
@@ -31,6 +33,11 @@ class AppSegmentedBar extends StatefulWidget {
     this.showLegend = true,
     this.onSegmentTap,
     this.semanticsIdentifier,
+    this.loading = false,
+    this.error,
+    this.onRetry,
+    this.emptyTitle,
+    this.emptyBody,
   });
 
   final List<AppSegmentedBarSegment> segments;
@@ -39,6 +46,23 @@ class AppSegmentedBar extends StatefulWidget {
   final bool showLegend;
   final ValueChanged<int>? onSegmentTap;
   final String? semanticsIdentifier;
+
+  /// Cold-load placeholder. When true, the plot is replaced by the shared
+  /// chart skeleton and empty/error data is ignored.
+  final bool loading;
+
+  /// Recoverable failure copy. When non-null, the plot is replaced by the
+  /// shared chart error state.
+  final String? error;
+
+  /// Retry for [error].
+  final VoidCallback? onRetry;
+
+  /// Overrides the default empty title.
+  final String? emptyTitle;
+
+  /// Overrides the default empty body.
+  final String? emptyBody;
 
   @override
   State<AppSegmentedBar> createState() => _AppSegmentedBarState();
@@ -63,9 +87,23 @@ class _AppSegmentedBarState extends State<AppSegmentedBar> {
 
   @override
   Widget build(BuildContext context) {
+    final placeholder = AppChartStateView.maybe(
+      loading: widget.loading,
+      error: widget.error,
+      empty:
+          widget.segments.isEmpty ||
+          widget.segments.fold<double>(0, (s, e) => s + e.value) <= 0,
+      height: 56,
+      emptyTitle: widget.emptyTitle ?? 'No segments',
+      emptyBody: widget.emptyBody ?? 'Add a segment to show the breakdown.',
+      onRetry: widget.onRetry,
+      semanticsIdentifier: widget.semanticsIdentifier,
+    );
+    if (placeholder != null) return placeholder;
+
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.normal;
 
@@ -230,14 +268,14 @@ class _AppSegmentedBarState extends State<AppSegmentedBar> {
               const SizedBox(width: 7),
               Flexible(
                 child: Text(
-                segment.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.typography.caption.copyWith(
-                  color: hovered ? colors.text : colors.textMuted,
-                  fontWeight: FontWeight.w500,
+                  segment.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.typography.caption.copyWith(
+                    color: hovered ? colors.text : colors.textMuted,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
               ),
               const SizedBox(width: 6),
               Text(

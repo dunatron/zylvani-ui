@@ -24,4 +24,10 @@ cd packages/zylvani_ui
 flutter pub get
 flutter analyze
 flutter test
+
+# Showcase
+cd ../zylvani_ui_showcase
+flutter pub get
+flutter analyze
+flutter test
 ```

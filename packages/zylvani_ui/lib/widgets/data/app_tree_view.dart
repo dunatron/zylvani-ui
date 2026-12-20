@@ -5,6 +5,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
+import '../../foundation/zylvani_reduce_motion.dart';
 
 /// A hierarchical node rendered by [AppTreeView].
 class AppTreeNode<T> {
@@ -113,6 +114,7 @@ class _AppTreeViewState<T> extends State<AppTreeView<T>> {
         }
       }
     }
+
     walk(widget.nodes, 0);
     return result;
   }
@@ -196,118 +198,124 @@ class _AppTreeViewState<T> extends State<AppTreeView<T>> {
         label: node.label,
         selected: selected,
         button: true,
-      child: KeyboardFocusRing(
-        radius: BorderRadius.circular(ZylvaniPrimitiveRadius.md),
-        focused: focused,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          onEnter: (_) => setState(() => _hoveredId = node.id),
-          onExit: (_) {
-            if (_hoveredId == node.id) {
-              setState(() => _hoveredId = null);
-            }
-          },
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              setState(() => _focusedId = node.id);
-              if (node.hasChildren) {
-                _toggleNode(node);
+        child: KeyboardFocusRing(
+          radius: BorderRadius.circular(ZylvaniPrimitiveRadius.md),
+          focused: focused,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => setState(() => _hoveredId = node.id),
+            onExit: (_) {
+              if (_hoveredId == node.id) {
+                setState(() => _hoveredId = null);
               }
-              widget.onSelected?.call(node);
             },
-            child: AnimatedContainer(
-              duration: duration,
-              curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-              height: 32,
-              padding: EdgeInsets.only(
-                left: 6.0 + depth * widget.indentWidth,
-                right: 10,
-              ),
-              decoration: BoxDecoration(
-                color: rowBg,
-                borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.md),
-              ),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: node.hasChildren
-                        ? GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => _toggleNode(node),
-                            child: AnimatedRotation(
-                              turns: expanded ? 0.25 : 0.0,
-                              duration: duration,
-                              curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-                              child: Icon(
-                                Icons.chevron_right_rounded,
-                                size: 16,
-                                color: selected
-                                    ? colors.text
-                                    : colors.textSubtle,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                setState(() => _focusedId = node.id);
+                if (node.hasChildren) {
+                  _toggleNode(node);
+                }
+                widget.onSelected?.call(node);
+              },
+              child: AnimatedContainer(
+                duration: duration,
+                curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                height: 32,
+                padding: EdgeInsets.only(
+                  left: 6.0 + depth * widget.indentWidth,
+                  right: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: rowBg,
+                  borderRadius: BorderRadius.circular(
+                    ZylvaniPrimitiveRadius.md,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: node.hasChildren
+                          ? GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => _toggleNode(node),
+                              child: AnimatedRotation(
+                                turns: expanded ? 0.25 : 0.0,
+                                duration: duration,
+                                curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+                                child: Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 16,
+                                  color: selected
+                                      ? colors.text
+                                      : colors.textSubtle,
+                                ),
                               ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                  const SizedBox(width: 4),
-                  if (node.icon != null) ...[
-                    Icon(
-                      node.icon,
-                      size: 15,
-                      color: selected ? colors.accent : colors.textMuted,
+                            )
+                          : const SizedBox.shrink(),
                     ),
-                    const SizedBox(width: 7),
-                  ],
-                  Expanded(
-                    child: Text(
-                      node.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.typography.caption.copyWith(
-                        color: selected ? colors.text : colors.textMuted,
-                        fontWeight: FontWeight.w500,
+                    const SizedBox(width: 4),
+                    if (node.icon != null) ...[
+                      Icon(
+                        node.icon,
+                        size: 15,
+                        color: selected ? colors.accent : colors.textMuted,
                       ),
-                    ),
-                  ),
-                  if (node.badge != null) ...[
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 1.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: (node.badgeColor ?? colors.borderSubtle)
-                            .withValues(alpha: node.badgeColor != null ? 0.16 : 0.65),
-                        borderRadius: BorderRadius.circular(
-                          ZylvaniPrimitiveRadius.pill,
-                        ),
-                      ),
+                      const SizedBox(width: 7),
+                    ],
+                    Expanded(
                       child: Text(
-                        node.badge!,
+                        node.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.typography.caption.copyWith(
-                          color: node.badgeColor ?? colors.textSubtle,
-                          fontSize: 10.5,
+                          color: selected ? colors.text : colors.textMuted,
                           fontWeight: FontWeight.w500,
-                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ),
-                    ),
+                    if (node.badge != null) ...[
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 1.5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: (node.badgeColor ?? colors.borderSubtle)
+                                .withValues(
+                                  alpha: node.badgeColor != null ? 0.16 : 0.65,
+                                ),
+                            borderRadius: BorderRadius.circular(
+                              ZylvaniPrimitiveRadius.pill,
+                            ),
+                          ),
+                          child: Text(
+                            node.badge!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.typography.caption.copyWith(
+                              color: node.badgeColor ?? colors.textSubtle,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w500,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
     );
 
     if (!node.hasChildren) return row;
@@ -352,7 +360,7 @@ class _AppTreeViewState<T> extends State<AppTreeView<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = zylvaniReduceMotionOf(context)
         ? Duration.zero
         : ZylvaniPrimitiveMotion.fast;
 

@@ -8,11 +8,7 @@ import '../branding/blade_loader.dart';
 
 /// Blade loader plus the two AI wash bars used while a reply is forming.
 class AiThinking extends StatefulWidget {
-  const AiThinking({
-    super.key,
-    this.label = 'Reading events…',
-    this.hint,
-  });
+  const AiThinking({super.key, this.label = 'Reading events…', this.hint});
 
   final String label;
 
@@ -32,7 +28,7 @@ class _AiThinkingState extends State<AiThinking>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: ZylvaniMotion.standardMotion.shimmerPeriod,
     );
   }
 
@@ -66,9 +62,7 @@ class _AiThinkingState extends State<AiThinking>
             const SizedBox(width: 8),
             Text(
               widget.label,
-              style: context.zylvaniTypography.label.copyWith(
-                color: colors.fg,
-              ),
+              style: context.zylvaniTypography.label.copyWith(color: colors.fg),
             ),
             if (widget.hint != null) ...[
               const SizedBox(width: 8),
