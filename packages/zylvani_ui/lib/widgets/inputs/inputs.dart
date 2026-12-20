@@ -2,6 +2,7 @@ export 'app_checkbox.dart';
 export 'app_combobox.dart';
 export 'app_date_picker_field.dart';
 export 'app_date_range_picker.dart';
+export 'app_month_calendar.dart';
 export 'app_dropdown.dart';
 export 'app_grouped_search_select.dart';
 export 'app_inline_edit.dart';

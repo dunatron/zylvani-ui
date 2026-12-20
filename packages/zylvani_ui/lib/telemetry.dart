@@ -17,6 +17,7 @@ export 'widgets/telemetry/app_pattern_list.dart';
 export 'widgets/telemetry/app_query_bar.dart';
 export 'widgets/telemetry/app_retention_grid.dart';
 export 'widgets/telemetry/app_schedule_grid.dart';
+export 'widgets/telemetry/app_service_map.dart';
 export 'widgets/telemetry/app_span_waterfall.dart';
 export 'widgets/telemetry/app_stack_trace.dart';
 export 'widgets/telemetry/app_status_strip.dart';
