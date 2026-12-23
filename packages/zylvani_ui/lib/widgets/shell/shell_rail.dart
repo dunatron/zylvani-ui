@@ -160,7 +160,7 @@ class ShellRail extends StatelessWidget {
     final mark = ZylvaniMark(
       key: const ValueKey('shell-rail-brand-mark'),
       size: markSize,
-      strokeColor: colors.fg,
+      strokeColor: colors.fg
     );
     if (onHome == null) {
       return Semantics(label: 'Zylvani', image: true, child: mark);
@@ -332,7 +332,10 @@ class _RailItem extends StatelessWidget {
 
     final reason = item.disabledReason;
     if (disabled && reason != null && reason.isNotEmpty) {
-      child = AppTooltip(message: reason, child: child);
+      child = AppTooltip(
+        message: reason,
+        child: child,
+      );
     }
 
     return Semantics(

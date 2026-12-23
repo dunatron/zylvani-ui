@@ -12,7 +12,9 @@ import 'showcase_controller.dart';
 ///   ...zylvaniShowcaseRoutes(basePath: '/design-system'),
 /// ]
 /// ```
-List<RouteBase> zylvaniShowcaseRoutes({String basePath = '/design-system'}) {
+List<RouteBase> zylvaniShowcaseRoutes({
+  String basePath = '/design-system',
+}) {
   final normalized = basePath.endsWith('/') && basePath.length > 1
       ? basePath.substring(0, basePath.length - 1)
       : basePath;

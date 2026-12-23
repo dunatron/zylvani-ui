@@ -3,9 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zylvani_ui/zylvani_ui.dart';
 
 Widget _wrap(Widget child, {bool dark = false, double textScale = 1}) {
-  final data = dark
-      ? ZylvaniThemeData.monoDark()
-      : ZylvaniThemeData.monoLight();
+  final data =
+      dark ? ZylvaniThemeData.monoDark() : ZylvaniThemeData.monoLight();
   return MaterialApp(
     theme: data.toMaterialTheme(),
     home: MediaQuery(
@@ -42,9 +41,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('ZylvaniLogo keeps its intrinsic width in unbounded parents', (
-    tester,
-  ) async {
+  testWidgets('ZylvaniLogo keeps its intrinsic width in unbounded parents',
+      (tester) async {
     await tester.pumpWidget(
       _wrap(
         Scaffold(
@@ -59,9 +57,8 @@ void main() {
     expect(tester.getSize(find.byType(ZylvaniLogo)).width, greaterThan(60));
   });
 
-  testWidgets('ZylvaniLogo scales down at 2x text in a narrow box', (
-    tester,
-  ) async {
+  testWidgets('ZylvaniLogo scales down at 2x text in a narrow box',
+      (tester) async {
     await tester.pumpWidget(
       _wrap(
         const Scaffold(
@@ -78,9 +75,7 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    expect(
-      tester.getSize(find.byType(ZylvaniLogo)).width,
-      lessThanOrEqualTo(120),
-    );
+    expect(tester.getSize(find.byType(ZylvaniLogo)).width,
+        lessThanOrEqualTo(120));
   });
 }

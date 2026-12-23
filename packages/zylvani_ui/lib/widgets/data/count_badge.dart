@@ -5,7 +5,11 @@ import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 
 class CountBadge extends StatelessWidget {
-  const CountBadge(this.count, {super.key, this.label});
+  const CountBadge(
+    this.count, {
+    super.key,
+    this.label,
+  });
 
   final int count;
   final String? label;

@@ -91,7 +91,10 @@ class ZylvaniTestSemantics extends StatelessWidget {
 
     Widget target = child;
     if (attachKey && identifier != null) {
-      target = KeyedSubtree(key: ValueKey<String>(identifier!), child: target);
+      target = KeyedSubtree(
+        key: ValueKey<String>(identifier!),
+        child: target,
+      );
     }
 
     if (!hasAny) return target;

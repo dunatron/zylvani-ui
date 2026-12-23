@@ -65,7 +65,10 @@ class ZylvaniDetailSkeleton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (showHeading)
-            Bone.text(words: 3, style: Theme.of(context).textTheme.titleMedium),
+            Bone.text(
+              words: 3,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           if (showHeading && showMeta) ...[
             SizedBox(height: spacing.s2),
             metaRow(),

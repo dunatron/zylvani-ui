@@ -180,9 +180,7 @@ class ZylvaniCardTheme {
           : ZylvaniComponentTokens.cardBorderWidth,
       radius: ZylvaniComponentTokens.cardRadius * r,
       padding: (ZylvaniComponentTokens.cardPadding * d).roundToDouble(),
-      elevation: config.surfaceStyle == ZylvaniSurfaceStyle.elevated
-          ? 2.0
-          : 0.0,
+      elevation: config.surfaceStyle == ZylvaniSurfaceStyle.elevated ? 2.0 : 0.0,
     );
   }
 

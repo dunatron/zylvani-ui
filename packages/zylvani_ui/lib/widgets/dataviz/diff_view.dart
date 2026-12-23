@@ -44,11 +44,14 @@ class DiffView extends StatelessWidget {
                   _num(context, compact ? (l.newNo ?? l.oldNo) : l.newNo),
                   SizedBox(
                     width: 20,
-                    child: Text(switch (l.kind) {
-                      DiffKind.added => '+',
-                      DiffKind.removed => '−',
-                      DiffKind.context => ' ',
-                    }, style: t.mono.copyWith(color: _fg(c, d, l.kind))),
+                    child: Text(
+                      switch (l.kind) {
+                        DiffKind.added => '+',
+                        DiffKind.removed => '−',
+                        DiffKind.context => ' ',
+                      },
+                      style: t.mono.copyWith(color: _fg(c, d, l.kind)),
+                    ),
                   ),
                   Text(
                     l.text,

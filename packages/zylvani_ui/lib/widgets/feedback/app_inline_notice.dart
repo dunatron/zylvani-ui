@@ -63,8 +63,7 @@ class AppInlineNotice extends StatelessWidget {
     final desktop = width >= ZylvaniBreakpoints.navigationPhoneMax;
     final forced = forcedStates ?? const <WidgetState>{};
 
-    final iconData =
-        icon ??
+    final iconData = icon ??
         switch (tone) {
           AppInlineNoticeTone.info => AppIcons.infoOutline,
           AppInlineNoticeTone.warning => AppIcons.warningAmberOutlined,
@@ -104,7 +103,11 @@ class AppInlineNotice extends StatelessWidget {
       action = button;
     }
 
-    final noticeIcon = Icon(iconData, size: ZylvaniSpace.md, color: iconColor);
+    final noticeIcon = Icon(
+      iconData,
+      size: ZylvaniSpace.md,
+      color: iconColor,
+    );
 
     final messageText = AppText.body(
       message,

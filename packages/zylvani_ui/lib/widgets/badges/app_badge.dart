@@ -80,7 +80,10 @@ class AppBadge extends StatelessWidget {
         .copyWith(color: fg);
 
     final child = DecoratedBox(
-      decoration: BoxDecoration(color: bg, borderRadius: radii.xsAll),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: radii.xsAll,
+      ),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: large ? padXLarge : padX),
         child: SizedBox(
@@ -99,11 +102,11 @@ class AppBadge extends StatelessWidget {
               ],
               Flexible(
                 child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textStyle,
-                ),
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: textStyle,
+              ),
               ),
             ],
           ),

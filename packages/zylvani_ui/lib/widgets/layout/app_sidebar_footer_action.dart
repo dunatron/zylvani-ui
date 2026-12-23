@@ -29,7 +29,11 @@ class AppSidebarFooterAction extends StatelessWidget {
     final colors = context.zylvaniColors;
     final fg = selected ? colors.fg : colors.fgMuted;
     if (collapsed) {
-      return AppIconButton(icon: icon, tooltip: label, onPressed: onPressed);
+      return AppIconButton(
+        icon: icon,
+        tooltip: label,
+        onPressed: onPressed,
+      );
     }
 
     final spacing = context.zylvaniSpacing;
@@ -44,7 +48,9 @@ class AppSidebarFooterAction extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: DecoratedBox(
-            decoration: BoxDecoration(borderRadius: radii.smAll),
+            decoration: BoxDecoration(
+              borderRadius: radii.smAll,
+            ),
             child: Padding(
               padding: EdgeInsets.only(
                 left: spacing.s3,

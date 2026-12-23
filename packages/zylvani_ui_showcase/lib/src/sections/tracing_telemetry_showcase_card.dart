@@ -190,10 +190,7 @@ class _TracingTelemetryShowcaseCardState
       for (var v = 0; v < _latencyLabels.length; v++) {
         final peak = (t == 7 || t == 8) ? 3.6 : 1.8;
         final dist = (v - peak).abs();
-        final count = math.max(
-          0.0,
-          95.0 * math.exp(-dist * dist * 0.65) + (t % 3) * 4,
-        );
+        final count = math.max(0.0, 95.0 * math.exp(-dist * dist * 0.65) + (t % 3) * 4);
         _heatmapBuckets.add(
           ZylvaniHeatmapBucket(timeIndex: t, valueIndex: v, count: count),
         );
@@ -203,56 +200,17 @@ class _TracingTelemetryShowcaseCardState
       ZylvaniHeatmapPercentileSeries(
         label: 'p50',
         tone: ZylvaniTelemetryTone.info,
-        values: [
-          0.30,
-          0.32,
-          0.31,
-          0.34,
-          0.33,
-          0.35,
-          0.42,
-          0.56,
-          0.54,
-          0.38,
-          0.34,
-          0.32,
-        ],
+        values: [0.30, 0.32, 0.31, 0.34, 0.33, 0.35, 0.42, 0.56, 0.54, 0.38, 0.34, 0.32],
       ),
       ZylvaniHeatmapPercentileSeries(
         label: 'p95',
         tone: ZylvaniTelemetryTone.warning,
-        values: [
-          0.58,
-          0.60,
-          0.57,
-          0.61,
-          0.62,
-          0.66,
-          0.74,
-          0.86,
-          0.84,
-          0.68,
-          0.62,
-          0.59,
-        ],
+        values: [0.58, 0.60, 0.57, 0.61, 0.62, 0.66, 0.74, 0.86, 0.84, 0.68, 0.62, 0.59],
       ),
       ZylvaniHeatmapPercentileSeries(
         label: 'p99',
         tone: ZylvaniTelemetryTone.danger,
-        values: [
-          0.76,
-          0.78,
-          0.74,
-          0.79,
-          0.80,
-          0.84,
-          0.90,
-          0.96,
-          0.94,
-          0.85,
-          0.79,
-          0.76,
-        ],
+        values: [0.76, 0.78, 0.74, 0.79, 0.80, 0.84, 0.90, 0.96, 0.94, 0.85, 0.79, 0.76],
       ),
     ];
 
@@ -263,12 +221,7 @@ class _TracingTelemetryShowcaseCardState
       ZylvaniDurationBucket(minMs: 200, maxMs: 350, count: 294),
       ZylvaniDurationBucket(minMs: 350, maxMs: 500, count: 128),
       ZylvaniDurationBucket(minMs: 500, maxMs: 750, count: 54),
-      ZylvaniDurationBucket(
-        minMs: 750,
-        maxMs: 1000,
-        count: 19,
-        label: '1000ms',
-      ),
+      ZylvaniDurationBucket(minMs: 750, maxMs: 1000, count: 19, label: '1000ms'),
     ];
 
     _patterns = const [
@@ -286,8 +239,7 @@ class _TracingTelemetryShowcaseCardState
       ZylvaniLogPattern(
         id: 'pat-2',
         service: 'pg-primary',
-        template:
-            'Connection pool saturated at <num>/<num> active leases on <*>',
+        template: 'Connection pool saturated at <num>/<num> active leases on <*>',
         count: 936,
         percentage: 26.9,
         severity: ZylvaniTelemetryTone.warning,
@@ -310,8 +262,7 @@ class _TracingTelemetryShowcaseCardState
 
     _sqlController = ZylvaniCodeEditingController(
       language: ZylvaniCodeLanguage.sql,
-      text:
-          '-- Top slow spans in the last 15m\n'
+      text: '-- Top slow spans in the last 15m\n'
           'SELECT service, operation, QUANTILE(0.95)(duration_ms) AS p95_ms\n'
           'FROM spans\n'
           "WHERE release = 'v2.15.0' AND status = 'error'\n"
@@ -358,7 +309,10 @@ class _TracingTelemetryShowcaseCardState
             style: type.body.copyWith(color: colors.textMuted),
           ),
           const SizedBox(height: 20),
-          AppTraceMinimap(spans: _spans, controller: _traceViewport),
+          AppTraceMinimap(
+            spans: _spans,
+            controller: _traceViewport,
+          ),
           const SizedBox(height: 10),
           AppSpanWaterfall(
             title: 'Trace 9c4f1a8e · checkout-api',
@@ -375,13 +329,10 @@ class _TracingTelemetryShowcaseCardState
                 child: TextField(
                   decoration: InputDecoration(
                     isDense: true,
-                    hintText:
-                        'Highlight flame frames (e.g. llm, pg-primary)...',
+                    hintText: 'Highlight flame frames (e.g. llm, pg-primary)...',
                     prefixIcon: const Icon(Icons.search, size: 16),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.sm,
-                      ),
+                      borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.sm),
                     ),
                   ),
                   onChanged: (v) => setState(() => _flameQuery = v),
@@ -434,26 +385,20 @@ class _TracingTelemetryShowcaseCardState
             },
           ),
           const SizedBox(height: 6),
-          Text(
-            _heatmapStatus,
-            style: type.caption.copyWith(color: colors.textSubtle),
-          ),
+          Text(_heatmapStatus, style: type.caption.copyWith(color: colors.textSubtle)),
           const SizedBox(height: 20),
           AppPatternList(
             title: 'Clustered Log Patterns',
             patterns: _patterns,
             onInclude: (p) => setState(
-              () =>
-                  _patternStatus = 'Included pattern ${p.id} (${p.count} hits)',
+              () => _patternStatus = 'Included pattern ${p.id} (${p.count} hits)',
             ),
-            onExclude: (p) =>
-                setState(() => _patternStatus = 'Excluded pattern ${p.id}'),
+            onExclude: (p) => setState(
+              () => _patternStatus = 'Excluded pattern ${p.id}',
+            ),
           ),
           const SizedBox(height: 6),
-          Text(
-            _patternStatus,
-            style: type.caption.copyWith(color: colors.textSubtle),
-          ),
+          Text(_patternStatus, style: type.caption.copyWith(color: colors.textSubtle)),
           const SizedBox(height: 20),
           AppCodeEditor(
             title: 'Telemetry SQL Workbench',
@@ -465,10 +410,7 @@ class _TracingTelemetryShowcaseCardState
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            _queryResult,
-            style: type.monoSm.copyWith(color: colors.success),
-          ),
+          Text(_queryResult, style: type.monoSm.copyWith(color: colors.success)),
         ],
       ),
     );

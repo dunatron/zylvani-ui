@@ -65,7 +65,9 @@ class FormRuleList extends StatelessWidget {
             onValueChanged: onValueChanged == null
                 ? null
                 : (value) => onValueChanged!(rows[i].id, value),
-            onRemove: onRemove == null ? null : () => onRemove!(rows[i].id),
+            onRemove: onRemove == null
+                ? null
+                : () => onRemove!(rows[i].id),
           ),
         ],
         if (rows.isNotEmpty) SizedBox(height: spacing.s2),

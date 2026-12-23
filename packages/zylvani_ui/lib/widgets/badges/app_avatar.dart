@@ -30,10 +30,10 @@ class AppAvatar extends StatelessWidget {
   final String? semanticsIdentifier;
 
   double get _diameter => switch (size) {
-    AppAvatarSize.sm => 28,
-    AppAvatarSize.md => 36,
-    AppAvatarSize.lg => 48,
-  };
+        AppAvatarSize.sm => 28,
+        AppAvatarSize.md => 36,
+        AppAvatarSize.lg => 48,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -91,15 +91,15 @@ class AppAvatar extends StatelessWidget {
               child: image != null
                   ? null
                   : icon != null
-                  ? Icon(icon, size: d * 0.48, color: colors.text)
-                  : Text(
-                      (initials ?? '?').toUpperCase(),
-                      style: type.labelSm.copyWith(
-                        color: colors.text,
-                        fontSize: fontSize,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                      ? Icon(icon, size: d * 0.48, color: colors.text)
+                      : Text(
+                          (initials ?? '?').toUpperCase(),
+                          style: type.labelSm.copyWith(
+                            color: colors.text,
+                            fontSize: fontSize,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
             ),
             if (statusColor != null)
               Positioned(

@@ -94,7 +94,9 @@ void main() {
       final mid = dark.lerp(light, 0.5);
       expect(mid.colors.bg, Color.lerp(dark.colors.bg, light.colors.bg, 0.5));
 
-      final tweaked = dark.copyWith(card: dark.card.copyWith(padding: 32.0));
+      final tweaked = dark.copyWith(
+        card: dark.card.copyWith(padding: 32.0),
+      );
       expect(tweaked.card.padding, 32.0);
       expect(tweaked.button.radius, dark.button.radius);
     });
@@ -128,7 +130,9 @@ void main() {
             builder: (context) {
               outerRead = context.zylvaniTheme;
               return ZylvaniThemeOverride(
-                apply: (t) => t.copyWith(card: t.card.copyWith(padding: 40)),
+                apply: (t) => t.copyWith(
+                  card: t.card.copyWith(padding: 40),
+                ),
                 child: Builder(
                   builder: (innerContext) {
                     innerRead = ZylvaniTheme.of(innerContext);

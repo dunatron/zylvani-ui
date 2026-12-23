@@ -5,7 +5,10 @@ import '../feedback/metric_stat_skeleton.dart';
 
 /// Horizontal row of [MetricStatSkeleton] cards that keep real card height.
 class PageSkeletonStatRow extends StatelessWidget {
-  const PageSkeletonStatRow({super.key, this.count = 4});
+  const PageSkeletonStatRow({
+    super.key,
+    this.count = 4,
+  });
 
   /// Number of metric-stat placeholders. Defaults to four (KPI tile grid).
   final int count;

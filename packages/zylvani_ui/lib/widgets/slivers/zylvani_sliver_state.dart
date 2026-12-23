@@ -154,9 +154,7 @@ class _DefaultSliverLoading extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             label!,
-            style: theme.typography.body.copyWith(
-              color: theme.colors.textMuted,
-            ),
+            style: theme.typography.body.copyWith(color: theme.colors.textMuted),
           ),
         ],
       ],

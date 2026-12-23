@@ -64,9 +64,7 @@ class _TelemetryShowcaseCardState extends State<TelemetryShowcaseCard> {
     ),
   ];
 
-  static const List<
-    ({String id, String service, String title, String p95, int events})
-  >
+  static const List<({String id, String service, String title, String p95, int events})>
   _explorerIssues = [
     (
       id: 'OBS-412',
@@ -127,7 +125,9 @@ class _TelemetryShowcaseCardState extends State<TelemetryShowcaseCard> {
       }
       final wave = math.sin(i * 0.18) * 28;
       final spike = (i >= 64 && i <= 76) ? 165.0 : 0.0;
-      p95Points.add(ZylvaniTimePoint(timestamp: t, value: 185 + wave + spike));
+      p95Points.add(
+        ZylvaniTimePoint(timestamp: t, value: 185 + wave + spike),
+      );
       p50Points.add(
         ZylvaniTimePoint(timestamp: t, value: 78 + wave * 0.4 + spike * 0.25),
       );
@@ -284,8 +284,7 @@ class _TelemetryShowcaseCardState extends State<TelemetryShowcaseCard> {
             onTokensChanged: (next) => setState(() => _queryTokens = next),
             onSuggest: _suggest,
             onSubmit: (tokens) => setState(
-              () => _triageStatus =
-                  'Executed query with ${tokens.length} filters',
+              () => _triageStatus = 'Executed query with ${tokens.length} filters',
             ),
             semanticsIdentifier: 'showcase-telemetry-query',
           ),
@@ -436,13 +435,7 @@ class _TelemetryShowcaseCardState extends State<TelemetryShowcaseCard> {
                 ),
                 const SizedBox(height: 8),
                 ZylvaniDataTable<
-                  ({
-                    String id,
-                    String service,
-                    String title,
-                    String p95,
-                    int events,
-                  })
+                  ({String id, String service, String title, String p95, int events})
                 >(
                   denseExplorer: true,
                   columnVisibilityMenu: true,
@@ -453,8 +446,7 @@ class _TelemetryShowcaseCardState extends State<TelemetryShowcaseCard> {
                   showWindowEnd: false,
                   rows: _explorerIssues,
                   onTap: (row) => setState(
-                    () =>
-                        _triageStatus = 'Inspected ${row.id} (${row.service})',
+                    () => _triageStatus = 'Inspected ${row.id} (${row.service})',
                   ),
                   columns: [
                     ZylvaniColumn(

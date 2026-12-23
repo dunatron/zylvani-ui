@@ -1,7 +1,13 @@
 import 'dart:math' as math;
 
 /// Keyboard actions the side-split separator responds to.
-enum SideSplitKey { left, right, home, end, enter }
+enum SideSplitKey {
+  left,
+  right,
+  home,
+  end,
+  enter,
+}
 
 /// Waterfall pane layout band from the pane's own width.
 enum WaterfallBand {
@@ -129,7 +135,10 @@ class SideSplitGeometry {
   ///
   /// Uses [lastOpen] when set, else [defaultRatio]. If that would leave either
   /// pane under [snapZone] px, returns [defaultRatio].
-  double restoreOpen({double? lastOpen, required double defaultRatio}) {
+  double restoreOpen({
+    double? lastOpen,
+    required double defaultRatio,
+  }) {
     final candidate = lastOpen ?? defaultRatio;
     final startPx = candidate * paneArea;
     final endPx = (1 - candidate) * paneArea;
@@ -152,5 +161,6 @@ class SideSplitGeometry {
   }
 
   /// Content width held at [min] while the pane glides narrower.
-  double contentWidth(double paneWidth, double min) => math.max(paneWidth, min);
+  double contentWidth(double paneWidth, double min) =>
+      math.max(paneWidth, min);
 }

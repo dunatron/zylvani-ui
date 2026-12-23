@@ -92,7 +92,11 @@ class AuthSplitLayout extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             if (!wide && showLogo) ...[
-                              Center(child: ZylvaniMark(size: 32)),
+                              Center(
+                                child: ZylvaniMark(
+                                  size: 32
+                                ),
+                              ),
                               SizedBox(height: spacing.s4),
                             ],
                             child,
@@ -131,7 +135,9 @@ class AuthSplitLayout extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            ZylvaniLogo(size: 28),
+                            ZylvaniLogo(
+                              size: 28
+                            ),
                             Expanded(
                               child: Center(
                                 child: ConstrainedBox(
@@ -152,7 +158,10 @@ class AuthSplitLayout extends StatelessWidget {
                                         color: colors.fg,
                                       ),
                                       SizedBox(height: spacing.s3),
-                                      AppText.body(body, color: colors.fgMuted),
+                                      AppText.body(
+                                        body,
+                                        color: colors.fgMuted,
+                                      ),
                                       SizedBox(height: spacing.s8),
                                       for (
                                         var i = 0;
@@ -210,7 +219,9 @@ class _FeatureRow extends StatelessWidget {
       children: [
         Icon(icon, size: 20, color: colors.fgMuted),
         SizedBox(width: spacing.s3),
-        Expanded(child: AppText.bodyStrong(label, color: colors.fg)),
+        Expanded(
+          child: AppText.bodyStrong(label, color: colors.fg),
+        ),
       ],
     );
   }
@@ -238,7 +249,10 @@ class _AuthBrandSampleIssueRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            AppBadge(label: 'Error', colors: severity),
+            AppBadge(
+              label: 'Error',
+              colors: severity,
+            ),
             SizedBox(width: spacing.s3),
             Expanded(
               child: AppText.body(

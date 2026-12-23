@@ -95,7 +95,7 @@ class AppMentionInput extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final void Function(AppMentionTrigger trigger, AppMentionOption option)?
-  onMentionSelected;
+      onMentionSelected;
   final String? semanticsIdentifier;
 
   @override
@@ -348,9 +348,7 @@ class _AppMentionInputState extends State<AppMentionInput> {
                         ZylvaniPrimitiveRadius.md,
                       ),
                       border: Border.all(color: colors.border),
-                      boxShadow: ZylvaniElevationTokens.forBrightness(
-                        theme.brightness,
-                      ),
+                      boxShadow: ZylvaniElevationTokens.forBrightness(theme.brightness),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -493,7 +491,10 @@ class _AppMentionInputState extends State<AppMentionInput> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.label != null) ...[
-          Text(widget.label!, style: type.label.copyWith(color: colors.text)),
+          Text(
+            widget.label!,
+            style: type.label.copyWith(color: colors.text),
+          ),
           const SizedBox(height: 6),
         ],
         CompositedTransformTarget(
@@ -514,8 +515,7 @@ class _AppMentionInputState extends State<AppMentionInput> {
                 onSubmitted: widget.onSubmitted,
                 style: type.body.copyWith(color: colors.text),
                 decoration: InputDecoration(
-                  hintText:
-                      widget.hintText ??
+                  hintText: widget.hintText ??
                       'Type @ to mention someone or # to link a reference...',
                   hintStyle: type.body.copyWith(color: colors.textSubtle),
                   filled: true,

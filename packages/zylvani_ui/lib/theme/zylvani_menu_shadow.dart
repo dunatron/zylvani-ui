@@ -9,9 +9,13 @@ import 'package:flutter/material.dart';
 /// the 1px border token and the md radius, that gives every menu the
 /// standard popover look (#328). [ZylvaniPopoverPanel] still paints e2
 /// exactly, for anchors that draw their own surface.
-({double elevation, Color shadowColor}) zylvaniMenuShadow(List<BoxShadow> e2) {
+({double elevation, Color shadowColor}) zylvaniMenuShadow(
+  List<BoxShadow> e2,
+) {
   if (e2.isEmpty) return (elevation: 0, shadowColor: Colors.transparent);
-  final main = e2.reduce((a, b) => b.blurRadius > a.blurRadius ? b : a);
+  final main = e2.reduce(
+    (a, b) => b.blurRadius > a.blurRadius ? b : a,
+  );
   final alpha = (main.color.a * 4).clamp(0.0, 1.0);
   return (
     elevation: main.offset.dy,

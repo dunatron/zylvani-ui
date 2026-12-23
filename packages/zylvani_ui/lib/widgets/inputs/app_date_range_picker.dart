@@ -92,8 +92,10 @@ class AppDateRangePicker extends StatefulWidget {
     ),
     AppDateRangePreset(
       label: 'Last 7d',
-      resolve: (now) =>
-          DateTimeRange(start: now.subtract(const Duration(days: 7)), end: now),
+      resolve: (now) => DateTimeRange(
+        start: now.subtract(const Duration(days: 7)),
+        end: now,
+      ),
     ),
     AppDateRangePreset(
       label: 'Last 30d',
@@ -201,9 +203,7 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
     setState(() {
       _isOpen = true;
       _visibleMonth = DateTime(anchor.year, anchor.month, 1);
-      _draftStart = widget.value != null
-          ? _dateOnly(widget.value!.start)
-          : null;
+      _draftStart = widget.value != null ? _dateOnly(widget.value!.start) : null;
       _draftEnd = widget.value != null ? _dateOnly(widget.value!.end) : null;
       _hoveredDay = null;
     });
@@ -277,9 +277,8 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
     final colors = theme.colors;
     final type = theme.typography;
     final hasValue = widget.value != null;
-    final displayText = hasValue
-        ? _formatRange(widget.value!)
-        : widget.placeholder;
+    final displayText =
+        hasValue ? _formatRange(widget.value!) : widget.placeholder;
 
     return ZylvaniTestSemantics(
       identifier: widget.semanticsIdentifier,
@@ -309,100 +308,97 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
                 overlayChildBuilder: (overlayContext) =>
                     _buildPopover(overlayContext, theme: theme),
                 child: CompositedTransformTarget(
-                  link: _layerLink,
-                  child: ZylvaniInteractiveSurface(
-                    focusNode: _triggerFocusNode,
-                    enabled: widget.enabled,
-                    onTap: () => _isOpen ? _close() : _open(),
-                    pressScale: 1.0,
-                    borderRadius: BorderRadius.circular(
-                      ZylvaniPrimitiveRadius.pill,
+              link: _layerLink,
+              child: ZylvaniInteractiveSurface(
+                focusNode: _triggerFocusNode,
+                enabled: widget.enabled,
+                onTap: () => _isOpen ? _close() : _open(),
+                pressScale: 1.0,
+                borderRadius: BorderRadius.circular(
+                  ZylvaniPrimitiveRadius.pill,
+                ),
+                restingColor: colors.surface,
+                hoverColor: colors.raised,
+                pressedColor: colors.muted,
+                restingBorderColor:
+                    _isOpen ? colors.borderStrong : colors.border,
+                hoverBorderColor: colors.borderStrong,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 9,
+                ),
+                semanticLabel: widget.label ?? widget.placeholder,
+                semanticValue: displayText,
+                semanticsIdentifier: widget.semanticsIdentifier != null
+                    ? '${widget.semanticsIdentifier}-trigger'
+                    : null,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.calendar_today_outlined,
+                      size: 15,
+                      color: colors.textMuted,
                     ),
-                    restingColor: colors.surface,
-                    hoverColor: colors.raised,
-                    pressedColor: colors.muted,
-                    restingBorderColor: _isOpen
-                        ? colors.borderStrong
-                        : colors.border,
-                    hoverBorderColor: colors.borderStrong,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 9,
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        displayText,
+                        style: type.body.copyWith(
+                          color: hasValue ? colors.text : colors.textSubtle,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                    semanticLabel: widget.label ?? widget.placeholder,
-                    semanticValue: displayText,
-                    semanticsIdentifier: widget.semanticsIdentifier != null
-                        ? '${widget.semanticsIdentifier}-trigger'
-                        : null,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.calendar_today_outlined,
-                          size: 15,
+                    if (widget.timezoneLabel != null &&
+                        widget.timezoneLabel!.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.raised,
+                          borderRadius: BorderRadius.circular(
+                            ZylvaniPrimitiveRadius.xs,
+                          ),
+                          border: Border.all(color: colors.border),
+                        ),
+                        child: Text(
+                          widget.timezoneLabel!,
+                          style: type.mono.copyWith(
+                            fontSize: 10,
+                            color: colors.textMuted,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (widget.clearable && hasValue && widget.enabled) ...[
+                      const SizedBox(width: 8),
+                      ZylvaniInteractiveSurface(
+                        onTap: () => widget.onChanged?.call(null),
+                        borderWidth: 0,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
+                        restingColor: Colors.transparent,
+                        hoverColor: colors.hoverOverlay,
+                        padding: const EdgeInsets.all(2),
+                        semanticLabel: 'Clear date range',
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 14,
                           color: colors.textMuted,
                         ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            displayText,
-                            style: type.body.copyWith(
-                              color: hasValue ? colors.text : colors.textSubtle,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (widget.timezoneLabel != null &&
-                            widget.timezoneLabel!.isNotEmpty) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: colors.raised,
-                              borderRadius: BorderRadius.circular(
-                                ZylvaniPrimitiveRadius.xs,
-                              ),
-                              border: Border.all(color: colors.border),
-                            ),
-                            child: Text(
-                              widget.timezoneLabel!,
-                              style: type.mono.copyWith(
-                                fontSize: 10,
-                                color: colors.textMuted,
-                              ),
-                            ),
-                          ),
-                        ],
-                        if (widget.clearable && hasValue && widget.enabled) ...[
-                          const SizedBox(width: 8),
-                          ZylvaniInteractiveSurface(
-                            onTap: () => widget.onChanged?.call(null),
-                            borderWidth: 0,
-                            borderRadius: BorderRadius.circular(
-                              ZylvaniPrimitiveRadius.pill,
-                            ),
-                            restingColor: Colors.transparent,
-                            hoverColor: colors.hoverOverlay,
-                            padding: const EdgeInsets.all(2),
-                            semanticLabel: 'Clear date range',
-                            child: Icon(
-                              Icons.close_rounded,
-                              size: 14,
-                              color: colors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
+            ),
+          ),
               if (widget.onLiveChanged != null)
                 ZylvaniInteractiveSurface(
                   enabled: widget.enabled,
@@ -410,16 +406,14 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
                   borderRadius: BorderRadius.circular(
                     ZylvaniPrimitiveRadius.pill,
                   ),
-                  restingColor: widget.isLive
-                      ? colors.successBg
-                      : colors.surface,
-                  hoverColor: widget.isLive ? colors.successBg : colors.raised,
-                  restingBorderColor: widget.isLive
-                      ? colors.success
-                      : colors.border,
-                  hoverBorderColor: widget.isLive
-                      ? colors.success
-                      : colors.borderStrong,
+                  restingColor:
+                      widget.isLive ? colors.successBg : colors.surface,
+                  hoverColor:
+                      widget.isLive ? colors.successBg : colors.raised,
+                  restingBorderColor:
+                      widget.isLive ? colors.success : colors.border,
+                  hoverBorderColor:
+                      widget.isLive ? colors.success : colors.borderStrong,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 7,
@@ -586,21 +580,15 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
   }) {
     final monthLabel = DateFormat('MMMM y').format(_visibleMonth);
     final firstWeekday = _visibleMonth.weekday % 7;
-    final daysInMonth = DateTime(
-      _visibleMonth.year,
-      _visibleMonth.month + 1,
-      0,
-    ).day;
+    final daysInMonth =
+        DateTime(_visibleMonth.year, _visibleMonth.month + 1, 0).day;
     const weekdays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
-    final effectiveEnd =
-        _draftEnd ??
+    final effectiveEnd = _draftEnd ??
         (_draftStart != null && _hoveredDay != null ? _hoveredDay : null);
     DateTime? rangeStart = _draftStart;
     DateTime? rangeEnd = effectiveEnd;
-    if (rangeStart != null &&
-        rangeEnd != null &&
-        rangeEnd.isBefore(rangeStart)) {
+    if (rangeStart != null && rangeEnd != null && rangeEnd.isBefore(rangeStart)) {
       final tmp = rangeStart;
       rangeStart = rangeEnd;
       rangeEnd = tmp;
@@ -703,16 +691,14 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
       return const SizedBox(height: 32);
     }
     final day = DateTime(_visibleMonth.year, _visibleMonth.month, dayNum);
-    final isDisabled =
-        (widget.firstDate != null &&
+    final isDisabled = (widget.firstDate != null &&
             day.isBefore(_dateOnly(widget.firstDate!))) ||
         (widget.lastDate != null && day.isAfter(_dateOnly(widget.lastDate!)));
 
     final isStart = rangeStart != null && day == rangeStart;
     final isEnd = rangeEnd != null && day == rangeEnd;
     final isSelected = isStart || isEnd;
-    final inRange =
-        rangeStart != null &&
+    final inRange = rangeStart != null &&
         rangeEnd != null &&
         day.isAfter(rangeStart) &&
         day.isBefore(rangeEnd);

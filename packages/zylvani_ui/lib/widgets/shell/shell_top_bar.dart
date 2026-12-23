@@ -142,7 +142,9 @@ class ShellTopBar extends StatelessWidget {
                 SizedBox(width: spacing.s3),
               ],
               if (!iconOnlyAsk) ...[
-                Expanded(child: AppBreadcrumbs(items: breadcrumbs)),
+                Expanded(
+                  child: AppBreadcrumbs(items: breadcrumbs),
+                ),
                 SizedBox(width: spacing.s3),
               ],
               if (onJumpTap != null) ...[
@@ -628,7 +630,10 @@ class _AvatarButton extends StatelessWidget {
       width: ShellTopBar._avatarSize,
       height: ShellTopBar._avatarSize,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: fill,
+        shape: BoxShape.circle,
+      ),
       child: Text(
         initials,
         style: type.railLabel.copyWith(

@@ -216,29 +216,27 @@ class _AppColorPickerState extends State<AppColorPicker> {
                     const SizedBox(width: 10),
                     Flexible(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (widget.label != null)
-                            Text(
-                              widget.label!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: type.label.copyWith(color: colors.text),
-                            ),
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.label != null)
                           Text(
-                            hexText,
+                            widget.label!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: type.monoSm.copyWith(
-                              color: colors.textMuted,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                            style: type.label.copyWith(color: colors.text),
                           ),
-                        ],
-                      ),
+                        Text(
+                          hexText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.monoSm.copyWith(
+                            color: colors.textMuted,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
                     ),
                   ],
                 ),
@@ -276,7 +274,8 @@ class _AppColorPickerState extends State<AppColorPicker> {
                 for (final swatch in swatches)
                   _SwatchTile(
                     swatch: swatch,
-                    selected: AppColorPicker.formatHex(swatch.color) == hexText,
+                    selected:
+                        AppColorPicker.formatHex(swatch.color) == hexText,
                     onTap: () => widget.onChanged(swatch.color),
                   ),
               ],
@@ -450,20 +449,20 @@ class _CopyHexButton extends StatelessWidget {
           const SizedBox(width: 6),
           Flexible(
             child: Stack(
-              alignment: Alignment.centerLeft,
-              children: [
-                Opacity(
-                  opacity: 0,
-                  child: Text('Copied Hex', style: labelStyle),
-                ),
-                Text(
-                  copied ? 'Copied Hex' : 'Copy Hex',
-                  style: labelStyle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
+            alignment: Alignment.centerLeft,
+            children: [
+              Opacity(
+                opacity: 0,
+                child: Text('Copied Hex', style: labelStyle),
+              ),
+              Text(
+                copied ? 'Copied Hex' : 'Copy Hex',
+                style: labelStyle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
           ),
         ],
       ),

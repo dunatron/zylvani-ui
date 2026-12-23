@@ -5,7 +5,11 @@ import '../../theme/zylvani_tokens.dart';
 import 'app_badge.dart';
 
 class HealthBadge extends StatelessWidget {
-  const HealthBadge(this.status, {super.key, this.label});
+  const HealthBadge(
+    this.status, {
+    super.key,
+    this.label,
+  });
 
   final UiHealthStatus status;
 

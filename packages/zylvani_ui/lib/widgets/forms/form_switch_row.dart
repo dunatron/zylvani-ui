@@ -56,7 +56,10 @@ class FormSwitchRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(title, style: typography.bodyStrong.copyWith(color: titleColor)),
+          Text(
+            title,
+            style: typography.bodyStrong.copyWith(color: titleColor),
+          ),
           if (description != null) ...[
             SizedBox(height: spacing.s1),
             Text(
@@ -78,7 +81,10 @@ class FormSwitchRow extends StatelessWidget {
     if (phone) {
       toggle = SizedBox(
         height: spacing.hitTarget,
-        child: Align(alignment: Alignment.centerRight, child: toggle),
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: toggle,
+        ),
       );
     }
 

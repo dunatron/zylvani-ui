@@ -82,7 +82,11 @@ class AppCheckbox extends StatelessWidget {
         child: box,
       );
     }
-    box = KeyboardFocusRing(radius: radii.smAll, forced: showFocus, child: box);
+    box = KeyboardFocusRing(
+      radius: radii.smAll,
+      forced: showFocus,
+      child: box,
+    );
     final id = semanticsIdentifier;
     if (id != null || label != null) {
       // One node: the Checkbox's own (checked state and tap) plus id and name.

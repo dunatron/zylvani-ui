@@ -49,23 +49,24 @@ class ShellOrgBanner extends StatelessWidget {
 
     final (Color bg, Color fg, IconData icon) = switch (kind) {
       ShellOrgBannerKind.trial => (
-        colors.accentSoft,
-        colors.accentFg,
-        AppIcons.schedule,
-      ),
+          colors.accentSoft,
+          colors.accentFg,
+          AppIcons.schedule,
+        ),
       ShellOrgBannerKind.overQuota => (
-        colors.dangerSoft,
-        colors.dangerFg,
-        AppIcons.errorOutline,
-      ),
+          colors.dangerSoft,
+          colors.dangerFg,
+          AppIcons.errorOutline,
+        ),
       ShellOrgBannerKind.ingestPaused => (
-        colors.warningSoft,
-        colors.warningFg,
-        AppIcons.blockOutlined,
-      ),
+          colors.warningSoft,
+          colors.warningFg,
+          AppIcons.blockOutlined,
+        ),
     };
 
-    final disabled = forced.contains(WidgetState.disabled) || onAction == null;
+    final disabled =
+        forced.contains(WidgetState.disabled) || onAction == null;
 
     return ColoredBox(
       color: bg,
@@ -80,7 +81,10 @@ class ShellOrgBanner extends StatelessWidget {
             Icon(icon, size: 18, color: fg),
             SizedBox(width: spacing.s2),
             Expanded(
-              child: Text(message, style: typography.body.copyWith(color: fg)),
+              child: Text(
+                message,
+                style: typography.body.copyWith(color: fg),
+              ),
             ),
             SizedBox(width: spacing.s3),
             AppButton(
@@ -108,7 +112,10 @@ class ShellOrgBanner extends StatelessWidget {
 
 /// Stacks [ShellOrgBanner]s; empty input shrinks to zero height.
 class ShellOrgBannerStrip extends StatelessWidget {
-  const ShellOrgBannerStrip({super.key, this.banners = const []});
+  const ShellOrgBannerStrip({
+    super.key,
+    this.banners = const [],
+  });
 
   final List<ShellOrgBanner> banners;
 
@@ -142,7 +149,8 @@ class _DismissFace extends StatelessWidget {
     final radii = context.zylvaniRadii;
     final spacing = context.zylvaniSpacing;
     final forced = forcedStates ?? const <WidgetState>{};
-    final disabled = onPressed == null || forced.contains(WidgetState.disabled);
+    final disabled =
+        onPressed == null || forced.contains(WidgetState.disabled);
     final hovered = forced.contains(WidgetState.hovered) && !disabled;
     final pressed = forced.contains(WidgetState.pressed) && !disabled;
     final showFocus = forced.contains(WidgetState.focused);

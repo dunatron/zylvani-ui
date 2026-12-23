@@ -11,7 +11,10 @@ import '../feedback/skeleton_counts.dart';
 /// Uses [Skeletonizer.zone]. When [ZylvaniMotion.shimmerPeriod] is zero
 /// (reduced motion), paints a solid [ZylvaniColors.skeletonBase] fill.
 class PageSkeletonTable extends StatelessWidget {
-  const PageSkeletonTable({super.key, this.rowCount = SkeletonCounts.list});
+  const PageSkeletonTable({
+    super.key,
+    this.rowCount = SkeletonCounts.list,
+  });
 
   /// Number of Bone rows. Defaults to [SkeletonCounts.list] (8).
   final int rowCount;

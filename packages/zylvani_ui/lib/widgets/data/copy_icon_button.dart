@@ -34,8 +34,11 @@ class CopyIconButton extends StatelessWidget {
       padding: EdgeInsets.zero,
       onPressed: !enabled || text.isEmpty
           ? null
-          : () =>
-                copyToClipboard(context, text, successMessage: successMessage),
+          : () => copyToClipboard(
+              context,
+              text,
+              successMessage: successMessage,
+            ),
     );
   }
 }

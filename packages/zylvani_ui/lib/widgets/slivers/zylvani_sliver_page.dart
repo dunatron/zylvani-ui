@@ -116,82 +116,79 @@ class _ZylvaniSliverPageState extends State<ZylvaniSliverPage> {
       container: widget.semanticsIdentifier != null,
       explicitChildNodes: true,
       child: ColoredBox(
-        color: bg,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final compact = width < ZylvaniBreakpoints.compactMax;
-            final baseGutter =
-                widget.horizontalGutter ??
-                (compact ? 16.0 : theme.config.gutterScale.value);
+      color: bg,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final compact = width < ZylvaniBreakpoints.compactMax;
+          final baseGutter =
+              widget.horizontalGutter ??
+              (compact ? 16.0 : theme.config.gutterScale.value);
 
-            double padX = baseGutter;
-            if (widget.maxWidth != null &&
-                width > widget.maxWidth! + baseGutter * 2) {
-              padX = math.max(baseGutter, (width - widget.maxWidth!) / 2);
-            }
+          double padX = baseGutter;
+          if (widget.maxWidth != null && width > widget.maxWidth! + baseGutter * 2) {
+            padX = math.max(baseGutter, (width - widget.maxWidth!) / 2);
+          }
 
-            final contentSlivers = <Widget>[
-              if (widget.header != null) widget.header!,
-              if (widget.filterBar != null) widget.filterBar!,
-              if (widget.topPadding > 0)
-                SliverPadding(
-                  padding: EdgeInsets.only(top: widget.topPadding),
-                  sliver: const SliverToBoxAdapter(child: SizedBox.shrink()),
-                ),
-              for (final sliver in widget.slivers)
-                SliverPadding(
-                  padding: EdgeInsets.symmetric(horizontal: padX),
-                  sliver: sliver,
-                ),
-              if (widget.bottomPadding > 0)
-                SliverToBoxAdapter(
-                  child: SizedBox(height: widget.bottomPadding),
-                ),
-            ];
+          final contentSlivers = <Widget>[
+            if (widget.header != null) widget.header!,
+            if (widget.filterBar != null) widget.filterBar!,
+            if (widget.topPadding > 0)
+              SliverPadding(
+                padding: EdgeInsets.only(top: widget.topPadding),
+                sliver: const SliverToBoxAdapter(child: SizedBox.shrink()),
+              ),
+            for (final sliver in widget.slivers)
+              SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: padX),
+                sliver: sliver,
+              ),
+            if (widget.bottomPadding > 0)
+              SliverToBoxAdapter(child: SizedBox(height: widget.bottomPadding)),
+          ];
 
-            Widget scrollView = CustomScrollView(
+          Widget scrollView = CustomScrollView(
+            controller: _controller,
+            physics:
+                widget.physics ??
+                (widget.onRefresh != null
+                    ? const AlwaysScrollableScrollPhysics()
+                    : null),
+            scrollBehavior: widget.scrollBehavior,
+            slivers: contentSlivers,
+          );
+
+          if (widget.onRefresh != null) {
+            scrollView = RefreshIndicator(
+              onRefresh: widget.onRefresh!,
+              color: theme.colors.accent,
+              backgroundColor: theme.colors.surface,
+              child: scrollView,
+            );
+          }
+
+          if (widget.showScrollbar) {
+            scrollView = Scrollbar(
               controller: _controller,
-              physics:
-                  widget.physics ??
-                  (widget.onRefresh != null
-                      ? const AlwaysScrollableScrollPhysics()
-                      : null),
-              scrollBehavior: widget.scrollBehavior,
-              slivers: contentSlivers,
+              interactive: true,
+              child: scrollView,
             );
+          }
 
-            if (widget.onRefresh != null) {
-              scrollView = RefreshIndicator(
-                onRefresh: widget.onRefresh!,
-                color: theme.colors.accent,
-                backgroundColor: theme.colors.surface,
-                child: scrollView,
-              );
-            }
+          if (widget.footer == null) {
+            return scrollView;
+          }
 
-            if (widget.showScrollbar) {
-              scrollView = Scrollbar(
-                controller: _controller,
-                interactive: true,
-                child: scrollView,
-              );
-            }
-
-            if (widget.footer == null) {
-              return scrollView;
-            }
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: scrollView),
-                widget.footer!,
-              ],
-            );
-          },
-        ),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: scrollView),
+              widget.footer!,
+            ],
+          );
+        },
       ),
+    ),
     );
   }
 }

@@ -19,7 +19,11 @@ class PlanCardGrid extends StatelessWidget {
   });
 
   final int itemCount;
-  final Widget Function(BuildContext context, int index, {required bool pinCta})
+  final Widget Function(
+    BuildContext context,
+    int index, {
+    required bool pinCta,
+  })
   itemBuilder;
 
   @override

@@ -131,7 +131,10 @@ class _AppFacetRailState extends State<AppFacetRail> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.title, style: type.label.copyWith(color: colors.text)),
+            Text(
+              widget.title,
+              style: type.label.copyWith(color: colors.text),
+            ),
             if (widget.searchable) ...[
               const SizedBox(height: ZylvaniPrimitiveSpace.s2),
               ZylvaniTestSemantics(
@@ -398,7 +401,8 @@ class _FacetValueRow extends StatelessWidget {
                   style: type.mono.copyWith(
                     fontSize: 12,
                     color: isExcluded ? colors.error : colors.text,
-                    decoration: isExcluded ? TextDecoration.lineThrough : null,
+                    decoration:
+                        isExcluded ? TextDecoration.lineThrough : null,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -415,9 +419,7 @@ class _FacetValueRow extends StatelessWidget {
                 const SizedBox(width: 4),
                 ZylvaniInteractiveSurface(
                   onTap: onInclude,
-                  borderRadius: BorderRadius.circular(
-                    ZylvaniPrimitiveRadius.xs,
-                  ),
+                  borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.xs),
                   semanticLabel: 'Include ${item.displayLabel}',
                   semanticsIdentifier: 'facet-include-$groupId-${item.value}',
                   child: Padding(
@@ -434,9 +436,7 @@ class _FacetValueRow extends StatelessWidget {
                 const SizedBox(width: 2),
                 ZylvaniInteractiveSurface(
                   onTap: onExclude,
-                  borderRadius: BorderRadius.circular(
-                    ZylvaniPrimitiveRadius.xs,
-                  ),
+                  borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.xs),
                   semanticLabel: 'Exclude ${item.displayLabel}',
                   semanticsIdentifier: 'facet-exclude-$groupId-${item.value}',
                   child: Padding(
@@ -461,7 +461,9 @@ class _FacetValueRow extends StatelessWidget {
                   Container(color: colors.borderSubtle),
                   FractionallySizedBox(
                     widthFactor: ratio,
-                    child: Container(color: barColor.withValues(alpha: 0.65)),
+                    child: Container(
+                      color: barColor.withValues(alpha: 0.65),
+                    ),
                   ),
                 ],
               ),

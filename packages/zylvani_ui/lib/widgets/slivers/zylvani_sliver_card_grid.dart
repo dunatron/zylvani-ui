@@ -65,10 +65,7 @@ class ZylvaniSliverCardGrid<T> extends StatelessWidget {
   int _columnsForWidth(double width) {
     if (width < ZylvaniBreakpoints.compactMax) return 1;
     if (minTileWidth != null && minTileWidth! > 0) {
-      return math.max(
-        1,
-        math.min(largeColumns, (width / minTileWidth!).floor()),
-      );
+      return math.max(1, math.min(largeColumns, (width / minTileWidth!).floor()));
     }
     if (width < ZylvaniBreakpoints.splitMin) return mediumColumns;
     if (width < ZylvaniBreakpoints.largeMin) return expandedColumns;
@@ -97,10 +94,7 @@ class ZylvaniSliverCardGrid<T> extends StatelessWidget {
             addAutomaticKeepAlives: addAutomaticKeepAlives,
             itemBuilder: (context, index) {
               final child = compactItemBuilder!(context, items[index], index);
-              final id = itemSemanticsIdentifierBuilder?.call(
-                items[index],
-                index,
-              );
+              final id = itemSemanticsIdentifierBuilder?.call(items[index], index);
               if (id == null) return child;
               return ZylvaniTestSemantics(
                 identifier: id,
@@ -125,10 +119,7 @@ class ZylvaniSliverCardGrid<T> extends StatelessWidget {
           ),
           itemBuilder: (context, index) {
             final child = itemBuilder(context, items[index], index);
-            final id = itemSemanticsIdentifierBuilder?.call(
-              items[index],
-              index,
-            );
+            final id = itemSemanticsIdentifierBuilder?.call(items[index], index);
             if (id == null) return child;
             return ZylvaniTestSemantics(
               identifier: id,

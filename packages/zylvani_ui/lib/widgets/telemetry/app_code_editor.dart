@@ -79,9 +79,7 @@ class ZylvaniBuiltInSyntaxHighlighter implements ZylvaniSyntaxHighlighter {
     var cursor = 0;
     for (final match in pattern.allMatches(text)) {
       if (match.start > cursor) {
-        spans.add(
-          TextSpan(text: text.substring(cursor, match.start), style: baseStyle),
-        );
+        spans.add(TextSpan(text: text.substring(cursor, match.start), style: baseStyle));
       }
       final token = match.group(0)!;
       final style = _styleForMatch(match, baseStyle, colors);
@@ -107,10 +105,7 @@ class ZylvaniBuiltInSyntaxHighlighter implements ZylvaniSyntaxHighlighter {
         return baseStyle.copyWith(color: colors.success);
       }
       if (match.group(3) != null) {
-        return baseStyle.copyWith(
-          color: colors.accent,
-          fontWeight: FontWeight.w600,
-        );
+        return baseStyle.copyWith(color: colors.accent, fontWeight: FontWeight.w600);
       }
       if (match.group(4) != null) {
         return baseStyle.copyWith(color: colors.info);
@@ -120,19 +115,13 @@ class ZylvaniBuiltInSyntaxHighlighter implements ZylvaniSyntaxHighlighter {
 
     // SQL & PromQL share groups: 1=comment, 2=string, 3=keyword, 4=number, 5=operator
     if (match.group(1) != null) {
-      return baseStyle.copyWith(
-        color: colors.textSubtle,
-        fontStyle: FontStyle.italic,
-      );
+      return baseStyle.copyWith(color: colors.textSubtle, fontStyle: FontStyle.italic);
     }
     if (match.group(2) != null) {
       return baseStyle.copyWith(color: colors.success);
     }
     if (match.group(3) != null) {
-      return baseStyle.copyWith(
-        color: colors.accent,
-        fontWeight: FontWeight.w600,
-      );
+      return baseStyle.copyWith(color: colors.accent, fontWeight: FontWeight.w600);
     }
     if (match.group(4) != null) {
       return baseStyle.copyWith(color: colors.info);
@@ -250,16 +239,13 @@ class _AppCodeEditorState extends State<AppCodeEditor> {
   void didUpdateWidget(covariant AppCodeEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
-      (oldWidget.controller ?? _internalController)?.removeListener(
-        _onControllerChanged,
-      );
+      (oldWidget.controller ?? _internalController)?.removeListener(_onControllerChanged);
       _controller.addListener(_onControllerChanged);
     }
     if (oldWidget.language != widget.language ||
         oldWidget.highlighter != widget.highlighter) {
       _controller.highlighter =
-          widget.highlighter ??
-          ZylvaniBuiltInSyntaxHighlighter(widget.language);
+          widget.highlighter ?? ZylvaniBuiltInSyntaxHighlighter(widget.language);
     }
   }
 
@@ -318,8 +304,7 @@ class _AppCodeEditorState extends State<AppCodeEditor> {
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final keys = HardwareKeyboard.instance.logicalKeysPressed;
-    final isModifier =
-        keys.contains(LogicalKeyboardKey.metaLeft) ||
+    final isModifier = keys.contains(LogicalKeyboardKey.metaLeft) ||
         keys.contains(LogicalKeyboardKey.metaRight) ||
         keys.contains(LogicalKeyboardKey.controlLeft) ||
         keys.contains(LogicalKeyboardKey.controlRight);
@@ -403,8 +388,8 @@ class _AppCodeEditorState extends State<AppCodeEditor> {
                               color: line == _activeLine
                                   ? colors.accent.withValues(alpha: 0.12)
                                   : widget.diagnostic?.line == line
-                                  ? colors.error.withValues(alpha: 0.14)
-                                  : Colors.transparent,
+                                      ? colors.error.withValues(alpha: 0.14)
+                                      : Colors.transparent,
                               child: Text(
                                 '$line',
                                 style: lineStyle.copyWith(
@@ -421,11 +406,7 @@ class _AppCodeEditorState extends State<AppCodeEditor> {
                       ),
                     ),
                   ),
-                  VerticalDivider(
-                    width: 1,
-                    thickness: 1,
-                    color: colors.borderSubtle,
-                  ),
+                  VerticalDivider(width: 1, thickness: 1, color: colors.borderSubtle),
                   Expanded(
                     child: Focus(
                       onFocusChange: (f) => setState(() => _hasFocus = f),
@@ -458,15 +439,10 @@ class _AppCodeEditorState extends State<AppCodeEditor> {
             ),
             if (widget.diagnostic != null)
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: _diagColor(
-                    widget.diagnostic!.tone,
-                    colors,
-                  ).withValues(alpha: 0.12),
+                  color: _diagColor(widget.diagnostic!.tone, colors)
+                      .withValues(alpha: 0.12),
                   border: Border(top: BorderSide(color: colors.borderSubtle)),
                 ),
                 child: Wrap(
@@ -509,17 +485,12 @@ class _AppCodeEditorState extends State<AppCodeEditor> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (widget.title != null)
-                Text(
-                  widget.title!,
-                  style: type.label.copyWith(color: colors.text),
-                ),
+                Text(widget.title!, style: type.label.copyWith(color: colors.text)),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: colors.raised,
-                  borderRadius: BorderRadius.circular(
-                    ZylvaniPrimitiveRadius.pill,
-                  ),
+                  borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.pill),
                   border: Border.all(color: colors.borderSubtle),
                 ),
                 child: Text(
@@ -535,7 +506,10 @@ class _AppCodeEditorState extends State<AppCodeEditor> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               if (widget.onFormat != null)
-                _EditorActionButton(label: 'Format', onTap: widget.onFormat!),
+                _EditorActionButton(
+                  label: 'Format',
+                  onTap: widget.onFormat!,
+                ),
               if (!widget.readOnly)
                 _EditorActionButton(
                   label: 'Clear',
@@ -548,19 +522,12 @@ class _AppCodeEditorState extends State<AppCodeEditor> {
               if (widget.onRun != null)
                 ZylvaniInteractiveSurface(
                   onTap: () => widget.onRun!(_controller.text),
-                  borderRadius: BorderRadius.circular(
-                    ZylvaniPrimitiveRadius.sm,
-                  ),
+                  borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.sm),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       color: colors.accent,
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.sm,
-                      ),
+                      borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.sm),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -589,7 +556,10 @@ class _AppCodeEditorState extends State<AppCodeEditor> {
 }
 
 class _EditorActionButton extends StatelessWidget {
-  const _EditorActionButton({required this.label, required this.onTap});
+  const _EditorActionButton({
+    required this.label,
+    required this.onTap,
+  });
 
   final String label;
   final VoidCallback onTap;

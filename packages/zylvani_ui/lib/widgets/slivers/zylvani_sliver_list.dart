@@ -24,8 +24,7 @@ class ZylvaniSliverList<T> extends StatelessWidget {
     this.onRetry,
     this.errorBuilder,
     this.emptyTitle = 'Nothing here yet',
-    this.emptyBody =
-        'Items will appear here once created or matched by filters.',
+    this.emptyBody = 'Items will appear here once created or matched by filters.',
     this.emptyBuilder,
     this.hasMore = false,
     this.isLoadingMore = false,
@@ -90,9 +89,7 @@ class ZylvaniSliverList<T> extends StatelessWidget {
       }
       return ZylvaniSliverState.loading(
         label: loadingLabel,
-        semanticsIdentifier: semanticsIdentifier != null
-            ? '$semanticsIdentifier-loading'
-            : null,
+        semanticsIdentifier: semanticsIdentifier != null ? '$semanticsIdentifier-loading' : null,
       );
     }
 
@@ -104,9 +101,7 @@ class ZylvaniSliverList<T> extends StatelessWidget {
         title: errorTitle,
         body: errorBody ?? error.toString(),
         onRetry: onRetry,
-        semanticsIdentifier: semanticsIdentifier != null
-            ? '$semanticsIdentifier-error'
-            : null,
+        semanticsIdentifier: semanticsIdentifier != null ? '$semanticsIdentifier-error' : null,
       );
     }
 
@@ -117,14 +112,11 @@ class ZylvaniSliverList<T> extends StatelessWidget {
       return ZylvaniSliverState.empty(
         title: emptyTitle,
         body: emptyBody,
-        semanticsIdentifier: semanticsIdentifier != null
-            ? '$semanticsIdentifier-empty'
-            : null,
+        semanticsIdentifier: semanticsIdentifier != null ? '$semanticsIdentifier-empty' : null,
       );
     }
 
-    final effectiveSpacing =
-        spacing ?? (showDividers ? 0.0 : theme.sliver.itemGap);
+    final effectiveSpacing = spacing ?? (showDividers ? 0.0 : theme.sliver.itemGap);
     final divColor = dividerColor ?? theme.colors.border;
 
     Widget buildItem(BuildContext context, int index) {

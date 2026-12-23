@@ -76,9 +76,8 @@ mixin _OwnedScroll<T extends StatefulWidget> on State<T> {
           shrinkWrap: shrinkWrap,
           // The Scrollbar above is the only one; stop the desktop scroll
           // behavior painting a second.
-          scrollBehavior: ScrollConfiguration.of(
-            context,
-          ).copyWith(scrollbars: false),
+          scrollBehavior: ScrollConfiguration.of(context)
+              .copyWith(scrollbars: false),
           slivers: slivers,
         ),
       ),
@@ -391,7 +390,10 @@ class _OverlayScrollBodyState extends State<OverlayScrollBody>
             controller: controller,
             primary: false,
             padding: widget.padding,
-            child: ScrollConfiguration(behavior: behavior, child: widget.child),
+            child: ScrollConfiguration(
+              behavior: behavior,
+              child: widget.child,
+            ),
           ),
         ),
       ),

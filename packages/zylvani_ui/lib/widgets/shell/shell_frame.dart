@@ -152,7 +152,11 @@ class ShellFrame extends StatelessWidget {
       icon: AppIcons.appsOutlined,
       selected: true,
     ),
-    ShellNavItem(id: 'for-you', label: 'For you', icon: AppIcons.boltOutlined),
+    ShellNavItem(
+      id: 'for-you',
+      label: 'For you',
+      icon: AppIcons.boltOutlined,
+    ),
     ShellNavItem(
       id: 'recently-viewed',
       label: 'Recently viewed',
@@ -184,7 +188,11 @@ class ShellFrame extends StatelessWidget {
       icon: AppIcons.campaignOutlined,
       badgeDot: true,
     ),
-    ShellNavItem(id: 'more', label: 'More', icon: AppIcons.menu),
+    ShellNavItem(
+      id: 'more',
+      label: 'More',
+      icon: AppIcons.menu,
+    ),
   ];
 
   /// Default More-sheet destinations (IA §2 phone).
@@ -240,8 +248,7 @@ class ShellFrame extends StatelessWidget {
 
   Widget _desktopChrome(BuildContext context, {required bool submenuVisible}) {
     final colors = context.zylvaniColors;
-    final crumbs =
-        breadcrumbs ??
+    final crumbs = breadcrumbs ??
         [
           AppBreadcrumbItem(label: orgName),
           const AppBreadcrumbItem(label: 'Overview'),
@@ -286,7 +293,9 @@ class ShellFrame extends StatelessWidget {
                   avatarInitials: avatarInitials,
                   notificationsUnread: notificationsUnread,
                   compactActions: compact,
-                  onPanelToggle: compact ? (onPanelToggle ?? () {}) : null,
+                  onPanelToggle: compact
+                      ? (onPanelToggle ?? () {})
+                      : null,
                   onJumpTap: onJumpTap ?? () {},
                   onAskTap: onAskTap ?? () {},
                   onNotificationsTap: onNotificationsTap ?? () {},

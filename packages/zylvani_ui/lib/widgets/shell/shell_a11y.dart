@@ -30,7 +30,10 @@ const shellOverflowMenuTriggerSemanticsIdentifier = 'shell-overflow-more';
 /// Kebab-case slug for [ShellNavItem.id] (`onCall` → `on-call`; path slugs unchanged).
 String shellNavItemIdSlug(String id) {
   final kebab = id
-      .replaceAllMapped(RegExp('([a-z0-9])([A-Z])'), (m) => '${m[1]}-${m[2]}')
+      .replaceAllMapped(
+        RegExp('([a-z0-9])([A-Z])'),
+        (m) => '${m[1]}-${m[2]}',
+      )
       .replaceAll('_', '-')
       .toLowerCase();
   return kebab;

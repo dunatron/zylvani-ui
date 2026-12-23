@@ -78,7 +78,9 @@ class PlanCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: AppText.title(name)),
+              Expanded(
+                child: AppText.title(name),
+              ),
               if (isCurrent) const AppBadge(label: 'Current'),
               if (!isCurrent && highlighted)
                 AppBadge(
@@ -125,9 +127,15 @@ class PlanCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(AppIcons.check, size: 16, color: colors.accent),
+                  Icon(
+                    AppIcons.check,
+                    size: 16,
+                    color: colors.accent,
+                  ),
                   SizedBox(width: spacing.s2),
-                  Expanded(child: AppText.body(feature)),
+                  Expanded(
+                    child: AppText.body(feature),
+                  ),
                 ],
               ),
             ),

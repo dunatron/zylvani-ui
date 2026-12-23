@@ -58,7 +58,9 @@ class SubmenuOrgSwitcher extends StatelessWidget {
     final forced = forcedStates ?? const <WidgetState>{};
 
     final disabled =
-        !enabled || forced.contains(WidgetState.disabled) || onPressed == null;
+        !enabled ||
+        forced.contains(WidgetState.disabled) ||
+        onPressed == null;
     final hovered = forced.contains(WidgetState.hovered);
     final pressed = forced.contains(WidgetState.pressed);
     final showFocus = forced.contains(WidgetState.focused);
@@ -128,7 +130,9 @@ class SubmenuOrgSwitcher extends StatelessWidget {
       child: box,
     );
 
-    if (disabled && disabledReason != null && disabledReason!.isNotEmpty) {
+    if (disabled &&
+        disabledReason != null &&
+        disabledReason!.isNotEmpty) {
       child = Tooltip(message: disabledReason!, child: child);
     }
 

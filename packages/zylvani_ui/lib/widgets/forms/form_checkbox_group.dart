@@ -37,12 +37,10 @@ class FormCheckboxGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final spacing = context.zylvaniSpacing;
     final interactive = enabled && onChanged != null;
-    final enabledOptions = options
-        .where((o) => o.enabled)
-        .map((o) => o.id)
-        .toSet();
-    final allSelected =
-        enabledOptions.isNotEmpty && enabledOptions.every(values.contains);
+    final enabledOptions =
+        options.where((o) => o.enabled).map((o) => o.id).toSet();
+    final allSelected = enabledOptions.isNotEmpty &&
+        enabledOptions.every(values.contains);
 
     final boxes = <Widget>[
       for (final option in options)
@@ -79,7 +77,11 @@ class FormCheckboxGroup extends StatelessWidget {
           ),
           SizedBox(height: ZylvaniSpace.xs),
         ],
-        Wrap(spacing: spacing.s3, runSpacing: ZylvaniSpace.xs, children: boxes),
+        Wrap(
+          spacing: spacing.s3,
+          runSpacing: ZylvaniSpace.xs,
+          children: boxes,
+        ),
       ],
     );
   }

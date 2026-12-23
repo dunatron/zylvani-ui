@@ -6,7 +6,11 @@ import '../../theme/extensions/zylvani_typography.dart';
 
 /// Key and value shown as one quiet chip. Values stay verbatim.
 class TagChip extends StatelessWidget {
-  const TagChip({super.key, required this.labelKey, required this.value});
+  const TagChip({
+    super.key,
+    required this.labelKey,
+    required this.value,
+  });
 
   final String labelKey;
   final String value;
@@ -33,7 +37,10 @@ class TagChip extends StatelessWidget {
                 style: type.caption.copyWith(color: colors.fgSubtle),
               ),
               const SizedBox(width: 4),
-              Text(value, style: type.monoSm.copyWith(color: colors.fg)),
+              Text(
+                value,
+                style: type.monoSm.copyWith(color: colors.fg),
+              ),
             ],
           ),
         ),

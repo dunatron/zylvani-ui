@@ -34,48 +34,49 @@ enum ZylvaniAccent {
   ({Color accent, Color hover, Color ink}) resolve(Brightness brightness) {
     final dark = brightness == Brightness.dark;
     return switch (this) {
-      ZylvaniAccent.monochrome =>
-        dark
-            ? (
-                accent: ZylvaniSemanticColors.monoDark.accent,
-                hover: ZylvaniSemanticColors.monoDark.accentHover,
-                ink: ZylvaniSemanticColors.monoDark.accentInk,
-              )
-            : (
-                accent: ZylvaniSemanticColors.monoLight.accent,
-                hover: ZylvaniSemanticColors.monoLight.accentHover,
-                ink: ZylvaniSemanticColors.monoLight.accentInk,
-              ),
-      ZylvaniAccent.titanium =>
-        dark
-            ? (
-                accent: ZylvaniPrimitiveColors.titanium300,
-                hover: ZylvaniPrimitiveColors.titanium200,
-                ink: ZylvaniPrimitiveColors.neutral1000,
-              )
-            : (
-                accent: ZylvaniPrimitiveColors.titanium600,
-                hover: ZylvaniPrimitiveColors.titanium700,
-                ink: ZylvaniPrimitiveColors.neutral0,
-              ),
-      ZylvaniAccent.cobalt =>
-        dark
-            ? (
-                accent: ZylvaniPrimitiveColors.cobalt400,
-                hover: ZylvaniPrimitiveColors.cobalt300,
-                ink: ZylvaniPrimitiveColors.neutral1000,
-              )
-            : (
-                accent: ZylvaniPrimitiveColors.cobalt600,
-                hover: ZylvaniPrimitiveColors.cobalt700,
-                ink: ZylvaniPrimitiveColors.neutral0,
-              ),
+      ZylvaniAccent.monochrome => dark
+          ? (
+              accent: ZylvaniSemanticColors.monoDark.accent,
+              hover: ZylvaniSemanticColors.monoDark.accentHover,
+              ink: ZylvaniSemanticColors.monoDark.accentInk,
+            )
+          : (
+              accent: ZylvaniSemanticColors.monoLight.accent,
+              hover: ZylvaniSemanticColors.monoLight.accentHover,
+              ink: ZylvaniSemanticColors.monoLight.accentInk,
+            ),
+      ZylvaniAccent.titanium => dark
+          ? (
+              accent: ZylvaniPrimitiveColors.titanium300,
+              hover: ZylvaniPrimitiveColors.titanium200,
+              ink: ZylvaniPrimitiveColors.neutral1000,
+            )
+          : (
+              accent: ZylvaniPrimitiveColors.titanium600,
+              hover: ZylvaniPrimitiveColors.titanium700,
+              ink: ZylvaniPrimitiveColors.neutral0,
+            ),
+      ZylvaniAccent.cobalt => dark
+          ? (
+              accent: ZylvaniPrimitiveColors.cobalt400,
+              hover: ZylvaniPrimitiveColors.cobalt300,
+              ink: ZylvaniPrimitiveColors.neutral1000,
+            )
+          : (
+              accent: ZylvaniPrimitiveColors.cobalt600,
+              hover: ZylvaniPrimitiveColors.cobalt700,
+              ink: ZylvaniPrimitiveColors.neutral0,
+            ),
     };
   }
 }
 
 /// Surface treatment within Obsidian neutrals.
-enum ZylvaniSurfaceStyle { flat, elevated, bordered }
+enum ZylvaniSurfaceStyle {
+  flat,
+  elevated,
+  bordered;
+}
 
 /// Page gutter width knob.
 enum ZylvaniGutterScale {

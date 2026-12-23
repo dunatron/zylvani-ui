@@ -33,7 +33,8 @@ class ZylvaniStackFrame {
   /// expanded. The line matching [line] is highlighted as the crash site.
   final Map<int, String>? contextLines;
 
-  String get location => column == null ? '$file:$line' : '$file:$line:$column';
+  String get location =>
+      column == null ? '$file:$line' : '$file:$line:$column';
 }
 
 /// Collapsible stack-trace viewer with **In-App / All Frames** segmented
@@ -192,22 +193,22 @@ class _AppStackTraceState extends State<AppStackTrace> {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _SegmentButton(
-                            label: 'In-App',
-                            selected: _inAppOnly,
-                            semanticsId: 'stacktrace-mode-inapp',
-                            onTap: () => setState(() => _inAppOnly = true),
-                          ),
-                          _SegmentButton(
-                            label: 'All Frames',
-                            selected: !_inAppOnly,
-                            semanticsId: 'stacktrace-mode-all',
-                            onTap: () => setState(() => _inAppOnly = false),
-                          ),
-                        ],
-                      ),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _SegmentButton(
+                          label: 'In-App',
+                          selected: _inAppOnly,
+                          semanticsId: 'stacktrace-mode-inapp',
+                          onTap: () => setState(() => _inAppOnly = true),
+                        ),
+                        _SegmentButton(
+                          label: 'All Frames',
+                          selected: !_inAppOnly,
+                          semanticsId: 'stacktrace-mode-all',
+                          onTap: () => setState(() => _inAppOnly = false),
+                        ),
+                      ],
+                    ),
                     ),
                   ),
                 ],
@@ -255,9 +256,8 @@ class _AppStackTraceState extends State<AppStackTrace> {
               }
             });
           },
-          semanticLabel: expanded
-              ? 'Hide $count vendor frames'
-              : 'Show $count vendor frames',
+          semanticLabel:
+              expanded ? 'Hide $count vendor frames' : 'Show $count vendor frames',
           semanticsIdentifier: 'stacktrace-vendor-group-$key',
           child: Container(
             padding: const EdgeInsets.symmetric(
@@ -280,13 +280,13 @@ class _AppStackTraceState extends State<AppStackTrace> {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    expanded
-                        ? 'Hide $count vendor ${count == 1 ? "frame" : "frames"}'
-                        : '+$count vendor ${count == 1 ? "frame" : "frames"}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.caption.copyWith(color: colors.textMuted),
-                  ),
+                  expanded
+                      ? 'Hide $count vendor ${count == 1 ? "frame" : "frames"}'
+                      : '+$count vendor ${count == 1 ? "frame" : "frames"}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.caption.copyWith(color: colors.textMuted),
+                ),
                 ),
               ],
             ),
@@ -360,9 +360,8 @@ class _AppStackTraceState extends State<AppStackTrace> {
                           frame.function,
                           style: type.mono.copyWith(
                             fontSize: 12,
-                            fontWeight: frame.inApp
-                                ? FontWeight.w600
-                                : FontWeight.w400,
+                            fontWeight:
+                                frame.inApp ? FontWeight.w600 : FontWeight.w400,
                             color: frame.inApp ? colors.text : colors.textMuted,
                           ),
                         ),
@@ -560,8 +559,11 @@ class _StackEntry {
   factory _StackEntry.vendorGroup({
     required int groupKey,
     required List<int> indices,
-  }) =>
-      _StackEntry._(isVendorGroup: true, groupKey: groupKey, indices: indices);
+  }) => _StackEntry._(
+    isVendorGroup: true,
+    groupKey: groupKey,
+    indices: indices,
+  );
 
   final bool isVendorGroup;
   final int? index;

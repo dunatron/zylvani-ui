@@ -8,7 +8,11 @@ import 'ai_panel.dart';
 
 /// One line in an investigation's working list.
 class AiStep {
-  const AiStep({required this.label, this.done = false, this.code});
+  const AiStep({
+    required this.label,
+    this.done = false,
+    this.code,
+  });
 
   final String label;
   final bool done;
@@ -56,12 +60,18 @@ class _StepRow extends StatelessWidget {
           const BladeLoader(size: 16),
         const SizedBox(width: 8),
         Flexible(
-          child: Text(step.label, style: type.caption.copyWith(color: color)),
+          child: Text(
+            step.label,
+            style: type.caption.copyWith(color: color),
+          ),
         ),
         if (step.code != null) ...[
           const SizedBox(width: 6),
           AiInlineCode(step.code!),
-          Text('…', style: type.caption.copyWith(color: color)),
+          Text(
+            '…',
+            style: type.caption.copyWith(color: color),
+          ),
         ],
       ],
     );

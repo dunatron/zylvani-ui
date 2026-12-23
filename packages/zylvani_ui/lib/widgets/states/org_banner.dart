@@ -58,30 +58,30 @@ class OrgBanner extends StatelessWidget {
 
     final (Color bg, Color fg, IconData icon) = switch (tone) {
       BannerTone.info => (
-        colors.accentSoft,
-        colors.accentFg,
-        AppIcons.infoOutline,
-      ),
+          colors.accentSoft,
+          colors.accentFg,
+          AppIcons.infoOutline,
+        ),
       BannerTone.accent => (
-        colors.accentSoft,
-        colors.accentFg,
-        AppIcons.schedule,
-      ),
+          colors.accentSoft,
+          colors.accentFg,
+          AppIcons.schedule,
+        ),
       BannerTone.warning => (
-        colors.warningSoft,
-        colors.warningFg,
-        AppIcons.warningAmberOutlined,
-      ),
+          colors.warningSoft,
+          colors.warningFg,
+          AppIcons.warningAmberOutlined,
+        ),
       BannerTone.danger => (
-        colors.dangerSoft,
-        colors.dangerFg,
-        AppIcons.errorOutline,
-      ),
+          colors.dangerSoft,
+          colors.dangerFg,
+          AppIcons.errorOutline,
+        ),
       BannerTone.success => (
-        colors.successSoft,
-        colors.successFg,
-        AppIcons.checkCircleOutline,
-      ),
+          colors.successSoft,
+          colors.successFg,
+          AppIcons.checkCircleOutline,
+        ),
     };
 
     final actionHeight = desktop ? spacing.controlSm : spacing.hitTarget;
@@ -93,7 +93,9 @@ class OrgBanner extends StatelessWidget {
       return AppButton(
         label: action.label,
         onPressed: disabled ? null : () => onAction!(action.id),
-        variant: leading ? AppButtonVariant.secondary : AppButtonVariant.ghost,
+        variant: leading
+            ? AppButtonVariant.secondary
+            : AppButtonVariant.ghost,
         size: actionSize,
         minHeight: actionHeight,
         forcedStates: forcedStates,
@@ -209,7 +211,8 @@ class _DismissFace extends StatelessWidget {
     final radii = context.zylvaniRadii;
     final spacing = context.zylvaniSpacing;
     final forced = forcedStates ?? const <WidgetState>{};
-    final disabled = onPressed == null || forced.contains(WidgetState.disabled);
+    final disabled =
+        onPressed == null || forced.contains(WidgetState.disabled);
     final hovered = forced.contains(WidgetState.hovered) && !disabled;
     final pressed = forced.contains(WidgetState.pressed) && !disabled;
     final showFocus = forced.contains(WidgetState.focused);

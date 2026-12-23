@@ -4,7 +4,12 @@ import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 
 class RelativeTime extends StatelessWidget {
-  const RelativeTime(this.dateTime, {super.key, this.now, this.style});
+  const RelativeTime(
+    this.dateTime, {
+    super.key,
+    this.now,
+    this.style,
+  });
 
   final DateTime dateTime;
 

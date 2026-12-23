@@ -12,7 +12,11 @@ import 'feedback_models.dart';
 /// or above [warnRatio], [ZylvaniColors.dangerFg] when [QuotaMeterModel.used]
 /// exceeds included. Optional forecast and overage captions sit under the bar.
 class QuotaMeter extends StatelessWidget {
-  const QuotaMeter({super.key, required this.model, this.formatValue});
+  const QuotaMeter({
+    super.key,
+    required this.model,
+    this.formatValue,
+  });
 
   final QuotaMeterModel model;
   final String Function(int value)? formatValue;

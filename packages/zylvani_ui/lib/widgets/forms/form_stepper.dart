@@ -49,8 +49,7 @@ class FormStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(steps.isNotEmpty, 'FormStepper requires at least one step');
     final phone =
-        MediaQuery.sizeOf(context).width <
-        ZylvaniBreakpoints.navigationPhoneMax;
+        MediaQuery.sizeOf(context).width < ZylvaniBreakpoints.navigationPhoneMax;
     final useCompact = compact ?? phone;
     final forced = forcedStates ?? const <WidgetState>{};
     final disabled = forced.contains(WidgetState.disabled);
@@ -159,7 +158,10 @@ class _CompactHeader extends StatelessWidget {
     return Semantics(
       label: text,
       excludeSemantics: true,
-      child: Text(text, style: typography.caption.copyWith(color: color)),
+      child: Text(
+        text,
+        style: typography.caption.copyWith(color: color),
+      ),
     );
   }
 }

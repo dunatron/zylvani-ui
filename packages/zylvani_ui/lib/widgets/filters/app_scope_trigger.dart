@@ -64,11 +64,14 @@ class AppScopeTrigger extends StatelessWidget {
     final forced = forcedStates ?? const <WidgetState>{};
 
     final disabled =
-        !enabled || forced.contains(WidgetState.disabled) || onPressed == null;
+        !enabled ||
+        forced.contains(WidgetState.disabled) ||
+        onPressed == null;
     final hovered = forced.contains(WidgetState.hovered);
     final pressed = forced.contains(WidgetState.pressed);
     final showFocus = forced.contains(WidgetState.focused);
-    final isSelected = selected || forced.contains(WidgetState.selected);
+    final isSelected =
+        selected || forced.contains(WidgetState.selected);
 
     final width = MediaQuery.sizeOf(context).width;
     final height = width >= ZylvaniBreakpoints.navigationPhoneMax
@@ -107,7 +110,10 @@ class AppScopeTrigger extends StatelessWidget {
         ),
         if (count != null) ...[
           SizedBox(width: spacing.s2),
-          Text('$count', style: typography.caption.copyWith(color: muted)),
+          Text(
+            '$count',
+            style: typography.caption.copyWith(color: muted),
+          ),
         ],
         SizedBox(width: spacing.s1),
         Icon(AppIcons.expandMore, size: 16, color: muted),

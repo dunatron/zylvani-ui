@@ -127,7 +127,9 @@ class _FilterSheetScaffold extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Expanded(child: Text(title, style: typography.title)),
+                    Expanded(
+                      child: Text(title, style: typography.title),
+                    ),
                     AppIconButton(
                       tooltip: 'Close',
                       onPressed: () => Navigator.of(context).pop(),

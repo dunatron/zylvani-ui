@@ -36,14 +36,12 @@ class PageSkeletonChart extends StatelessWidget {
         SizedBox(
           height: height,
           width: double.infinity,
-          child: RepaintBoundary(
-            child: CustomPaint(
-              painter: _ChartGridPainter(
-                color: chart.grid,
-                lineCount: horizontalLines,
-              ),
+          child: RepaintBoundary(child: CustomPaint(
+            painter: _ChartGridPainter(
+              color: chart.grid,
+              lineCount: horizontalLines,
             ),
-          ),
+          )),
         ),
         SizedBox(height: spacing.s1 + spacing.s0_5),
         Row(
@@ -63,7 +61,10 @@ class PageSkeletonChart extends StatelessWidget {
 }
 
 class _ChartGridPainter extends CustomPainter {
-  _ChartGridPainter({required this.color, required this.lineCount});
+  _ChartGridPainter({
+    required this.color,
+    required this.lineCount,
+  });
 
   final Color color;
   final int lineCount;

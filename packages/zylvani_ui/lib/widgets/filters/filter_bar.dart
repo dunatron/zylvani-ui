@@ -6,7 +6,11 @@ import '../layout/zylvani_layout.dart';
 
 @Deprecated('Use AppFilterBar instead; will be removed in v1.0.0.')
 class FilterBar extends StatelessWidget {
-  const FilterBar({super.key, required this.children, this.trailing});
+  const FilterBar({
+    super.key,
+    required this.children,
+    this.trailing,
+  });
 
   final List<Widget> children;
   final Widget? trailing;

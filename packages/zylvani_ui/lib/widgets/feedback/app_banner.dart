@@ -46,7 +46,10 @@ class AppBanner extends StatelessWidget {
         colors.success,
         Icons.check_circle_outline_rounded,
       ),
-      AppBannerTone.warning => (colors.warn, Icons.warning_amber_rounded),
+      AppBannerTone.warning => (
+        colors.warn,
+        Icons.warning_amber_rounded,
+      ),
       AppBannerTone.danger => (colors.error, Icons.error_outline_rounded),
     };
 
@@ -106,11 +109,11 @@ class AppBanner extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
                   child: AppButton(
-                    label: actionLabel!,
-                    size: AppButtonSize.sm,
-                    variant: AppButtonVariant.secondary,
-                    onPressed: onAction,
-                  ),
+                label: actionLabel!,
+                size: AppButtonSize.sm,
+                variant: AppButtonVariant.secondary,
+                onPressed: onAction,
+              ),
                 ),
               ),
             ],

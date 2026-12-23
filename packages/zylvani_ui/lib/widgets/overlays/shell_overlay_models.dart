@@ -30,7 +30,10 @@ class ShellPaletteItem {
 
 /// Grouped palette results under a section caption.
 class ShellPaletteGroup {
-  const ShellPaletteGroup({required this.caption, required this.items});
+  const ShellPaletteGroup({
+    required this.caption,
+    required this.items,
+  });
 
   final String caption;
   final List<ShellPaletteItem> items;

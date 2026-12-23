@@ -11,9 +11,7 @@ import 'inline_alert_tone.dart';
 
 enum InlineAlertLayout { standard, compact }
 
-@Deprecated(
-  'Use AppBanner or AppInlineNotice instead; will be removed in v1.0.0.',
-)
+@Deprecated('Use AppBanner or AppInlineNotice instead; will be removed in v1.0.0.')
 class InlineAlert extends StatelessWidget {
   const InlineAlert({
     super.key,
@@ -84,7 +82,10 @@ class InlineAlert extends StatelessWidget {
           Icon(icon, size: 16, color: fg),
           SizedBox(width: spacing.s2),
           Expanded(child: copy),
-          if (action != null) ...[SizedBox(width: spacing.s2), action!],
+          if (action != null) ...[
+            SizedBox(width: spacing.s2),
+            action!,
+          ],
         ],
       ),
     );
@@ -119,7 +120,10 @@ class InlineAlert extends StatelessWidget {
         Icon(icon, size: 18, color: fg),
         SizedBox(width: spacing.s2),
         Expanded(child: copy),
-        if (action != null && !phone) ...[SizedBox(width: spacing.s3), action!],
+        if (action != null && !phone) ...[
+          SizedBox(width: spacing.s3),
+          action!,
+        ],
       ],
     );
 

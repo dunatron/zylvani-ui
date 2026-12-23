@@ -20,7 +20,10 @@ class ZylvaniListSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget list = separatorBuilder == null
-        ? SliverList.builder(itemCount: itemCount, itemBuilder: itemBuilder)
+        ? SliverList.builder(
+            itemCount: itemCount,
+            itemBuilder: itemBuilder,
+          )
         : SliverList.separated(
             itemCount: itemCount,
             separatorBuilder: separatorBuilder!,

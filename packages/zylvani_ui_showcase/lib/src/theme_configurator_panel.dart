@@ -7,7 +7,10 @@ import 'showcase_controller.dart';
 /// Interactive theme configurator panel with live product presets, constrained
 /// theme knobs, WCAG AA contrast inspector, and Dart/JSON config export.
 class ZylvaniThemeConfiguratorPanel extends StatelessWidget {
-  const ZylvaniThemeConfiguratorPanel({super.key, required this.controller});
+  const ZylvaniThemeConfiguratorPanel({
+    super.key,
+    required this.controller,
+  });
 
   final ZylvaniShowcaseController controller;
 
@@ -191,14 +194,10 @@ class ZylvaniThemeConfiguratorPanel extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: (allPass ? colors.success : colors.error).withValues(
-                      alpha: 0.16,
-                    ),
+                    color: (allPass ? colors.success : colors.error)
+                        .withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(radii.xs),
                   ),
                   child: Text(

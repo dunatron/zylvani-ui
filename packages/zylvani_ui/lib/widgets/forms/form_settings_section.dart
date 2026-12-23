@@ -76,7 +76,9 @@ class FormSettingsSection extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: ZylvaniSpace.lg),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: colors.borderSubtle)),
+        border: Border(
+          bottom: BorderSide(color: colors.borderSubtle),
+        ),
       ),
       child: sectionBody,
     );
