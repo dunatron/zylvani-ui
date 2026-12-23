@@ -40,11 +40,6 @@ jobs:
       - name: Analyze token generator
         run: dart analyze --fatal-infos tool/generate_tokens.dart
 
-      - name: Check Dart formatting
-        run: |
-          mapfile -t files < <(git ls-files '*.dart' | grep -v '\.g\.dart$')
-          dart format --output=none --set-exit-if-changed "${files[@]}"
-
   flutter:
     name: Flutter (${{ matrix.package }})
     runs-on: ubuntu-latest

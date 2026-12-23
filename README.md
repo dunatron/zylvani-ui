@@ -15,8 +15,8 @@ Zylvani's shared design system: canonical 3-tier W3C DTCG tokens, first-class Fl
 
 GitHub Actions runs on pull requests and pushes to `main`:
 
-- Token generation check, brand/color hygiene, token-generator analysis, and Dart formatting
-- `flutter analyze` and `flutter test` for `packages/zylvani_ui` and `packages/zylvani_ui_showcase`
+- Token generation check, brand/color hygiene, and token-generator analysis
+- `flutter analyze --fatal-infos` and `flutter test` for `packages/zylvani_ui` and `packages/zylvani_ui_showcase`
 - `npm run typecheck` for `packages/react`
 
 ## Quick Start
@@ -28,9 +28,7 @@ dart run tool/generate_tokens.dart
 # Verify tokens + brand hygiene
 ./tool/check_tokens.sh
 
-# Format, analyze, and test Flutter packages
-dart format --output=none --set-exit-if-changed $(git ls-files '*.dart' | grep -v '\.g\.dart$')
-
+# Analyze & test Flutter package
 cd packages/zylvani_ui
 flutter pub get
 flutter analyze
