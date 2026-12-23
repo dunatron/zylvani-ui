@@ -14,7 +14,7 @@ concurrency:
 
 env:
   DART_SDK: "3.14.4"
-  FLUTTER_VERSION: "3.50.4"
+  FLUTTER_VERSION: "3.50.1"
   NODE_VERSION: "22"
 
 jobs:
@@ -74,7 +74,7 @@ jobs:
         run: flutter test
 
   react:
-    name: React typecheck
+    name: React typecheck and tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -89,8 +89,11 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Install typecheck toolchain
-        run: npm install --no-fund --no-audit --no-save --package-lock=false typescript @types/react @types/react-dom react react-dom
+      - name: Install toolchain
+        run: npm install --no-fund --no-audit --package-lock=false
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Test
+        run: npm test
