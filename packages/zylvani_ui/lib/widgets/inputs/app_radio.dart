@@ -57,8 +57,7 @@ class AppRadio<T> extends StatelessWidget {
     final colors = context.zylvaniColors;
     final radii = context.zylvaniRadii;
     final forced = forcedStates ?? const <WidgetState>{};
-    final isEnabled =
-        enabled && !forced.contains(WidgetState.disabled);
+    final isEnabled = enabled && !forced.contains(WidgetState.disabled);
     final hovered = forced.contains(WidgetState.hovered) && isEnabled;
     final showFocus = forced.contains(WidgetState.focused);
 
@@ -72,11 +71,7 @@ class AppRadio<T> extends StatelessWidget {
         child: box,
       );
     }
-    box = KeyboardFocusRing(
-      radius: radii.smAll,
-      forced: showFocus,
-      child: box,
-    );
+    box = KeyboardFocusRing(radius: radii.smAll, forced: showFocus, child: box);
 
     return InkWell(
       onTap: isEnabled

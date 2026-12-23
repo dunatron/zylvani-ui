@@ -197,12 +197,7 @@ class AppPage extends StatelessWidget {
           : Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ?shellScopeRow,
-                ?tabStrip,
-                ?filterBar,
-                ?stats,
-              ],
+              children: [?shellScopeRow, ?tabStrip, ?filterBar, ?stats],
             );
       final frame = DashboardWorkspace(
         header: header,

@@ -34,30 +34,33 @@ Widget _wrap(
 
 void main() {
   group('v0.14.0 Observability & Telemetry widgets', () {
-    test('lttbDownsample handles 50k points quickly and preserves spikes & null gaps', () {
-      final base = DateTime(2026, 12, 20, 10, 0, 0);
-      final raw = List<ZylvaniTimePoint>.generate(50000, (i) {
-        final t = base.add(Duration(milliseconds: i * 100));
-        if (i == 25000) {
-          return ZylvaniTimePoint(timestamp: t, value: null);
-        }
-        final v = i == 12345 ? 9999.0 : (i % 100).toDouble();
-        return ZylvaniTimePoint(timestamp: t, value: v);
-      });
+    test(
+      'lttbDownsample handles 50k points quickly and preserves spikes & null gaps',
+      () {
+        final base = DateTime(2026, 12, 20, 10, 0, 0);
+        final raw = List<ZylvaniTimePoint>.generate(50000, (i) {
+          final t = base.add(Duration(milliseconds: i * 100));
+          if (i == 25000) {
+            return ZylvaniTimePoint(timestamp: t, value: null);
+          }
+          final v = i == 12345 ? 9999.0 : (i % 100).toDouble();
+          return ZylvaniTimePoint(timestamp: t, value: v);
+        });
 
-      final sw = Stopwatch()..start();
-      final sampled = lttbDownsample(raw, 400);
-      sw.stop();
+        final sw = Stopwatch()..start();
+        final sampled = lttbDownsample(raw, 400);
+        sw.stop();
 
-      expect(sampled.length, lessThanOrEqualTo(405));
-      expect(sampled.first.timestamp, raw.first.timestamp);
-      expect(sampled.last.timestamp, raw.last.timestamp);
-      // Must preserve the 9999.0 spike and the null gap sentinel
-      expect(sampled.any((p) => p.value == 9999.0), isTrue);
-      expect(sampled.any((p) => p.value == null), isTrue);
-      // Fast execution gate (< 500ms even on busy CI/debug VM)
-      expect(sw.elapsedMilliseconds, lessThan(500));
-    });
+        expect(sampled.length, lessThanOrEqualTo(405));
+        expect(sampled.first.timestamp, raw.first.timestamp);
+        expect(sampled.last.timestamp, raw.last.timestamp);
+        // Must preserve the 9999.0 spike and the null gap sentinel
+        expect(sampled.any((p) => p.value == 9999.0), isTrue);
+        expect(sampled.any((p) => p.value == null), isTrue);
+        // Fast execution gate (< 500ms even on busy CI/debug VM)
+        expect(sw.elapsedMilliseconds, lessThan(500));
+      },
+    );
 
     testWidgets(
       'ZylvaniTimeDomainController syncs hover, brush zoom, and reset across AppHistogram and AppTimeSeriesChart',
@@ -158,204 +161,203 @@ void main() {
       },
     );
 
-    testWidgets('AppQueryBar renders tokens, navigates suggestions, and closes on Escape', (
-      tester,
-    ) async {
-      List<ZylvaniQueryToken> tokens = const [
-        ZylvaniQueryToken(id: 't1', key: 'env', value: 'production'),
-      ];
-      List<ZylvaniQueryToken>? submitted;
+    testWidgets(
+      'AppQueryBar renders tokens, navigates suggestions, and closes on Escape',
+      (tester) async {
+        List<ZylvaniQueryToken> tokens = const [
+          ZylvaniQueryToken(id: 't1', key: 'env', value: 'production'),
+        ];
+        List<ZylvaniQueryToken>? submitted;
 
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) {
-              return AppQueryBar(
-                tokens: tokens,
-                onTokensChanged: (next) => setState(() => tokens = next),
-                onSubmit: (t) => submitted = t,
-                onSuggest: (input, _) => const [
-                  ZylvaniQuerySuggestion(
-                    label: 'service:edge-gateway',
-                    insertText: 'service:edge-gateway',
-                    category: 'service',
-                  ),
-                  ZylvaniQuerySuggestion(
-                    label: 'level:error',
-                    insertText: 'level:error',
-                    category: 'level',
-                  ),
-                ],
-              );
-            },
+        await tester.pumpWidget(
+          _wrap(
+            StatefulBuilder(
+              builder: (context, setState) {
+                return AppQueryBar(
+                  tokens: tokens,
+                  onTokensChanged: (next) => setState(() => tokens = next),
+                  onSubmit: (t) => submitted = t,
+                  onSuggest: (input, _) => const [
+                    ZylvaniQuerySuggestion(
+                      label: 'service:edge-gateway',
+                      insertText: 'service:edge-gateway',
+                      category: 'service',
+                    ),
+                    ZylvaniQuerySuggestion(
+                      label: 'level:error',
+                      insertText: 'level:error',
+                      category: 'level',
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('env:production'), findsOneWidget);
+        expect(find.text('env:production'), findsOneWidget);
 
-      await tester.tap(find.byType(TextField));
-      await tester.pumpAndSettle();
-      expect(find.text('service:edge-gateway'), findsOneWidget);
-      expect(find.text('level:error'), findsOneWidget);
+        await tester.tap(find.byType(TextField));
+        await tester.pumpAndSettle();
+        expect(find.text('service:edge-gateway'), findsOneWidget);
+        expect(find.text('level:error'), findsOneWidget);
 
-      // ArrowDown selects level:error, Enter applies it as a pill
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pumpAndSettle();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
+        // ArrowDown selects level:error, Enter applies it as a pill
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await tester.pumpAndSettle();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
 
-      expect(tokens.length, 2);
-      expect(tokens.last.displayLabel, 'level:error');
+        expect(tokens.length, 2);
+        expect(tokens.last.displayLabel, 'level:error');
 
-      // Escape closes suggestions popover
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pumpAndSettle();
-      expect(find.text('service:edge-gateway'), findsNothing);
+        // Escape closes suggestions popover
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.text('service:edge-gateway'), findsNothing);
 
-      // Empty Enter triggers submit
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
-      expect(submitted?.length, 2);
-    });
+        // Empty Enter triggers submit
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(submitted?.length, 2);
+      },
+    );
 
-    testWidgets('AppFacetRail filters via search, toggles include/exclude, and expands more', (
-      tester,
-    ) async {
-      String? includedVal;
-      String? excludedVal;
+    testWidgets(
+      'AppFacetRail filters via search, toggles include/exclude, and expands more',
+      (tester) async {
+        String? includedVal;
+        String? excludedVal;
 
-      await tester.pumpWidget(
-        _wrap(
-          AppFacetRail(
-            groups: const [
-              ZylvaniFacetGroup(
-                id: 'service',
-                label: 'service',
-                initialVisibleCount: 2,
-                values: [
-                  ZylvaniFacetValue(value: 'edge-gateway', count: 500),
-                  ZylvaniFacetValue(value: 'checkout-api', count: 300),
-                  ZylvaniFacetValue(value: 'media-worker', count: 120),
-                ],
-              ),
-            ],
-            onInclude: (g, v) => includedVal = '$g:$v',
-            onExclude: (g, v) => excludedVal = '$g:$v',
+        await tester.pumpWidget(
+          _wrap(
+            AppFacetRail(
+              groups: const [
+                ZylvaniFacetGroup(
+                  id: 'service',
+                  label: 'service',
+                  initialVisibleCount: 2,
+                  values: [
+                    ZylvaniFacetValue(value: 'edge-gateway', count: 500),
+                    ZylvaniFacetValue(value: 'checkout-api', count: 300),
+                    ZylvaniFacetValue(value: 'media-worker', count: 120),
+                  ],
+                ),
+              ],
+              onInclude: (g, v) => includedVal = '$g:$v',
+              onExclude: (g, v) => excludedVal = '$g:$v',
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('edge-gateway'), findsOneWidget);
-      expect(find.text('media-worker'), findsNothing);
-      expect(find.text('Show 1 more'), findsOneWidget);
+        expect(find.text('edge-gateway'), findsOneWidget);
+        expect(find.text('media-worker'), findsNothing);
+        expect(find.text('Show 1 more'), findsOneWidget);
 
-      await tester.tap(find.text('Show 1 more'));
-      await tester.pumpAndSettle();
-      expect(find.text('media-worker'), findsOneWidget);
+        await tester.tap(find.text('Show 1 more'));
+        await tester.pumpAndSettle();
+        expect(find.text('media-worker'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.add_rounded).first);
-      await tester.pump();
-      expect(includedVal, 'service:edge-gateway');
+        await tester.tap(find.byIcon(Icons.add_rounded).first);
+        await tester.pump();
+        expect(includedVal, 'service:edge-gateway');
 
-      await tester.tap(find.byIcon(Icons.remove_rounded).first);
-      await tester.pump();
-      expect(excludedVal, 'service:edge-gateway');
+        await tester.tap(find.byIcon(Icons.remove_rounded).first);
+        await tester.pump();
+        expect(excludedVal, 'service:edge-gateway');
 
-      await tester.enterText(find.byType(TextField), 'media');
-      await tester.pumpAndSettle();
-      expect(find.text('media-worker'), findsOneWidget);
-      expect(find.text('edge-gateway'), findsNothing);
-    });
+        await tester.enterText(find.byType(TextField), 'media');
+        await tester.pumpAndSettle();
+        expect(find.text('media-worker'), findsOneWidget);
+        expect(find.text('edge-gateway'), findsNothing);
+      },
+    );
 
-    testWidgets('AppStackTrace toggles In-App / All Frames and expands source context', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrap(
-          const AppStackTrace(
-            exceptionType: 'TimeoutException',
-            exceptionMessage: 'Request exceeded 5000ms deadline',
-            frames: [
-              ZylvaniStackFrame(
-                file: 'lib/client.dart',
-                line: 42,
-                function: 'ApiClient.fetch',
-                inApp: true,
-                contextLines: {
-                  41: 'final res = await send();',
-                  42: 'throw TimeoutException();',
-                  43: 'return res;',
-                },
-              ),
-              ZylvaniStackFrame(
-                file: 'package:http/src/io.dart',
-                line: 99,
-                function: 'IOClient.send',
-                inApp: false,
-              ),
-            ],
-          ),
-        ),
-      );
-
-      expect(find.text('TimeoutException'), findsOneWidget);
-      expect(find.text('throw TimeoutException();'), findsOneWidget);
-      expect(find.text('+1 vendor frame'), findsOneWidget);
-      expect(find.text('IOClient.send'), findsNothing);
-
-      await tester.tap(find.text('All Frames'));
-      await tester.pumpAndSettle();
-      expect(find.text('IOClient.send'), findsOneWidget);
-    });
-
-    testWidgets('AppTriageShortcuts handles j/k/Enter and ignores keys when TextField focused', (
-      tester,
-    ) async {
-      var index = 0;
-      var opened = false;
-      final focusNode = FocusNode();
-      addTearDown(focusNode.dispose);
-
-      await tester.pumpWidget(
-        _wrap(
-          AppTriageShortcuts(
-            focusNode: focusNode,
-            autofocus: true,
-            showHintBar: true,
-            onNext: () => index++,
-            onPrevious: () => index--,
-            onOpen: () => opened = true,
-            child: const Column(
-              children: [
-                Text('Triage Item'),
-                TextField(),
+    testWidgets(
+      'AppStackTrace toggles In-App / All Frames and expands source context',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            const AppStackTrace(
+              exceptionType: 'TimeoutException',
+              exceptionMessage: 'Request exceeded 5000ms deadline',
+              frames: [
+                ZylvaniStackFrame(
+                  file: 'lib/client.dart',
+                  line: 42,
+                  function: 'ApiClient.fetch',
+                  inApp: true,
+                  contextLines: {
+                    41: 'final res = await send();',
+                    42: 'throw TimeoutException();',
+                    43: 'return res;',
+                  },
+                ),
+                ZylvaniStackFrame(
+                  file: 'package:http/src/io.dart',
+                  line: 99,
+                  function: 'IOClient.send',
+                  inApp: false,
+                ),
               ],
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyJ);
-      await tester.pump();
-      expect(index, 1);
+        expect(find.text('TimeoutException'), findsOneWidget);
+        expect(find.text('throw TimeoutException();'), findsOneWidget);
+        expect(find.text('+1 vendor frame'), findsOneWidget);
+        expect(find.text('IOClient.send'), findsNothing);
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
-      await tester.pump();
-      expect(index, 0);
+        await tester.tap(find.text('All Frames'));
+        await tester.pumpAndSettle();
+        expect(find.text('IOClient.send'), findsOneWidget);
+      },
+    );
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pump();
-      expect(opened, isTrue);
+    testWidgets(
+      'AppTriageShortcuts handles j/k/Enter and ignores keys when TextField focused',
+      (tester) async {
+        var index = 0;
+        var opened = false;
+        final focusNode = FocusNode();
+        addTearDown(focusNode.dispose);
 
-      // Focus the TextField: j must NOT fire onNext
-      await tester.tap(find.byType(TextField));
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyJ);
-      await tester.pump();
-      expect(index, 0);
-    });
+        await tester.pumpWidget(
+          _wrap(
+            AppTriageShortcuts(
+              focusNode: focusNode,
+              autofocus: true,
+              showHintBar: true,
+              onNext: () => index++,
+              onPrevious: () => index--,
+              onOpen: () => opened = true,
+              child: const Column(children: [Text('Triage Item'), TextField()]),
+            ),
+          ),
+        );
+
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyJ);
+        await tester.pump();
+        expect(index, 1);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+        await tester.pump();
+        expect(index, 0);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        expect(opened, isTrue);
+
+        // Focus the TextField: j must NOT fire onNext
+        await tester.tap(find.byType(TextField));
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyJ);
+        await tester.pump();
+        expect(index, 0);
+      },
+    );
 
     testWidgets('Upgraded existing widgets support v0.14.0 telemetry props', (
       tester,

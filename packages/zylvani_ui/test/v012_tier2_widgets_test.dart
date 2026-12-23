@@ -140,15 +140,19 @@ void main() {
                 title: 'To Do',
                 wipLimit: 1,
                 cards: [
-                  AppKanbanCard<String>(id: 'c1', title: 'Task Alpha', data: 'c1'),
-                  AppKanbanCard<String>(id: 'c2', title: 'Task Beta', data: 'c2'),
+                  AppKanbanCard<String>(
+                    id: 'c1',
+                    title: 'Task Alpha',
+                    data: 'c1',
+                  ),
+                  AppKanbanCard<String>(
+                    id: 'c2',
+                    title: 'Task Beta',
+                    data: 'c2',
+                  ),
                 ],
               ),
-              AppKanbanLane<String>(
-                id: 'done',
-                title: 'Done',
-                cards: [],
-              ),
+              AppKanbanLane<String>(id: 'done', title: 'Done', cards: []),
             ],
             onCardMoved: (card, from, to) => movedTo = '${card.id}:$from->$to',
           ),
@@ -204,63 +208,67 @@ void main() {
       expect(find.text('60'), findsOneWidget);
     });
 
-    testWidgets('AppMarkdownEditor switches Write/Preview/Split and inserts bold', (
-      tester,
-    ) async {
-      final controller = TextEditingController(text: '# Title\n\nHello world');
-      addTearDown(controller.dispose);
+    testWidgets(
+      'AppMarkdownEditor switches Write/Preview/Split and inserts bold',
+      (tester) async {
+        final controller = TextEditingController(
+          text: '# Title\n\nHello world',
+        );
+        addTearDown(controller.dispose);
 
-      await tester.pumpWidget(
-        _wrap(
-          AppMarkdownEditor(
-            controller: controller,
-            initialMode: AppMarkdownMode.write,
+        await tester.pumpWidget(
+          _wrap(
+            AppMarkdownEditor(
+              controller: controller,
+              initialMode: AppMarkdownMode.write,
+            ),
           ),
-        ),
-      );
+        );
 
-      // Tap bold toolbar button
-      await tester.tap(find.byIcon(Icons.format_bold_rounded));
-      await tester.pumpAndSettle();
-      expect(controller.text, contains('**bold**'));
+        // Tap bold toolbar button
+        await tester.tap(find.byIcon(Icons.format_bold_rounded));
+        await tester.pumpAndSettle();
+        expect(controller.text, contains('**bold**'));
 
-      // Switch to Preview mode
-      await tester.tap(find.text('Preview'));
-      await tester.pumpAndSettle();
-      expect(find.text('Title'), findsOneWidget);
+        // Switch to Preview mode
+        await tester.tap(find.text('Preview'));
+        await tester.pumpAndSettle();
+        expect(find.text('Title'), findsOneWidget);
 
-      // Switch to Split mode
-      await tester.tap(find.text('Split'));
-      await tester.pumpAndSettle();
-      expect(find.byType(TextField), findsOneWidget);
-      expect(find.text('Title'), findsOneWidget);
-    });
+        // Switch to Split mode
+        await tester.tap(find.text('Split'));
+        await tester.pumpAndSettle();
+        expect(find.byType(TextField), findsOneWidget);
+        expect(find.text('Title'), findsOneWidget);
+      },
+    );
 
-    testWidgets('AppSecretField toggles reveal, generates key, and scores strength', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrap(
-          AppSecretField(
-            label: 'API Key',
-            initialValue: 'weak',
-            showStrengthMeter: true,
-            onGenerate: () => 'zv_live_SuperStrongKey987654321!@#',
+    testWidgets(
+      'AppSecretField toggles reveal, generates key, and scores strength',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            AppSecretField(
+              label: 'API Key',
+              initialValue: 'weak',
+              showStrengthMeter: true,
+              onGenerate: () => 'zv_live_SuperStrongKey987654321!@#',
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Weak'), findsOneWidget);
-      expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+        expect(find.text('Weak'), findsOneWidget);
+        expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.visibility_outlined));
-      await tester.pumpAndSettle();
-      expect(find.text('Hide'), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.visibility_outlined));
+        await tester.pumpAndSettle();
+        expect(find.text('Hide'), findsOneWidget);
 
-      await tester.tap(find.text('Generate'));
-      await tester.pumpAndSettle();
-      expect(find.text('Strong'), findsOneWidget);
-    });
+        await tester.tap(find.text('Generate'));
+        await tester.pumpAndSettle();
+        expect(find.text('Strong'), findsOneWidget);
+      },
+    );
 
     testWidgets('AppMediaTransport toggles play, cycles speed, and seeks', (
       tester,
@@ -304,84 +312,89 @@ void main() {
       expect(position, greaterThan(Duration.zero));
     });
 
-    testWidgets('Dual Light + Dark theme render and 2.0x text-scale overflow gate', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(1200, 1800);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets(
+      'Dual Light + Dark theme render and 2.0x text-scale overflow gate',
+      (tester) async {
+        tester.view.physicalSize = const Size(1200, 1800);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      Widget buildAll() => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppDiffViewer.fromPatch(
-                filePath: 'lib/a.dart',
-                patch: '@@ -1,1 +1,1 @@\n-old\n+new',
-              ),
-              const SizedBox(height: 12),
-              AppLogViewer(
-                height: 120,
-                entries: [
-                  AppLogEntry(
-                    timestamp: DateTime(2026, 12, 20, 9, 0, 0),
-                    level: AppLogLevel.info,
-                    message: 'Ready',
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              const AppJsonInspector(data: {'ok': true, 'count': 4}),
-              const SizedBox(height: 12),
-              const AppKanbanBoard<String>(
-                lanes: [
-                  AppKanbanLane<String>(
-                    id: 'l1',
-                    title: 'Backlog',
-                    cards: [
-                      AppKanbanCard<String>(id: 'c1', title: 'Item', data: 'c1'),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              const AppBarChart(
-                data: [AppBarChartDatum(label: 'Q1', values: [10, 20])],
-              ),
-              const SizedBox(height: 12),
-              const AppAreaChart(
-                labels: ['A', 'B'],
-                series: [AppAreaSeries(name: 'S', values: [5, 15])],
-              ),
-              const SizedBox(height: 12),
-              const AppDonutChart(
-                slices: [AppDonutSlice(label: 'One', value: 10)],
-              ),
-              const SizedBox(height: 12),
-              const AppMarkdownEditor(initialValue: '**Bold**'),
-              const SizedBox(height: 12),
-              const AppSecretField(
-                label: 'Token',
-                initialValue: 'secret_1234567890!',
-                showStrengthMeter: true,
-              ),
-              const SizedBox(height: 12),
-              const AppMediaTransport(
-                title: 'Clip',
-                duration: Duration(minutes: 1),
-                position: Duration(seconds: 20),
-                isPlaying: false,
-              ),
-            ],
-          );
-
-      for (final brightness in [Brightness.dark, Brightness.light]) {
-        await tester.pumpWidget(
-          _wrap(buildAll(), brightness: brightness, textScale: 2.0),
+        Widget buildAll() => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppDiffViewer.fromPatch(
+              filePath: 'lib/a.dart',
+              patch: '@@ -1,1 +1,1 @@\n-old\n+new',
+            ),
+            const SizedBox(height: 12),
+            AppLogViewer(
+              height: 120,
+              entries: [
+                AppLogEntry(
+                  timestamp: DateTime(2026, 12, 20, 9, 0, 0),
+                  level: AppLogLevel.info,
+                  message: 'Ready',
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const AppJsonInspector(data: {'ok': true, 'count': 4}),
+            const SizedBox(height: 12),
+            const AppKanbanBoard<String>(
+              lanes: [
+                AppKanbanLane<String>(
+                  id: 'l1',
+                  title: 'Backlog',
+                  cards: [
+                    AppKanbanCard<String>(id: 'c1', title: 'Item', data: 'c1'),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const AppBarChart(
+              data: [
+                AppBarChartDatum(label: 'Q1', values: [10, 20]),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const AppAreaChart(
+              labels: ['A', 'B'],
+              series: [
+                AppAreaSeries(name: 'S', values: [5, 15]),
+              ],
+            ),
+            const SizedBox(height: 12),
+            const AppDonutChart(
+              slices: [AppDonutSlice(label: 'One', value: 10)],
+            ),
+            const SizedBox(height: 12),
+            const AppMarkdownEditor(initialValue: '**Bold**'),
+            const SizedBox(height: 12),
+            const AppSecretField(
+              label: 'Token',
+              initialValue: 'secret_1234567890!',
+              showStrengthMeter: true,
+            ),
+            const SizedBox(height: 12),
+            const AppMediaTransport(
+              title: 'Clip',
+              duration: Duration(minutes: 1),
+              position: Duration(seconds: 20),
+              isPlaying: false,
+            ),
+          ],
         );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-      }
-    });
+
+        for (final brightness in [Brightness.dark, Brightness.light]) {
+          await tester.pumpWidget(
+            _wrap(buildAll(), brightness: brightness, textScale: 2.0),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
   });
 }

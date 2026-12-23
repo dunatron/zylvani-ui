@@ -58,7 +58,8 @@ class FormActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phone =
-        MediaQuery.sizeOf(context).width < ZylvaniBreakpoints.navigationPhoneMax;
+        MediaQuery.sizeOf(context).width <
+        ZylvaniBreakpoints.navigationPhoneMax;
     final sticky = switch (placement) {
       FormActionBarPlacement.sticky => true,
       FormActionBarPlacement.header => false,
@@ -72,7 +73,8 @@ class FormActionBar extends StatelessWidget {
     final cancelEnabled =
         !saving && onCancel != null && status != FormActionBarStatus.saved;
     final primaryEnabled = switch (status) {
-      FormActionBarStatus.dirty || FormActionBarStatus.error => onPrimary != null,
+      FormActionBarStatus.dirty ||
+      FormActionBarStatus.error => onPrimary != null,
       FormActionBarStatus.saving => true,
       FormActionBarStatus.saved => false,
     };

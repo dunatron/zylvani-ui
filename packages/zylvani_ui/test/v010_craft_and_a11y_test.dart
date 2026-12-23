@@ -91,75 +91,77 @@ void main() {
   });
 
   group('Overlay FocusScope trapping & Escape dismissal', () {
-    testWidgets('AppModalDialog traps focus in FocusScope and dismisses on Esc', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrap(
-          Builder(
-            builder: (context) => AppButton(
-              label: 'Open modal',
-              onPressed: () => showAppModalDialog<void>(
-                context: context,
-                title: 'Confirm deploy',
-                body: const Text('Deploy v0.10.0 to production?'),
+    testWidgets(
+      'AppModalDialog traps focus in FocusScope and dismisses on Esc',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            Builder(
+              builder: (context) => AppButton(
+                label: 'Open modal',
+                onPressed: () => showAppModalDialog<void>(
+                  context: context,
+                  title: 'Confirm deploy',
+                  body: const Text('Deploy v0.10.0 to production?'),
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Open modal'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Open modal'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Confirm deploy'), findsOneWidget);
-      expect(
-        find.ancestor(
-          of: find.text('Confirm deploy'),
-          matching: find.byType(FocusScope),
-        ),
-        findsWidgets,
-      );
+        expect(find.text('Confirm deploy'), findsOneWidget);
+        expect(
+          find.ancestor(
+            of: find.text('Confirm deploy'),
+            matching: find.byType(FocusScope),
+          ),
+          findsWidgets,
+        );
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pumpAndSettle();
-      expect(find.text('Confirm deploy'), findsNothing);
-    });
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.text('Confirm deploy'), findsNothing);
+      },
+    );
 
-    testWidgets('AppSideDrawer traps focus in FocusScope and dismisses on Esc', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrap(
-          Builder(
-            builder: (context) => AppButton(
-              label: 'Open drawer',
-              onPressed: () => showAppSideDrawer<void>(
-                context: context,
-                title: 'Inspector',
-                body: const Text('Drawer body'),
+    testWidgets(
+      'AppSideDrawer traps focus in FocusScope and dismisses on Esc',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            Builder(
+              builder: (context) => AppButton(
+                label: 'Open drawer',
+                onPressed: () => showAppSideDrawer<void>(
+                  context: context,
+                  title: 'Inspector',
+                  body: const Text('Drawer body'),
+                ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Open drawer'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Open drawer'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Inspector'), findsOneWidget);
-      expect(
-        find.ancestor(
-          of: find.text('Inspector'),
-          matching: find.byType(FocusScope),
-        ),
-        findsWidgets,
-      );
+        expect(find.text('Inspector'), findsOneWidget);
+        expect(
+          find.ancestor(
+            of: find.text('Inspector'),
+            matching: find.byType(FocusScope),
+          ),
+          findsWidgets,
+        );
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pumpAndSettle();
-      expect(find.text('Inspector'), findsNothing);
-    });
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.text('Inspector'), findsNothing);
+      },
+    );
 
     testWidgets(
       'AppCommandPalette traps focus, supports Home/End, and dismisses on Esc',
@@ -236,10 +238,8 @@ void main() {
                   onSelected: () => selected = 'delete',
                 ),
               ],
-              builder: (_, toggle, _) => AppButton(
-                label: 'Actions',
-                onPressed: toggle,
-              ),
+              builder: (_, toggle, _) =>
+                  AppButton(label: 'Actions', onPressed: toggle),
             ),
           ),
         );
@@ -346,62 +346,64 @@ void main() {
       expect(selected, 'a');
     });
 
-    testWidgets('AppToggleButtonGroup roves focus with Arrows and toggles with Space', (
-      tester,
-    ) async {
-      Set<String> active = {'bold'};
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (_, setState) => AppToggleButtonGroup<String>(
-              options: const [
-                AppToggleOption(value: 'bold', label: 'Bold'),
-                AppToggleOption(value: 'italic', label: 'Italic'),
-                AppToggleOption(value: 'code', label: 'Code'),
-              ],
-              selected: active,
-              onChanged: (next) => setState(() => active = next),
+    testWidgets(
+      'AppToggleButtonGroup roves focus with Arrows and toggles with Space',
+      (tester) async {
+        Set<String> active = {'bold'};
+        await tester.pumpWidget(
+          _wrap(
+            StatefulBuilder(
+              builder: (_, setState) => AppToggleButtonGroup<String>(
+                options: const [
+                  AppToggleOption(value: 'bold', label: 'Bold'),
+                  AppToggleOption(value: 'italic', label: 'Italic'),
+                  AppToggleOption(value: 'code', label: 'Code'),
+                ],
+                selected: active,
+                onChanged: (next) => setState(() => active = next),
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.space);
-      await tester.pump();
-      expect(active, containsAll(['bold', 'italic']));
-    });
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.space);
+        await tester.pump();
+        expect(active, containsAll(['bold', 'italic']));
+      },
+    );
 
-    testWidgets('AppAccordion moves between headers with ArrowDown/Up/Home/End', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrap(
-          const SizedBox(
-            width: 400,
-            child: AppAccordion(
-              items: [
-                AppAccordionItem(title: 'Section 1', body: Text('Body 1')),
-                AppAccordionItem(title: 'Section 2', body: Text('Body 2')),
-                AppAccordionItem(title: 'Section 3', body: Text('Body 3')),
-              ],
+    testWidgets(
+      'AppAccordion moves between headers with ArrowDown/Up/Home/End',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            const SizedBox(
+              width: 400,
+              child: AppAccordion(
+                items: [
+                  AppAccordionItem(title: 'Section 1', body: Text('Body 1')),
+                  AppAccordionItem(title: 'Section 2', body: Text('Body 2')),
+                  AppAccordionItem(title: 'Section 3', body: Text('Body 3')),
+                ],
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-      // Jump to End (Section 3) and toggle open with Enter
-      await tester.sendKeyEvent(LogicalKeyboardKey.end);
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pumpAndSettle();
-      expect(find.text('Body 3'), findsOneWidget);
-    });
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        // Jump to End (Section 3) and toggle open with Enter
+        await tester.sendKeyEvent(LogicalKeyboardKey.end);
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(find.text('Body 3'), findsOneWidget);
+      },
+    );
 
     testWidgets('AppRating adjusts score with ArrowRight/ArrowLeft/Home/End', (
       tester,
@@ -433,184 +435,188 @@ void main() {
       expect(rating, 1);
     });
 
-    testWidgets('AppSplitPane divider resizes with Arrows and toggles collapse on Home', (
-      tester,
-    ) async {
-      final controller = AppSplitPaneController();
-      addTearDown(controller.dispose);
+    testWidgets(
+      'AppSplitPane divider resizes with Arrows and toggles collapse on Home',
+      (tester) async {
+        final controller = AppSplitPaneController();
+        addTearDown(controller.dispose);
 
-      await tester.pumpWidget(
-        _wrap(
-          SizedBox(
-            width: 900,
-            height: 300,
-            child: AppSplitPane.multi(
-              controller: controller,
-              panes: const [
-                AppSplitPaneItem(title: 'Nav', child: Text('Nav')),
-                AppSplitPaneItem(title: 'Main', child: Text('Main')),
-                AppSplitPaneItem(title: 'Detail', child: Text('Detail')),
-              ],
-            ),
-          ),
-        ),
-      );
-
-      final initialLeft = controller.fractions[0];
-      // Focus first divider via Tab
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pumpAndSettle();
-      expect(controller.fractions[0], greaterThan(initialLeft));
-
-      // Press Home to collapse pane 0, then ArrowRight to expand it back
-      await tester.sendKeyEvent(LogicalKeyboardKey.home);
-      await tester.pumpAndSettle();
-      expect(controller.fractions[0], closeTo(0.0, 1e-3));
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pumpAndSettle();
-      expect(controller.fractions[0], greaterThan(0.1));
-    });
-  });
-
-  group('2.0x Text-Scale Overflow Gate', () {
-    testWidgets('renders core and v0.7-v0.9 widgets at 2.0x text scale with zero overflow', (
-      tester,
-    ) async {
-      final errors = <FlutterErrorDetails>[];
-      final oldOnError = FlutterError.onError;
-      FlutterError.onError = (d) => errors.add(d);
-      addTearDown(() => FlutterError.onError = oldOnError);
-
-      await tester.pumpWidget(
-        _wrap(
-          SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: SizedBox(
+        await tester.pumpWidget(
+          _wrap(
+            SizedBox(
               width: 900,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      AppButton(label: 'Primary', onPressed: () {}),
-                      AppBadge(label: 'Active', onTap: () {}),
-                      const AppStatusPill(
-                        label: 'Healthy',
-                        tone: AppStatusTone.operational,
-                      ),
-                      const AppCopyChip(
-                        displayLabel: 'zv_live_9102',
-                        value: 'zv_live_9102',
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  FilterChipGroup<String>(
-                    options: const [
-                      FilterChipOption(value: 'all', label: 'All'),
-                      FilterChipOption(value: 'open', label: 'Open'),
-                    ],
-                    selected: 'all',
-                    onChanged: (_) {},
-                  ),
-                  const SizedBox(height: 16),
-                  AppFilterBar(
-                    activeFilters: const [
-                      AppFilterChipItem(id: 'env', label: 'Env', value: 'Prod'),
-                    ],
-                    onRemoveFilter: (_) {},
-                    onClearAll: () {},
-                  ),
-                  const SizedBox(height: 16),
-                  AppRadioList<String>(
-                    label: 'Tier',
-                    value: 'pro',
-                    options: const [
-                      AppRadioOption(value: 'pro', label: 'Pro Plan'),
-                      AppRadioOption(value: 'ent', label: 'Enterprise'),
-                    ],
-                    onChanged: (_) {},
-                  ),
-                  const SizedBox(height: 16),
-                  AppToggleButtonGroup<String>(
-                    options: const [
-                      AppToggleOption(value: 'a', label: 'Day'),
-                      AppToggleOption(value: 'b', label: 'Week'),
-                    ],
-                    selected: const {'a'},
-                    onChanged: (_) {},
-                  ),
-                  const SizedBox(height: 16),
-                  const AppAccordion(
-                    items: [
-                      AppAccordionItem(
-                        title: 'Deployment notes',
-                        body: Text('Zero-downtime rollout.'),
-                        initiallyExpanded: true,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  AppRating(value: 4, onChanged: (_) {}),
-                  const SizedBox(height: 16),
-                  const AppBanner(
-                    title: 'Maintenance window',
-                    body: 'Scheduled for Sunday 02:00 UTC.',
-                  ),
-                  const SizedBox(height: 16),
-                  const AppToast(
-                    title: 'Saved',
-                    description: 'Configuration updated.',
-                  ),
-                  const SizedBox(height: 16),
-                  const AppKeyValueList(
-                    items: [
-                      AppKeyValueItem(
-                        label: 'Region',
-                        value: 'ap-southeast-2',
-                        copyable: true,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  const MetricStat(
-                    label: 'Requests',
-                    value: '142.8k',
-                    deltaLabel: '+12%',
-                    deltaTone: MetricDeltaTone.up,
-                  ),
-                  const SizedBox(height: 16),
-                  AppPagination(
-                    currentPage: 2,
-                    totalPages: 5,
-                    onPageChanged: (_) {},
-                  ),
-                  const SizedBox(height: 16),
-                  const AppSparkline(
-                    values: [12, 18, 15, 24, 21, 30],
-                  ),
+              height: 300,
+              child: AppSplitPane.multi(
+                controller: controller,
+                panes: const [
+                  AppSplitPaneItem(title: 'Nav', child: Text('Nav')),
+                  AppSplitPaneItem(title: 'Main', child: Text('Main')),
+                  AppSplitPaneItem(title: 'Detail', child: Text('Detail')),
                 ],
               ),
             ),
           ),
-          textScale: 2.0,
-          disableAnimations: true,
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
 
-      expect(
-        errors,
-        isEmpty,
-        reason: errors.map((e) => e.exceptionAsString()).join('\n'),
-      );
-    });
+        final initialLeft = controller.fractions[0];
+        // Focus first divider via Tab
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        expect(controller.fractions[0], greaterThan(initialLeft));
+
+        // Press Home to collapse pane 0, then ArrowRight to expand it back
+        await tester.sendKeyEvent(LogicalKeyboardKey.home);
+        await tester.pumpAndSettle();
+        expect(controller.fractions[0], closeTo(0.0, 1e-3));
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pumpAndSettle();
+        expect(controller.fractions[0], greaterThan(0.1));
+      },
+    );
+  });
+
+  group('2.0x Text-Scale Overflow Gate', () {
+    testWidgets(
+      'renders core and v0.7-v0.9 widgets at 2.0x text scale with zero overflow',
+      (tester) async {
+        final errors = <FlutterErrorDetails>[];
+        final oldOnError = FlutterError.onError;
+        FlutterError.onError = (d) => errors.add(d);
+        addTearDown(() => FlutterError.onError = oldOnError);
+
+        await tester.pumpWidget(
+          _wrap(
+            SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: SizedBox(
+                width: 900,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        AppButton(label: 'Primary', onPressed: () {}),
+                        AppBadge(label: 'Active', onTap: () {}),
+                        const AppStatusPill(
+                          label: 'Healthy',
+                          tone: AppStatusTone.operational,
+                        ),
+                        const AppCopyChip(
+                          displayLabel: 'zv_live_9102',
+                          value: 'zv_live_9102',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    FilterChipGroup<String>(
+                      options: const [
+                        FilterChipOption(value: 'all', label: 'All'),
+                        FilterChipOption(value: 'open', label: 'Open'),
+                      ],
+                      selected: 'all',
+                      onChanged: (_) {},
+                    ),
+                    const SizedBox(height: 16),
+                    AppFilterBar(
+                      activeFilters: const [
+                        AppFilterChipItem(
+                          id: 'env',
+                          label: 'Env',
+                          value: 'Prod',
+                        ),
+                      ],
+                      onRemoveFilter: (_) {},
+                      onClearAll: () {},
+                    ),
+                    const SizedBox(height: 16),
+                    AppRadioList<String>(
+                      label: 'Tier',
+                      value: 'pro',
+                      options: const [
+                        AppRadioOption(value: 'pro', label: 'Pro Plan'),
+                        AppRadioOption(value: 'ent', label: 'Enterprise'),
+                      ],
+                      onChanged: (_) {},
+                    ),
+                    const SizedBox(height: 16),
+                    AppToggleButtonGroup<String>(
+                      options: const [
+                        AppToggleOption(value: 'a', label: 'Day'),
+                        AppToggleOption(value: 'b', label: 'Week'),
+                      ],
+                      selected: const {'a'},
+                      onChanged: (_) {},
+                    ),
+                    const SizedBox(height: 16),
+                    const AppAccordion(
+                      items: [
+                        AppAccordionItem(
+                          title: 'Deployment notes',
+                          body: Text('Zero-downtime rollout.'),
+                          initiallyExpanded: true,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    AppRating(value: 4, onChanged: (_) {}),
+                    const SizedBox(height: 16),
+                    const AppBanner(
+                      title: 'Maintenance window',
+                      body: 'Scheduled for Sunday 02:00 UTC.',
+                    ),
+                    const SizedBox(height: 16),
+                    const AppToast(
+                      title: 'Saved',
+                      description: 'Configuration updated.',
+                    ),
+                    const SizedBox(height: 16),
+                    const AppKeyValueList(
+                      items: [
+                        AppKeyValueItem(
+                          label: 'Region',
+                          value: 'ap-southeast-2',
+                          copyable: true,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    const MetricStat(
+                      label: 'Requests',
+                      value: '142.8k',
+                      deltaLabel: '+12%',
+                      deltaTone: MetricDeltaTone.up,
+                    ),
+                    const SizedBox(height: 16),
+                    AppPagination(
+                      currentPage: 2,
+                      totalPages: 5,
+                      onPageChanged: (_) {},
+                    ),
+                    const SizedBox(height: 16),
+                    const AppSparkline(values: [12, 18, 15, 24, 21, 30]),
+                  ],
+                ),
+              ),
+            ),
+            textScale: 2.0,
+            disableAnimations: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          errors,
+          isEmpty,
+          reason: errors.map((e) => e.exceptionAsString()).join('\n'),
+        );
+      },
+    );
   });
 
   group('Dual-Theme (Light + Dark) Render Gate', () {
@@ -767,16 +773,10 @@ void main() {
       );
 
       final toggleSemantics = tester.getSemantics(find.text('Alpha'));
-      expect(
-        toggleSemantics.flagsCollection.isToggled,
-        Tristate.isTrue,
-      );
+      expect(toggleSemantics.flagsCollection.isToggled, Tristate.isTrue);
 
       final accSemantics = tester.getSemantics(find.text('Details'));
-      expect(
-        accSemantics.flagsCollection.isExpanded,
-        Tristate.isTrue,
-      );
+      expect(accSemantics.flagsCollection.isExpanded, Tristate.isTrue);
       handle.dispose();
     });
   });

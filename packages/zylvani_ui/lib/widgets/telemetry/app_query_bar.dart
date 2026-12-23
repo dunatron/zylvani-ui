@@ -468,7 +468,9 @@ class _AppQueryBarState extends State<AppQueryBar> {
               child: Container(
                 decoration: BoxDecoration(
                   color: colors.surface,
-                  borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.md),
+                  borderRadius: BorderRadius.circular(
+                    ZylvaniPrimitiveRadius.md,
+                  ),
                   border: Border.all(
                     color: borderColor,
                     width: _inputFocusNode.hasFocus || hasError ? 1.5 : 1,
@@ -612,15 +614,15 @@ class _QueryTokenPill extends StatelessWidget {
         children: [
           Flexible(
             child: ZylvaniInteractiveSurface(
-            onTap: onToggleNegate,
-            semanticLabel: 'Toggle negate ${token.displayLabel}',
-            child: Text(
-              token.displayLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: type.mono.copyWith(fontSize: 12, color: fg),
+              onTap: onToggleNegate,
+              semanticLabel: 'Toggle negate ${token.displayLabel}',
+              child: Text(
+                token.displayLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: type.mono.copyWith(fontSize: 12, color: fg),
+              ),
             ),
-          ),
           ),
           const SizedBox(width: 4),
           ZylvaniInteractiveSurface(

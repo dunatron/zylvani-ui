@@ -4,10 +4,7 @@ import '../../theme/extensions/zylvani_colors.dart';
 
 /// Halo, tilted cards, and a glyph badge for an empty list or a missing page.
 class EmptyStateArt extends StatelessWidget {
-  const EmptyStateArt({
-    super.key,
-    this.replay = false,
-  });
+  const EmptyStateArt({super.key, this.replay = false});
 
   /// Faint blades behind the cards, for an empty replay library.
   final bool replay;
@@ -18,15 +15,17 @@ class EmptyStateArt extends StatelessWidget {
     return SizedBox(
       width: 120,
       height: 96,
-      child: RepaintBoundary(child: CustomPaint(
-        painter: _EmptyArtPainter(
-          surface: colors.bgSurface,
-          border: colors.borderStrong,
-          accent: colors.accent,
-          muted: colors.bgMuted,
-          replay: replay,
+      child: RepaintBoundary(
+        child: CustomPaint(
+          painter: _EmptyArtPainter(
+            surface: colors.bgSurface,
+            border: colors.borderStrong,
+            accent: colors.accent,
+            muted: colors.bgMuted,
+            replay: replay,
+          ),
         ),
-      )),
+      ),
     );
   }
 }

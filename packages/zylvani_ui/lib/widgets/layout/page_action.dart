@@ -150,10 +150,7 @@ class PageAction {
 
 /// Result of [packPageActions].
 class PackedPageActions {
-  const PackedPageActions({
-    required this.visible,
-    required this.overflow,
-  });
+  const PackedPageActions({required this.visible, required this.overflow});
 
   /// Actions shown on the single toolbar row. Never a second band.
   final List<PageAction> visible;
@@ -173,10 +170,7 @@ PackedPageActions packPageActions({
   required double Function(PageAction action) widthOf,
 }) {
   if (actions.isEmpty) {
-    return const PackedPageActions(
-      visible: [],
-      overflow: [],
-    );
+    return const PackedPageActions(visible: [], overflow: []);
   }
 
   final overflow = <PageAction>[
@@ -283,14 +277,9 @@ PackedPageActions packPageActions({
     break;
   }
 
-  overflow.sort(
-    (a, b) => actions.indexOf(a).compareTo(actions.indexOf(b)),
-  );
+  overflow.sort((a, b) => actions.indexOf(a).compareTo(actions.indexOf(b)));
 
-  return PackedPageActions(
-    visible: visible,
-    overflow: overflow,
-  );
+  return PackedPageActions(visible: visible, overflow: overflow);
 }
 
 /// Tells a custom [PageAction.child] whether the packer collapsed it

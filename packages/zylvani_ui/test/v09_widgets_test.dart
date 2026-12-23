@@ -95,20 +95,14 @@ void main() {
         );
 
         // Initial left width is ~270px (>= 200px minContentExtent).
-        expect(
-          tester.getSize(find.byKey(leftInnerKey)).width,
-          closeTo(210, 2),
-        );
+        expect(tester.getSize(find.byKey(leftInnerKey)).width, closeTo(210, 2));
 
         // Shrink left pane to 12% (~108px < 200px minContentExtent).
         controller.setFractions(const [0.12, 0.58, 0.30], animate: false);
         await tester.pump();
 
         // Inner content MUST stop resizing and stay locked at 200px!
-        expect(
-          tester.getSize(find.byKey(leftInnerKey)).width,
-          closeTo(180, 1),
-        );
+        expect(tester.getSize(find.byKey(leftInnerKey)).width, closeTo(180, 1));
         // ClipRect ancestor clips the visible slot to ~108px.
         final clipRect = find.ancestor(
           of: find.byKey(leftInnerKey),
@@ -393,43 +387,44 @@ void main() {
     expect(find.text('Drawer Body'), findsNothing);
   });
 
-  testWidgets('showAppConfirmDialog returns true on confirm and false on cancel', (
-    tester,
-  ) async {
-    bool? result;
-    await tester.pumpWidget(
-      _wrap(
-        Builder(
-          builder: (context) => AppButton(
-            label: 'Ask Confirm',
-            onPressed: () async {
-              result = await showAppConfirmDialog(
-                context: context,
-                title: 'Delete Workspace?',
-                message: 'This cannot be undone.',
-                confirmLabel: 'Delete',
-                destructive: true,
-              );
-            },
+  testWidgets(
+    'showAppConfirmDialog returns true on confirm and false on cancel',
+    (tester) async {
+      bool? result;
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) => AppButton(
+              label: 'Ask Confirm',
+              onPressed: () async {
+                result = await showAppConfirmDialog(
+                  context: context,
+                  title: 'Delete Workspace?',
+                  message: 'This cannot be undone.',
+                  confirmLabel: 'Delete',
+                  destructive: true,
+                );
+              },
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('Ask Confirm'));
-    await tester.pumpAndSettle();
-    expect(find.text('Delete Workspace?'), findsOneWidget);
+      await tester.tap(find.text('Ask Confirm'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete Workspace?'), findsOneWidget);
 
-    await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
-    expect(result, isTrue);
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(result, isTrue);
 
-    await tester.tap(find.text('Ask Confirm'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(result, isFalse);
-  });
+      await tester.tap(find.text('Ask Confirm'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(result, isFalse);
+    },
+  );
 
   testWidgets('AppTreeView expands, collapses, and selects nodes', (
     tester,

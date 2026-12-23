@@ -12,11 +12,7 @@ import '../layout/zylvani_layout.dart';
 
 /// Removable chip summarizing an active filter facet.
 class ActiveFilterChip extends StatelessWidget {
-  const ActiveFilterChip({
-    super.key,
-    required this.label,
-    this.onRemoved,
-  });
+  const ActiveFilterChip({super.key, required this.label, this.onRemoved});
 
   final String label;
   final VoidCallback? onRemoved;

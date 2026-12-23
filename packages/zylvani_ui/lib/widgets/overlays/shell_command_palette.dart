@@ -611,11 +611,7 @@ class _ResultRow extends StatelessWidget {
       enabled: !disabled,
       selected: selected || highlighted,
       label: item.label,
-      child: KeyboardFocusRing(
-        radius: radius,
-        forced: showFocus,
-        child: box,
-      ),
+      child: KeyboardFocusRing(radius: radius, forced: showFocus, child: box),
     );
   }
 }

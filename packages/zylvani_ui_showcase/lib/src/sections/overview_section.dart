@@ -81,7 +81,8 @@ class OverviewShowcaseSection extends StatelessWidget {
         ZylvaniSliverSection(
           title: 'Semantic Token Swatches',
           count: swatches.length,
-          subtitle: 'Mode: ${theme.brightness.name} · Accent: ${theme.config.accent.name}',
+          subtitle:
+              'Mode: ${theme.brightness.name} · Accent: ${theme.config.accent.name}',
           sticky: false,
           sliver: ZylvaniSliverCardGrid<(String, Color)>(
             items: swatches,
@@ -311,10 +312,7 @@ class _SpecPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(radii.full),
         border: Border.all(color: colors.border),
       ),
-      child: Text(
-        label,
-        style: type.monoSm.copyWith(color: colors.textMuted),
-      ),
+      child: Text(label, style: type.monoSm.copyWith(color: colors.textMuted)),
     );
   }
 }

@@ -400,10 +400,7 @@ class _SubmenuItem extends StatelessWidget {
     if (disabled &&
         item.disabledReason != null &&
         item.disabledReason!.isNotEmpty) {
-      child = AppTooltip(
-        message: item.disabledReason!,
-        child: child,
-      );
+      child = AppTooltip(message: item.disabledReason!, child: child);
     }
 
     return Padding(

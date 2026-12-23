@@ -10,10 +10,7 @@ import '../../theme/extensions/zylvani_typography.dart';
 /// Anatomy: [ZylvaniColors.successFg] indicator + label (defaults to
 /// 'All systems operational').
 class StatusLine extends StatelessWidget {
-  const StatusLine({
-    super.key,
-    this.label = 'All systems operational',
-  });
+  const StatusLine({super.key, this.label = 'All systems operational'});
 
   static const double _iconSize = 16;
 

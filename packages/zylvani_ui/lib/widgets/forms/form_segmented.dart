@@ -41,12 +41,11 @@ class FormSegmented extends StatelessWidget {
   Widget build(BuildContext context) {
     final spacing = context.zylvaniSpacing;
     final forced = forcedStates ?? const <WidgetState>{};
-    final phone = MediaQuery.sizeOf(context).width <
+    final phone =
+        MediaQuery.sizeOf(context).width <
         ZylvaniBreakpoints.navigationPhoneMax;
     final disabled =
-        !enabled ||
-        onChanged == null ||
-        forced.contains(WidgetState.disabled);
+        !enabled || onChanged == null || forced.contains(WidgetState.disabled);
 
     final control = AppSegmentedControl<String>(
       options: [

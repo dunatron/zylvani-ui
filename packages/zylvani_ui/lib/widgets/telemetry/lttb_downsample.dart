@@ -100,8 +100,10 @@ List<ZylvaniTimePoint> lttbDownsample(
   }
 
   final totalNonNull = runs.fold<int>(0, (sum, r) => sum + r.length);
-  final availableBudget =
-      (targetCount - gapSentinels.length).clamp(runs.length * 2, totalNonNull);
+  final availableBudget = (targetCount - gapSentinels.length).clamp(
+    runs.length * 2,
+    totalNonNull,
+  );
   final result = <ZylvaniTimePoint>[];
 
   for (var rIndex = 0; rIndex < runs.length; rIndex++) {
@@ -109,8 +111,8 @@ List<ZylvaniTimePoint> lttbDownsample(
       result.add(gapSentinels[rIndex - 1]);
     }
     final run = runs[rIndex];
-    final proportional =
-        ((run.length / totalNonNull) * availableBudget).round();
+    final proportional = ((run.length / totalNonNull) * availableBudget)
+        .round();
     final runTarget = proportional.clamp(2, run.length);
     result.addAll(_lttbContiguous(run, runTarget));
   }
@@ -171,7 +173,8 @@ List<ZylvaniTimePoint> _lttbContiguous(
       final bx = data[j].timestamp.microsecondsSinceEpoch.toDouble();
       final by = data[j].value!;
       final area =
-          ((pointAX - avgX) * (by - pointAY) - (pointAX - bx) * (avgY - pointAY))
+          ((pointAX - avgX) * (by - pointAY) -
+                  (pointAX - bx) * (avgY - pointAY))
               .abs();
       if (area > maxArea) {
         maxArea = area;

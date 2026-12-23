@@ -23,7 +23,8 @@ class _LayoutsOverlaysShowcaseSectionState
       title: side == ZylvaniDrawerSide.right
           ? 'Inspector Drawer'
           : 'Navigation Drawer',
-      subtitle: 'Wired to ZylvaniDrawerTheme · Press Escape or tap scrim to close',
+      subtitle:
+          'Wired to ZylvaniDrawerTheme · Press Escape or tap scrim to close',
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -47,7 +48,9 @@ class _LayoutsOverlaysShowcaseSectionState
               dense: true,
               contentPadding: EdgeInsets.zero,
               title: Text('Activity event #$i'),
-              subtitle: const Text('Scrolls independently of page behind scrim'),
+              subtitle: const Text(
+                'Scrolls independently of page behind scrim',
+              ),
             ),
         ],
       ),
@@ -230,7 +233,8 @@ class _LayoutsOverlaysShowcaseSectionState
         ),
         ZylvaniSliverSection(
           title: 'Split Shell Preview',
-          subtitle: 'Fixed sidebar chrome + independent content & inspector panes',
+          subtitle:
+              'Fixed sidebar chrome + independent content & inspector panes',
           sticky: false,
           sliver: SliverToBoxAdapter(
             child: Container(
@@ -251,41 +255,43 @@ class _LayoutsOverlaysShowcaseSectionState
                     padding: const EdgeInsets.all(12),
                     child: SingleChildScrollView(
                       child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const ZylvaniLogo(size: 18),
-                        const SizedBox(height: 16),
-                        for (final item in splitItems)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: InkWell(
-                              onTap: () =>
-                                  setState(() => _selectedSplitItem = item),
-                              borderRadius: BorderRadius.circular(radii.sm),
-                              child: Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _selectedSplitItem == item
-                                      ? colors.raised
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(radii.sm),
-                                ),
-                                child: Text(
-                                  item,
-                                  style: type.label.copyWith(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const ZylvaniLogo(size: 18),
+                          const SizedBox(height: 16),
+                          for (final item in splitItems)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: InkWell(
+                                onTap: () =>
+                                    setState(() => _selectedSplitItem = item),
+                                borderRadius: BorderRadius.circular(radii.sm),
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
                                     color: _selectedSplitItem == item
-                                        ? colors.text
-                                        : colors.textMuted,
+                                        ? colors.raised
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(
+                                      radii.sm,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    item,
+                                    style: type.label.copyWith(
+                                      color: _selectedSplitItem == item
+                                          ? colors.text
+                                          : colors.textMuted,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                      ],
+                        ],
                       ),
                     ),
                   ),
@@ -297,44 +303,49 @@ class _LayoutsOverlaysShowcaseSectionState
                       child: LayoutBuilder(
                         builder: (context, paneConstraints) =>
                             SingleChildScrollView(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: paneConstraints.maxHeight,
-                            ),
-                            child: IntrinsicHeight(
-                              child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _selectedSplitItem,
-                            style: type.title.copyWith(color: colors.text),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Hybrid shell: fixed sidebar chrome surrounds a ZylvaniSliverPage content surface. Below 720px, detail panes promote to ZylvaniDrawer full-screen sheets.',
-                            style: type.body.copyWith(color: colors.textMuted),
-                          ),
-                          const Spacer(),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              AppButton(
-                                label: 'Inspect in Drawer',
-                                size: AppButtonSize.sm,
-                                variant: AppButtonVariant.secondary,
-                                onPressed: () => _openDrawer(
-                                  context,
-                                  ZylvaniDrawerSide.right,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: paneConstraints.maxHeight,
+                                ),
+                                child: IntrinsicHeight(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        _selectedSplitItem,
+                                        style: type.title.copyWith(
+                                          color: colors.text,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        'Hybrid shell: fixed sidebar chrome surrounds a ZylvaniSliverPage content surface. Below 720px, detail panes promote to ZylvaniDrawer full-screen sheets.',
+                                        style: type.body.copyWith(
+                                          color: colors.textMuted,
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 8,
+                                        children: [
+                                          AppButton(
+                                            label: 'Inspect in Drawer',
+                                            size: AppButtonSize.sm,
+                                            variant: AppButtonVariant.secondary,
+                                            onPressed: () => _openDrawer(
+                                              context,
+                                              ZylvaniDrawerSide.right,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ],
-                          ),
-                        ],
-                              ),
                             ),
-                          ),
-                        ),
                       ),
                     ),
                   ),

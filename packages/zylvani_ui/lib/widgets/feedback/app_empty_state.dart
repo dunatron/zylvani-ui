@@ -98,10 +98,7 @@ class AppEmptyState extends StatelessWidget {
         ),
       if (ghostLabel != null)
         Transform.translate(
-          offset: Offset(
-            (hasLeadingAction || centered) ? 0 : -spacing.s4,
-            0,
-          ),
+          offset: Offset((hasLeadingAction || centered) ? 0 : -spacing.s4, 0),
           child: AppButton(
             label: ghostLabel!,
             onPressed: onGhost,
@@ -118,8 +115,9 @@ class AppEmptyState extends StatelessWidget {
 
     Widget content = Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment:
-          centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment: centered
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: [
         Container(
           width: badgeSize,

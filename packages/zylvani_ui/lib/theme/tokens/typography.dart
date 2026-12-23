@@ -38,50 +38,24 @@ abstract final class ZylvaniTypeTokens {
     letterSpacing: 0.01,
   );
 
-  static TextStyle body([Color? color]) => inter(
-    size: 14,
-    weight: FontWeight.w400,
-    height: 1.43,
-    color: color,
-  );
+  static TextStyle body([Color? color]) =>
+      inter(size: 14, weight: FontWeight.w400, height: 1.43, color: color);
 
-  static TextStyle bodyStrong([Color? color]) => inter(
-    size: 14,
-    weight: FontWeight.w500,
-    height: 1.43,
-    color: color,
-  );
+  static TextStyle bodyStrong([Color? color]) =>
+      inter(size: 14, weight: FontWeight.w500, height: 1.43, color: color);
 
-  static TextStyle title([Color? color]) => inter(
-    size: 16,
-    weight: FontWeight.w600,
-    height: 1.375,
-    color: color,
-  );
+  static TextStyle title([Color? color]) =>
+      inter(size: 16, weight: FontWeight.w600, height: 1.375, color: color);
 
-  static TextStyle heading([Color? color]) => inter(
-    size: 20,
-    weight: FontWeight.w600,
-    height: 1.3,
-    color: color,
-  );
+  static TextStyle heading([Color? color]) =>
+      inter(size: 20, weight: FontWeight.w600, height: 1.3, color: color);
 
-  static TextStyle display([Color? color]) => inter(
-    size: 24,
-    weight: FontWeight.w600,
-    height: 1.25,
-    color: color,
-  );
+  static TextStyle display([Color? color]) =>
+      inter(size: 24, weight: FontWeight.w600, height: 1.25, color: color);
 
-  static TextStyle monoSm([Color? color]) => mono(
-    size: 12,
-    height: 1.5,
-    color: color,
-  );
+  static TextStyle monoSm([Color? color]) =>
+      mono(size: 12, height: 1.5, color: color);
 
-  static TextStyle monoBody([Color? color]) => mono(
-    size: 13,
-    height: 1.5,
-    color: color,
-  );
+  static TextStyle monoBody([Color? color]) =>
+      mono(size: 13, height: 1.5, color: color);
 }

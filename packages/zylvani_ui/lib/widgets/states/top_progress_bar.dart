@@ -9,11 +9,7 @@ import '../lists/list_density.dart';
 /// to nothing. Pass [value] for a determinate bar; omit it for indeterminate.
 /// Leaves [ListRefreshLine] as the list-header refresh.
 class TopProgressBar extends StatelessWidget {
-  const TopProgressBar({
-    super.key,
-    required this.visible,
-    this.value,
-  });
+  const TopProgressBar({super.key, required this.visible, this.value});
 
   final bool visible;
 

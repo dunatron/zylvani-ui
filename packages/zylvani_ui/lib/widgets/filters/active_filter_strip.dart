@@ -22,11 +22,7 @@ class ActiveFilter {
 
 /// Horizontal scroll of [ActiveFilterChip]s with optional Clear action.
 class ActiveFilterStrip extends StatelessWidget {
-  const ActiveFilterStrip({
-    super.key,
-    required this.filters,
-    this.onClearAll,
-  });
+  const ActiveFilterStrip({super.key, required this.filters, this.onClearAll});
 
   final List<ActiveFilter> filters;
   final VoidCallback? onClearAll;
@@ -50,10 +46,7 @@ class ActiveFilterStrip extends StatelessWidget {
               separatorBuilder: (_, _) => SizedBox(width: spacing.s2),
               itemBuilder: (context, index) {
                 final f = filters[index];
-                return ActiveFilterChip(
-                  label: f.label,
-                  onRemoved: f.onRemoved,
-                );
+                return ActiveFilterChip(label: f.label, onRemoved: f.onRemoved);
               },
             ),
           ),

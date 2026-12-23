@@ -7,11 +7,7 @@ import '../../theme/extensions/zylvani_colors.dart';
 /// Vector sparkle mark for AI surfaces — not MaterialIcons (avoids web
 /// tree-shake / missing-glyph blanks in release builds).
 class AiMark extends StatelessWidget {
-  const AiMark({
-    super.key,
-    this.size,
-    this.color,
-  });
+  const AiMark({super.key, this.size, this.color});
 
   /// Defaults to [IconThemeData.size] when present, otherwise 18.
   final double? size;
@@ -25,11 +21,13 @@ class AiMark extends StatelessWidget {
     return SizedBox(
       width: resolvedSize,
       height: resolvedSize,
-      child: RepaintBoundary(child: CustomPaint(
-        painter: _AiMarkPainter(
-          color: color ?? iconTheme.color ?? colors.accent,
+      child: RepaintBoundary(
+        child: CustomPaint(
+          painter: _AiMarkPainter(
+            color: color ?? iconTheme.color ?? colors.accent,
+          ),
         ),
-      )),
+      ),
     );
   }
 }

@@ -7,10 +7,7 @@ import 'app_badge.dart';
 enum LivePillKind { live, paused, off }
 
 class LivePill extends StatelessWidget {
-  const LivePill(
-    this.kind, {
-    super.key,
-  });
+  const LivePill(this.kind, {super.key});
 
   final LivePillKind kind;
 

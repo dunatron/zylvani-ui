@@ -39,11 +39,7 @@ class PartialDataCaption extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(
-          AppIcons.infoOutline,
-          size: _iconSize,
-          color: colors.fgSubtle,
-        ),
+        Icon(AppIcons.infoOutline, size: _iconSize, color: colors.fgSubtle),
         SizedBox(width: spacing.s2),
         Flexible(
           child: Text.rich(

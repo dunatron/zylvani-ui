@@ -39,22 +39,21 @@ class ZylvaniMark extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: RepaintBoundary(child: CustomPaint(
-          painter: _ZetaMarkPainter(
-            strokeColor: strokeColor ?? colors.text,
-            dotColor: dotColor ?? colors.accent,
+        child: RepaintBoundary(
+          child: CustomPaint(
+            painter: _ZetaMarkPainter(
+              strokeColor: strokeColor ?? colors.text,
+              dotColor: dotColor ?? colors.accent,
+            ),
           ),
-        )),
+        ),
       ),
     );
   }
 }
 
 class _ZetaMarkPainter extends CustomPainter {
-  const _ZetaMarkPainter({
-    required this.strokeColor,
-    required this.dotColor,
-  });
+  const _ZetaMarkPainter({required this.strokeColor, required this.dotColor});
 
   final Color strokeColor;
   final Color dotColor;

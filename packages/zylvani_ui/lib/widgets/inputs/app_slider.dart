@@ -35,8 +35,7 @@ class AppSlider extends StatelessWidget {
     final colors = theme.colors;
     final type = theme.typography;
     final isDark = theme.brightness == Brightness.dark;
-    final formatted =
-        valueFormatter?.call(value) ?? value.round().toString();
+    final formatted = valueFormatter?.call(value) ?? value.round().toString();
 
     final badgeBg = Color.alphaBlend(
       colors.text.withValues(alpha: isDark ? 0.10 : 0.07),

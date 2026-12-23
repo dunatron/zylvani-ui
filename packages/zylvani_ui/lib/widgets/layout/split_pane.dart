@@ -71,11 +71,7 @@ class SplitPane extends StatefulWidget {
     double dividerExtent = kDividerExtent,
   }) {
     if (!height.isFinite || height <= 0) return 0;
-    if (isCramped(
-      height,
-      minPanePx: minPanePx,
-      dividerExtent: dividerExtent,
-    )) {
+    if (isCramped(height, minPanePx: minPanePx, dividerExtent: dividerExtent)) {
       return math.max(0.0, (height - dividerExtent) / 2);
     }
     final available = height - dividerExtent - minPanePx;
@@ -101,11 +97,7 @@ class SplitPane extends StatefulWidget {
   }) {
     final bounded = ratio.clamp(0.0, 1.0);
     if (height <= 0) return bounded;
-    if (isCramped(
-      height,
-      minPanePx: minPanePx,
-      dividerExtent: dividerExtent,
-    )) {
+    if (isCramped(height, minPanePx: minPanePx, dividerExtent: dividerExtent)) {
       return bounded;
     }
     final top = topHeightFor(
@@ -150,10 +142,7 @@ class _SplitPaneState extends State<SplitPane> {
   }
 
   void _commit(double next, double height, {required bool persist}) {
-    if (SplitPane.isCramped(
-      height,
-      minPanePx: widget.minPanePx,
-    )) {
+    if (SplitPane.isCramped(height, minPanePx: widget.minPanePx)) {
       return;
     }
     final clamped = SplitPane.clampRatio(

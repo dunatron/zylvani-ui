@@ -56,12 +56,7 @@ class AppPageScrollView extends StatelessWidget {
       // pins. Paint overflow instead of shrinking the scroll inset.
       clipBehavior: Clip.none,
       slivers: constrain
-          ? [
-              SliverContentConstraints(
-                padding: padding,
-                slivers: slivers,
-              ),
-            ]
+          ? [SliverContentConstraints(padding: padding, slivers: slivers)]
           : slivers,
     );
 

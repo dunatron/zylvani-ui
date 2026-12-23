@@ -117,9 +117,7 @@ class _AskZylvaniPanelState extends State<AskZylvaniPanel> {
         widget.composerText != _controller.text) {
       _controller.value = TextEditingValue(
         text: widget.composerText!,
-        selection: TextSelection.collapsed(
-          offset: widget.composerText!.length,
-        ),
+        selection: TextSelection.collapsed(offset: widget.composerText!.length),
       );
     }
   }
@@ -150,7 +148,8 @@ class _AskZylvaniPanelState extends State<AskZylvaniPanel> {
     final radii = context.zylvaniRadii;
     final spacing = context.zylvaniSpacing;
     final phone =
-        MediaQuery.sizeOf(context).width < ZylvaniBreakpoints.navigationPhoneMax;
+        MediaQuery.sizeOf(context).width <
+        ZylvaniBreakpoints.navigationPhoneMax;
     final target = widget.forcedStatesTarget ?? 'composer';
     final scope = widget.scopeLabel ?? 'Ask Zylvani';
 
@@ -177,10 +176,7 @@ class _AskZylvaniPanelState extends State<AskZylvaniPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Header(
-              onHistory: widget.onHistory,
-              onClose: widget.onClose,
-            ),
+            _Header(onHistory: widget.onHistory, onClose: widget.onClose),
             Expanded(
               child: _ThreadBody(
                 messages: widget.messages,
@@ -200,8 +196,7 @@ class _AskZylvaniPanelState extends State<AskZylvaniPanel> {
               onChanged: _onComposer,
               onSend: _send,
               onScopePressed: widget.onScopePressed,
-              forcedStates:
-                  target == 'composer' ? widget.forcedStates : null,
+              forcedStates: target == 'composer' ? widget.forcedStates : null,
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(
@@ -229,19 +224,13 @@ class _AskZylvaniPanelState extends State<AskZylvaniPanel> {
 
     return Align(
       alignment: Alignment.centerRight,
-      child: SizedBox(
-        width: ZylvaniDataViz.askPanelWidth,
-        child: panel,
-      ),
+      child: SizedBox(width: ZylvaniDataViz.askPanelWidth, child: panel),
     );
   }
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    this.onHistory,
-    this.onClose,
-  });
+  const _Header({this.onHistory, this.onClose});
 
   final VoidCallback? onHistory;
   final VoidCallback? onClose;
@@ -265,11 +254,7 @@ class _Header extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
-              AppIcons.autoAwesomeOutlined,
-              size: 16,
-              color: colors.ai,
-            ),
+            Icon(AppIcons.autoAwesomeOutlined, size: 16, color: colors.ai),
             SizedBox(width: spacing.s2),
             Expanded(
               child: Text(
@@ -338,8 +323,7 @@ class _ThreadBody extends StatelessWidget {
         padding: EdgeInsets.all(spacing.s4),
         child: const AppEmptyState(
           title: 'Ask about what you can see',
-          body:
-              'Ask why something failed, what changed, or what to do next.',
+          body: 'Ask why something failed, what changed, or what to do next.',
           icon: AppIcons.autoAwesomeOutlined,
         ),
       );
@@ -356,10 +340,7 @@ class _ThreadBody extends StatelessWidget {
         for (final message in messages)
           Padding(
             padding: EdgeInsets.only(bottom: spacing.s6),
-            child: _MessageBlock(
-              message: message,
-              onAction: onAction,
-            ),
+            child: _MessageBlock(message: message, onAction: onAction),
           ),
         if (thinking)
           Padding(
@@ -372,10 +353,7 @@ class _ThreadBody extends StatelessWidget {
 }
 
 class _MessageBlock extends StatelessWidget {
-  const _MessageBlock({
-    required this.message,
-    required this.onAction,
-  });
+  const _MessageBlock({required this.message, required this.onAction});
 
   final AskZylvaniMessage message;
   final ValueChanged<String>? onAction;
@@ -431,11 +409,7 @@ class _MessageBlock extends StatelessWidget {
 }
 
 class _AuthorRow extends StatelessWidget {
-  const _AuthorRow({
-    required this.isUser,
-    required this.label,
-    this.initials,
-  });
+  const _AuthorRow({required this.isUser, required this.label, this.initials});
 
   final bool isUser;
   final String label;
@@ -468,20 +442,13 @@ class _AuthorRow extends StatelessWidget {
               ),
             ),
           )
-        : Icon(
-            AppIcons.autoAwesomeOutlined,
-            size: 16,
-            color: colors.ai,
-          );
+        : Icon(AppIcons.autoAwesomeOutlined, size: 16, color: colors.ai);
 
     return Row(
       children: [
         mark,
         SizedBox(width: spacing.s2),
-        Text(
-          label,
-          style: type.label.copyWith(color: colors.fg),
-        ),
+        Text(label, style: type.label.copyWith(color: colors.fg)),
       ],
     );
   }
@@ -513,11 +480,7 @@ class _ToolCallRow extends StatelessWidget {
         child: Row(
           children: [
             if (call.done)
-              Icon(
-                AppIcons.check,
-                size: 14,
-                color: colors.successFg,
-              )
+              Icon(AppIcons.check, size: 14, color: colors.successFg)
             else
               SizedBox(
                 width: 14,
@@ -573,10 +536,7 @@ class _ThinkingRow extends StatelessWidget {
 }
 
 class _ActionChip extends StatelessWidget {
-  const _ActionChip({
-    required this.action,
-    required this.onPressed,
-  });
+  const _ActionChip({required this.action, required this.onPressed});
 
   final AskZylvaniActionChip action;
   final VoidCallback? onPressed;
@@ -599,8 +559,9 @@ class _ActionChip extends StatelessWidget {
         onTap: onPressed,
         borderRadius: radii.smAll,
         splashFactory: NoSplash.splashFactory,
-        hoverColor:
-            context.zylvaniHoverEnabled ? colors.stateHover : Colors.transparent,
+        hoverColor: context.zylvaniHoverEnabled
+            ? colors.stateHover
+            : Colors.transparent,
         focusColor: Colors.transparent,
         child: Padding(
           padding: EdgeInsets.symmetric(
@@ -662,8 +623,7 @@ class _Composer extends StatelessWidget {
     final spacing = context.zylvaniSpacing;
     final type = context.zylvaniTypography;
     final forced = forcedStates ?? const <WidgetState>{};
-    final disabled =
-        !enabled || forced.contains(WidgetState.disabled);
+    final disabled = !enabled || forced.contains(WidgetState.disabled);
     final showFocus = forced.contains(WidgetState.focused);
     final hovered = forced.contains(WidgetState.hovered) && !disabled;
 
@@ -764,10 +724,7 @@ class _Composer extends StatelessWidget {
 }
 
 class _SendButton extends StatelessWidget {
-  const _SendButton({
-    required this.enabled,
-    required this.onPressed,
-  });
+  const _SendButton({required this.enabled, required this.onPressed});
 
   final bool enabled;
   final VoidCallback? onPressed;
@@ -791,11 +748,7 @@ class _SendButton extends StatelessWidget {
         child: SizedBox(
           width: 32,
           height: 32,
-          child: Icon(
-            AppIcons.arrowUpward,
-            size: 16,
-            color: iconColor,
-          ),
+          child: Icon(AppIcons.arrowUpward, size: 16, color: iconColor),
         ),
       ),
     );

@@ -25,11 +25,9 @@ void main() {
                   final message = text
                       .split('\n')
                       .firstWhere((l) => l.contains('overflowed'));
-                  final location = RegExp(r'lib/[a-z_/]+\.dart:\d+:\d+')
-                      .allMatches(text)
-                      .map((m) => m.group(0))
-                      .take(2)
-                      .join(' ');
+                  final location = RegExp(
+                    r'lib/[a-z_/]+\.dart:\d+:\d+',
+                  ).allMatches(text).map((m) => m.group(0)).take(2).join(' ');
                   overflows.add('$message $location');
                 } else {
                   previous?.call(details);

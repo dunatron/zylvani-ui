@@ -31,13 +31,14 @@ class AppKbd extends StatelessWidget {
     final hPad = size == AppKbdSize.sm ? 5.5 : 7.5;
     final radius = size == AppKbdSize.sm ? 6.0 : 7.0;
 
-    final textStyle = (size == AppKbdSize.sm ? type.monoSm : type.mono).copyWith(
-      fontSize: size == AppKbdSize.sm ? 11 : 12,
-      fontWeight: FontWeight.w500,
-      height: 1.0,
-      color: colors.textMuted,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final textStyle = (size == AppKbdSize.sm ? type.monoSm : type.mono)
+        .copyWith(
+          fontSize: size == AppKbdSize.sm ? 11 : 12,
+          fontWeight: FontWeight.w500,
+          height: 1.0,
+          color: colors.textMuted,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        );
 
     return ZylvaniTestSemantics(
       identifier: semanticsIdentifier,

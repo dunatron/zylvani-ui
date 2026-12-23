@@ -4,11 +4,7 @@ import '../../theme/extensions/zylvani_colors.dart';
 
 /// Square project initial used in breadcrumbs, the sidebar picker, and the rail.
 class ProjectMark extends StatelessWidget {
-  const ProjectMark({
-    super.key,
-    required this.label,
-    this.size = 16,
-  });
+  const ProjectMark({super.key, required this.label, this.size = 16});
 
   final String label;
   final double size;

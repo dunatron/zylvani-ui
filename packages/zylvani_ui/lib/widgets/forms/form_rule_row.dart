@@ -73,7 +73,8 @@ class _FormRuleRowState extends State<FormRuleRow> {
   @override
   Widget build(BuildContext context) {
     final spacing = context.zylvaniSpacing;
-    final phone = MediaQuery.sizeOf(context).width <
+    final phone =
+        MediaQuery.sizeOf(context).width <
         ZylvaniBreakpoints.navigationPhoneMax;
     final interactive = widget.enabled;
 

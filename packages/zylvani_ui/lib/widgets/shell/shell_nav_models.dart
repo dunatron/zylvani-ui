@@ -31,10 +31,7 @@ class ShellNavItem {
 
 /// Grouped nav destinations under a section heading (submenu, More sheet).
 class ShellNavSection {
-  const ShellNavSection({
-    required this.heading,
-    required this.items,
-  });
+  const ShellNavSection({required this.heading, required this.items});
 
   final String heading;
   final List<ShellNavItem> items;

@@ -238,7 +238,9 @@ class _AppJsonInspectorState extends State<AppJsonInspector> {
                           decoration: InputDecoration(
                             isDense: true,
                             hintText: 'Search keys/values...',
-                            hintStyle: type.body.copyWith(color: colors.textSubtle),
+                            hintStyle: type.body.copyWith(
+                              color: colors.textSubtle,
+                            ),
                             prefixIcon: Icon(
                               Icons.search_rounded,
                               size: 16,
@@ -258,13 +260,17 @@ class _AppJsonInspectorState extends State<AppJsonInspector> {
                               borderRadius: BorderRadius.circular(
                                 ZylvaniPrimitiveRadius.pill,
                               ),
-                              borderSide: BorderSide(color: colors.borderSubtle),
+                              borderSide: BorderSide(
+                                color: colors.borderSubtle,
+                              ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(
                                 ZylvaniPrimitiveRadius.pill,
                               ),
-                              borderSide: BorderSide(color: colors.borderSubtle),
+                              borderSide: BorderSide(
+                                color: colors.borderSubtle,
+                              ),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(
@@ -320,10 +326,7 @@ class _AppJsonInspectorState extends State<AppJsonInspector> {
             ),
             // Tree body
             RepaintBoundary(
-              child: Container(
-                color: colors.bg,
-                child: body,
-              ),
+              child: Container(color: colors.bg, child: body),
             ),
           ],
         ),
@@ -359,7 +362,8 @@ class _AppJsonInspectorState extends State<AppJsonInspector> {
             padding: EdgeInsets.only(left: indent, top: 2, bottom: 2),
             child: ZylvaniInteractiveSurface(
               semanticsIdentifier: 'json-node-$path',
-              semanticLabel: '$keyLabel, $summary, ${isExpanded ? 'expanded' : 'collapsed'}',
+              semanticLabel:
+                  '$keyLabel, $summary, ${isExpanded ? 'expanded' : 'collapsed'}',
               onTap: () => _togglePath(path),
               borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.sm),
               restingColor: isMatch ? colors.warnBg : Colors.transparent,
@@ -399,7 +403,9 @@ class _AppJsonInspectorState extends State<AppJsonInspector> {
                   ZylvaniInteractiveSurface(
                     semanticLabel: 'Copy $path',
                     onTap: () => _copyNode(path, value),
-                    borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.xs),
+                    borderRadius: BorderRadius.circular(
+                      ZylvaniPrimitiveRadius.xs,
+                    ),
                     restingColor: Colors.transparent,
                     hoverColor: colors.surface,
                     restingBorderColor: Colors.transparent,
@@ -491,11 +497,7 @@ class _AppJsonInspectorState extends State<AppJsonInspector> {
                 hoverColor: colors.infoBg,
                 restingBorderColor: Colors.transparent,
                 padding: const EdgeInsets.all(2),
-                child: Icon(
-                  Icons.add_rounded,
-                  size: 14,
-                  color: colors.info,
-                ),
+                child: Icon(Icons.add_rounded, size: 14, color: colors.info),
               ),
             ],
             if (widget.onFilterExclude != null) ...[
@@ -517,11 +519,7 @@ class _AppJsonInspectorState extends State<AppJsonInspector> {
               ),
             ],
             const SizedBox(width: 4),
-            Icon(
-              Icons.copy_rounded,
-              size: 13,
-              color: colors.textSubtle,
-            ),
+            Icon(Icons.copy_rounded, size: 13, color: colors.textSubtle),
           ],
         ),
       ),

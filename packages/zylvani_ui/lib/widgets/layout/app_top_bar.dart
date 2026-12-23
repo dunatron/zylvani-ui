@@ -104,11 +104,7 @@ class _ActionRow extends StatelessWidget {
 }
 
 class _SearchTrigger extends StatelessWidget {
-  const _SearchTrigger({
-    super.key,
-    required this.hint,
-    required this.onTap,
-  });
+  const _SearchTrigger({super.key, required this.hint, required this.onTap});
 
   final String hint;
   final VoidCallback onTap;

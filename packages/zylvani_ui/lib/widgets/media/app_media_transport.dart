@@ -34,11 +34,7 @@ class AppMediaMarker {
 /// An inactivity interval rendered as a hatched region on [AppMediaTransport].
 @immutable
 class AppMediaGap {
-  const AppMediaGap({
-    required this.start,
-    required this.end,
-    this.label,
-  });
+  const AppMediaGap({required this.start, required this.end, this.label});
 
   final Duration start;
   final Duration end;
@@ -139,8 +135,9 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
   void _cycleSpeed() {
     if (widget.onSpeedChanged == null) return;
     final idx = AppMediaTransport.speedSteps.indexOf(widget.playbackSpeed);
-    final nextIdx =
-        idx < 0 ? 0 : (idx + 1) % AppMediaTransport.speedSteps.length;
+    final nextIdx = idx < 0
+        ? 0
+        : (idx + 1) % AppMediaTransport.speedSteps.length;
     widget.onSpeedChanged!(AppMediaTransport.speedSteps[nextIdx]);
   }
 
@@ -171,19 +168,9 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
           colors.successBg,
         );
       case AppMediaSyncStatus.cloudOnly:
-        return (
-          'Cloud only',
-          Icons.cloud_outlined,
-          colors.info,
-          colors.infoBg,
-        );
+        return ('Cloud only', Icons.cloud_outlined, colors.info, colors.infoBg);
       case AppMediaSyncStatus.syncing:
-        return (
-          'Syncing',
-          Icons.sync_rounded,
-          colors.warn,
-          colors.warnBg,
-        );
+        return ('Syncing', Icons.sync_rounded, colors.warn, colors.warnBg);
     }
   }
 
@@ -240,357 +227,366 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
                 child: _buildMarkerReadout(_hoveredMarker!, colors, type),
               ),
         child: Container(
-        key: _overlayAnchorKey,
-        padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
-          border: Border.all(
-            color: isDark ? Colors.transparent : colors.borderSubtle,
+          key: _overlayAnchorKey,
+          padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(ZylvaniPrimitiveRadius.card),
+            border: Border.all(
+              color: isDark ? Colors.transparent : colors.borderSubtle,
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (widget.title != null || widget.subtitle != null) ...[
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.title != null || widget.subtitle != null) ...[
+                Wrap(
+                  spacing: ZylvaniPrimitiveSpace.s3,
+                  runSpacing: ZylvaniPrimitiveSpace.s2,
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.title != null)
+                          Text(
+                            widget.title!,
+                            style: type.bodyStrong.copyWith(color: colors.text),
+                          ),
+                        if (widget.subtitle != null)
+                          Text(
+                            widget.subtitle!,
+                            style: type.caption.copyWith(
+                              color: colors.textMuted,
+                            ),
+                          ),
+                      ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: syncBg,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(syncIcon, size: 14, color: syncFg),
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              syncLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.labelSm.copyWith(color: syncFg),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: ZylvaniPrimitiveSpace.s3),
+              ],
+              // Waveform timeline scrubber + optional replay markers & gaps
+              Semantics(
+                label: 'Playback timeline',
+                value:
+                    '${_formatDuration(widget.position)} of ${_formatDuration(widget.duration)}',
+                slider: true,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final trackWidth = constraints.maxWidth;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          height: widget.markers.isNotEmpty ? 54 : 44,
+                          width: double.infinity,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                top: widget.markers.isNotEmpty ? 10 : 0,
+                                bottom: 0,
+                                child: MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  onHover: (e) {
+                                    if (trackWidth > 0) {
+                                      setState(
+                                        () => _hoverProgress =
+                                            (e.localPosition.dx / trackWidth)
+                                                .clamp(0.0, 1.0),
+                                      );
+                                    }
+                                  },
+                                  onExit: (_) =>
+                                      setState(() => _hoverProgress = null),
+                                  child: GestureDetector(
+                                    key: const ValueKey(
+                                      'media-waveform-scrubber',
+                                    ),
+                                    onTapDown: (d) => _seekToOffset(
+                                      d.localPosition,
+                                      trackWidth,
+                                    ),
+                                    onHorizontalDragUpdate: (d) =>
+                                        _seekToOffset(
+                                          d.localPosition,
+                                          trackWidth,
+                                        ),
+                                    child: RepaintBoundary(
+                                      child: CustomPaint(
+                                        painter: _WaveformPainter(
+                                          bars: bars,
+                                          progress: _progress,
+                                          hoverProgress: _hoverProgress,
+                                          gapRanges: gapRanges,
+                                          playedColor: colors.accent,
+                                          unplayedColor: colors.borderStrong,
+                                          hoverColor: colors.accentHover,
+                                          playheadColor: colors.text,
+                                          gapFillColor: colors.raised
+                                              .withValues(alpha: 0.7),
+                                          gapHatchColor: colors.borderStrong
+                                              .withValues(alpha: 0.65),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              for (var i = 0; i < widget.markers.length; i++)
+                                _buildMarkerTick(
+                                  index: i,
+                                  marker: widget.markers[i],
+                                  trackWidth: trackWidth,
+                                  colors: colors,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: ZylvaniPrimitiveSpace.s3),
+              // Transport controls + timecode + speed/skip-idle/volume
               Wrap(
                 spacing: ZylvaniPrimitiveSpace.s3,
                 runSpacing: ZylvaniPrimitiveSpace.s2,
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (widget.title != null)
-                        Text(
-                          widget.title!,
-                          style: type.bodyStrong.copyWith(color: colors.text),
-                        ),
-                      if (widget.subtitle != null)
-                        Text(
-                          widget.subtitle!,
-                          style: type.caption.copyWith(color: colors.textMuted),
-                        ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: syncBg,
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.pill,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(syncIcon, size: 14, color: syncFg),
-                        const SizedBox(width: 5),
-                        Flexible(
-                          child: Text(
-                            syncLabel,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: type.labelSm.copyWith(color: syncFg),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: ZylvaniPrimitiveSpace.s3),
-            ],
-            // Waveform timeline scrubber + optional replay markers & gaps
-            Semantics(
-              label: 'Playback timeline',
-              value:
-                  '${_formatDuration(widget.position)} of ${_formatDuration(widget.duration)}',
-              slider: true,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final trackWidth = constraints.maxWidth;
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SizedBox(
-                        height: widget.markers.isNotEmpty ? 54 : 44,
-                        width: double.infinity,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Positioned(
-                              left: 0,
-                              right: 0,
-                              top: widget.markers.isNotEmpty ? 10 : 0,
-                              bottom: 0,
-                              child: MouseRegion(
-                                cursor: SystemMouseCursors.click,
-                                onHover: (e) {
-                                  if (trackWidth > 0) {
-                                    setState(
-                                      () => _hoverProgress =
-                                          (e.localPosition.dx / trackWidth)
-                                              .clamp(0.0, 1.0),
+                      ZylvaniInteractiveSurface(
+                        semanticsIdentifier: 'media-skip-back',
+                        semanticLabel:
+                            'Skip back ${widget.skipInterval.inSeconds} seconds',
+                        onTap:
+                            widget.onSkipBackward ??
+                            (widget.onSeek != null
+                                ? () {
+                                    final next =
+                                        widget.position - widget.skipInterval;
+                                    widget.onSeek!(
+                                      next.isNegative ? Duration.zero : next,
                                     );
                                   }
-                                },
-                                onExit: (_) =>
-                                    setState(() => _hoverProgress = null),
-                                child: GestureDetector(
-                                  key: const ValueKey(
-                                    'media-waveform-scrubber',
-                                  ),
-                                  onTapDown: (d) =>
-                                      _seekToOffset(d.localPosition, trackWidth),
-                                  onHorizontalDragUpdate: (d) =>
-                                      _seekToOffset(d.localPosition, trackWidth),
-                                  child: RepaintBoundary(
-                                    child: CustomPaint(
-                                      painter: _WaveformPainter(
-                                        bars: bars,
-                                        progress: _progress,
-                                        hoverProgress: _hoverProgress,
-                                        gapRanges: gapRanges,
-                                        playedColor: colors.accent,
-                                        unplayedColor: colors.borderStrong,
-                                        hoverColor: colors.accentHover,
-                                        playheadColor: colors.text,
-                                        gapFillColor:
-                                            colors.raised.withValues(alpha: 0.7),
-                                        gapHatchColor: colors.borderStrong
-                                            .withValues(alpha: 0.65),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            for (var i = 0; i < widget.markers.length; i++)
-                              _buildMarkerTick(
-                                index: i,
-                                marker: widget.markers[i],
-                                trackWidth: trackWidth,
-                                colors: colors,
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: ZylvaniPrimitiveSpace.s3),
-            // Transport controls + timecode + speed/skip-idle/volume
-            Wrap(
-              spacing: ZylvaniPrimitiveSpace.s3,
-              runSpacing: ZylvaniPrimitiveSpace.s2,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    ZylvaniInteractiveSurface(
-                      semanticsIdentifier: 'media-skip-back',
-                      semanticLabel:
-                          'Skip back ${widget.skipInterval.inSeconds} seconds',
-                      onTap: widget.onSkipBackward ??
-                          (widget.onSeek != null
-                              ? () {
-                                  final next =
-                                      widget.position - widget.skipInterval;
-                                  widget.onSeek!(
-                                    next.isNegative ? Duration.zero : next,
-                                  );
-                                }
-                              : null),
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.pill,
-                      ),
-                      restingColor: colors.raised,
-                      hoverColor: colors.hoverOverlay,
-                      restingBorderColor: colors.borderSubtle,
-                      padding: const EdgeInsets.all(8),
-                      child: Icon(
-                        Icons.replay_10_rounded,
-                        size: 18,
-                        color: colors.text,
-                      ),
-                    ),
-                    ZylvaniInteractiveSurface(
-                      semanticsIdentifier: 'media-play-pause',
-                      semanticLabel: widget.isPlaying ? 'Pause' : 'Play',
-                      onTap: widget.onPlayPause,
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.pill,
-                      ),
-                      restingColor: colors.accent,
-                      hoverColor: colors.accentHover,
-                      padding: const EdgeInsets.all(10),
-                      child: Icon(
-                        widget.isPlaying
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        size: 20,
-                        color: colors.accentInk,
-                      ),
-                    ),
-                    ZylvaniInteractiveSurface(
-                      semanticsIdentifier: 'media-skip-forward',
-                      semanticLabel:
-                          'Skip forward ${widget.skipInterval.inSeconds} seconds',
-                      onTap: widget.onSkipForward ??
-                          (widget.onSeek != null
-                              ? () {
-                                  final next =
-                                      widget.position + widget.skipInterval;
-                                  widget.onSeek!(
-                                    next > widget.duration
-                                        ? widget.duration
-                                        : next,
-                                  );
-                                }
-                              : null),
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.pill,
-                      ),
-                      restingColor: colors.raised,
-                      hoverColor: colors.hoverOverlay,
-                      restingBorderColor: colors.borderSubtle,
-                      padding: const EdgeInsets.all(8),
-                      child: Icon(
-                        Icons.forward_10_rounded,
-                        size: 18,
-                        color: colors.text,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${_formatDuration(widget.position)} / ${_formatDuration(widget.duration)}',
-                      style: type.monoSm.copyWith(
-                        color: colors.textMuted,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
-                ),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (widget.onSkipInactiveChanged != null ||
-                        widget.inactiveGaps.isNotEmpty)
-                      ZylvaniInteractiveSurface(
-                        semanticsIdentifier: 'media-skip-inactive-pill',
-                        semanticLabel: 'Skip inactive periods',
-                        semanticToggled: widget.skipInactive,
-                        onTap: widget.onSkipInactiveChanged != null
-                            ? () => widget.onSkipInactiveChanged!(
-                                  !widget.skipInactive,
-                                )
-                            : null,
+                                : null),
                         borderRadius: BorderRadius.circular(
                           ZylvaniPrimitiveRadius.pill,
                         ),
-                        restingColor: widget.skipInactive
-                            ? colors.accent.withValues(alpha: 0.16)
-                            : colors.raised,
+                        restingColor: colors.raised,
                         hoverColor: colors.hoverOverlay,
-                        restingBorderColor: widget.skipInactive
-                            ? colors.accent
-                            : colors.borderSubtle,
+                        restingBorderColor: colors.borderSubtle,
+                        padding: const EdgeInsets.all(8),
+                        child: Icon(
+                          Icons.replay_10_rounded,
+                          size: 18,
+                          color: colors.text,
+                        ),
+                      ),
+                      ZylvaniInteractiveSurface(
+                        semanticsIdentifier: 'media-play-pause',
+                        semanticLabel: widget.isPlaying ? 'Pause' : 'Play',
+                        onTap: widget.onPlayPause,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
+                        restingColor: colors.accent,
+                        hoverColor: colors.accentHover,
+                        padding: const EdgeInsets.all(10),
+                        child: Icon(
+                          widget.isPlaying
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded,
+                          size: 20,
+                          color: colors.accentInk,
+                        ),
+                      ),
+                      ZylvaniInteractiveSurface(
+                        semanticsIdentifier: 'media-skip-forward',
+                        semanticLabel:
+                            'Skip forward ${widget.skipInterval.inSeconds} seconds',
+                        onTap:
+                            widget.onSkipForward ??
+                            (widget.onSeek != null
+                                ? () {
+                                    final next =
+                                        widget.position + widget.skipInterval;
+                                    widget.onSeek!(
+                                      next > widget.duration
+                                          ? widget.duration
+                                          : next,
+                                    );
+                                  }
+                                : null),
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
+                        restingColor: colors.raised,
+                        hoverColor: colors.hoverOverlay,
+                        restingBorderColor: colors.borderSubtle,
+                        padding: const EdgeInsets.all(8),
+                        child: Icon(
+                          Icons.forward_10_rounded,
+                          size: 18,
+                          color: colors.text,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${_formatDuration(widget.position)} / ${_formatDuration(widget.duration)}',
+                        style: type.monoSm.copyWith(
+                          color: colors.textMuted,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (widget.onSkipInactiveChanged != null ||
+                          widget.inactiveGaps.isNotEmpty)
+                        ZylvaniInteractiveSurface(
+                          semanticsIdentifier: 'media-skip-inactive-pill',
+                          semanticLabel: 'Skip inactive periods',
+                          semanticToggled: widget.skipInactive,
+                          onTap: widget.onSkipInactiveChanged != null
+                              ? () => widget.onSkipInactiveChanged!(
+                                  !widget.skipInactive,
+                                )
+                              : null,
+                          borderRadius: BorderRadius.circular(
+                            ZylvaniPrimitiveRadius.pill,
+                          ),
+                          restingColor: widget.skipInactive
+                              ? colors.accent.withValues(alpha: 0.16)
+                              : colors.raised,
+                          hoverColor: colors.hoverOverlay,
+                          restingBorderColor: widget.skipInactive
+                              ? colors.accent
+                              : colors.borderSubtle,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.fast_forward_rounded,
+                                size: 14,
+                                color: widget.skipInactive
+                                    ? colors.accent
+                                    : colors.textMuted,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  'Skip idle',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: type.captionStrong.copyWith(
+                                    color: widget.skipInactive
+                                        ? colors.accent
+                                        : colors.text,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ZylvaniInteractiveSurface(
+                        semanticsIdentifier: 'media-speed-pill',
+                        semanticLabel:
+                            'Playback speed ${_formatSpeed(widget.playbackSpeed)}',
+                        onTap: _cycleSpeed,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
+                        restingColor: colors.raised,
+                        hoverColor: colors.hoverOverlay,
+                        restingBorderColor: colors.borderSubtle,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 5,
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.fast_forward_rounded,
-                              size: 14,
-                              color: widget.skipInactive
-                                  ? colors.accent
-                                  : colors.textMuted,
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                              'Skip idle',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: type.captionStrong.copyWith(
-                                color: widget.skipInactive
-                                    ? colors.accent
-                                    : colors.text,
-                              ),
-                            ),
-                            ),
-                          ],
+                        child: Text(
+                          _formatSpeed(widget.playbackSpeed),
+                          style: type.monoSm.copyWith(
+                            color: colors.text,
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ),
-                    ZylvaniInteractiveSurface(
-                      semanticsIdentifier: 'media-speed-pill',
-                      semanticLabel:
-                          'Playback speed ${_formatSpeed(widget.playbackSpeed)}',
-                      onTap: _cycleSpeed,
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.pill,
-                      ),
-                      restingColor: colors.raised,
-                      hoverColor: colors.hoverOverlay,
-                      restingBorderColor: colors.borderSubtle,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      child: Text(
-                        _formatSpeed(widget.playbackSpeed),
-                        style: type.monoSm.copyWith(
-                          color: colors.text,
-                          fontWeight: FontWeight.w600,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                      ZylvaniInteractiveSurface(
+                        semanticsIdentifier: 'media-mute-btn',
+                        semanticLabel: widget.isMuted ? 'Unmute' : 'Mute',
+                        semanticToggled: widget.isMuted,
+                        onTap: widget.onMuteToggled,
+                        borderRadius: BorderRadius.circular(
+                          ZylvaniPrimitiveRadius.pill,
+                        ),
+                        restingColor: colors.raised,
+                        hoverColor: colors.hoverOverlay,
+                        restingBorderColor: colors.borderSubtle,
+                        padding: const EdgeInsets.all(7),
+                        child: Icon(
+                          widget.isMuted
+                              ? Icons.volume_off_rounded
+                              : Icons.volume_up_rounded,
+                          size: 17,
+                          color: widget.isMuted ? colors.warn : colors.text,
                         ),
                       ),
-                    ),
-                    ZylvaniInteractiveSurface(
-                      semanticsIdentifier: 'media-mute-btn',
-                      semanticLabel: widget.isMuted ? 'Unmute' : 'Mute',
-                      semanticToggled: widget.isMuted,
-                      onTap: widget.onMuteToggled,
-                      borderRadius: BorderRadius.circular(
-                        ZylvaniPrimitiveRadius.pill,
-                      ),
-                      restingColor: colors.raised,
-                      hoverColor: colors.hoverOverlay,
-                      restingBorderColor: colors.borderSubtle,
-                      padding: const EdgeInsets.all(7),
-                      child: Icon(
-                        widget.isMuted
-                            ? Icons.volume_off_rounded
-                            : Icons.volume_up_rounded,
-                        size: 17,
-                        color: widget.isMuted ? colors.warn : colors.text,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
-        ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -618,7 +614,9 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
     final frac = _fractionFor(marker.position);
     final (_, fg, _) = _markerMeta(marker.kind, colors);
     final isHovered = _hoveredMarker == marker;
-    final left = (frac * trackWidth - 6).clamp(0.0, math.max(0.0, trackWidth - 12)).toDouble();
+    final left = (frac * trackWidth - 6)
+        .clamp(0.0, math.max(0.0, trackWidth - 12))
+        .toDouble();
 
     return Positioned(
       left: left,
@@ -636,26 +634,26 @@ class _AppMediaTransportState extends State<AppMediaTransport> {
         child: KeyedSubtree(
           key: _markerKeys.putIfAbsent(index, GlobalKey.new),
           child: GestureDetector(
-          key: ValueKey('media-marker-$index'),
-          onTap: () {
-            setState(() => _hoveredMarker = marker);
-            widget.onMarkerSelected?.call(marker);
-            widget.onSeek?.call(marker.position);
-          },
-          child: Center(
-            child: Container(
-              width: isHovered ? 10 : 8,
-              height: isHovered ? 10 : 8,
-              decoration: BoxDecoration(
-                color: fg,
-                shape: BoxShape.circle,
-                border: Border.all(color: colors.surface, width: 1.5),
+            key: ValueKey('media-marker-$index'),
+            onTap: () {
+              setState(() => _hoveredMarker = marker);
+              widget.onMarkerSelected?.call(marker);
+              widget.onSeek?.call(marker.position);
+            },
+            child: Center(
+              child: Container(
+                width: isHovered ? 10 : 8,
+                height: isHovered ? 10 : 8,
+                decoration: BoxDecoration(
+                  color: fg,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: colors.surface, width: 1.5),
+                ),
               ),
             ),
           ),
         ),
       ),
-        ),
     );
   }
 
@@ -746,9 +744,7 @@ class _WaveformPainter extends CustomPainter {
       final right = endFrac * size.width;
       final rect = Rect.fromLTRB(left, 2, right, size.height - 2);
       canvas.save();
-      canvas.clipRRect(
-        RRect.fromRectAndRadius(rect, const Radius.circular(4)),
-      );
+      canvas.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(4)));
       canvas.drawRect(rect, Paint()..color = gapFillColor);
       final hatchPaint = Paint()
         ..color = gapHatchColor

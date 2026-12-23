@@ -70,11 +70,7 @@ class _CopyFieldState extends State<CopyField> {
       icon: AnimatedSwitcher(
         duration: context.tMotion.fast,
         child: _copied
-            ? Icon(
-                Icons.check,
-                key: const ValueKey(1),
-                color: c.successFg,
-              )
+            ? Icon(Icons.check, key: const ValueKey(1), color: c.successFg)
             : Icon(
                 Icons.copy_outlined,
                 key: const ValueKey(0),

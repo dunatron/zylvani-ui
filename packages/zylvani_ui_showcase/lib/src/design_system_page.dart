@@ -124,7 +124,10 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                           ),
                           child: Row(
                             children: [
-                              const ZylvaniMark(size: 20, semanticsIdentifier: 'showcase-brand-mark'),
+                              const ZylvaniMark(
+                                size: 20,
+                                semanticsIdentifier: 'showcase-brand-mark',
+                              ),
                               // On narrow screens (phones, 2x text) the brand
                               // label yields so the section tabs keep room and
                               // the bar never overflows.
@@ -153,10 +156,7 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                                   tabs: [
                                     for (final s
                                         in ZylvaniShowcaseSection.values)
-                                      AppTab(
-                                        label: s.label,
-                                        id: s.slug,
-                                      ),
+                                      AppTab(label: s.label, id: s.slug),
                                   ],
                                 ),
                               ),

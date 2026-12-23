@@ -338,7 +338,8 @@ class _OpsAnalyticsShowcaseCardState extends State<OpsAnalyticsShowcaseCard> {
           // 1. AppStatusStrip (90-day uptime + 24h cron)
           AppStatusStrip(
             title: 'edge-gateway · Global Uptime',
-            subtitle: '90-day rolling availability (use ArrowLeft/ArrowRight to scrub)',
+            subtitle:
+                '90-day rolling availability (use ArrowLeft/ArrowRight to scrub)',
             buckets: _uptimeBuckets,
             selectedBucketId: _selectedBucketId,
             startLabel: '90 days ago',
@@ -402,7 +403,8 @@ class _OpsAnalyticsShowcaseCardState extends State<OpsAnalyticsShowcaseCard> {
           // 5. Upgraded AppMediaTransport with replay markers & hatched gaps
           AppMediaTransport(
             title: 'Session Replay · checkout-api #8492',
-            subtitle: 'Click markers to jump · hatched intervals mark idle time',
+            subtitle:
+                'Click markers to jump · hatched intervals mark idle time',
             duration: const Duration(minutes: 3),
             position: _replayPosition,
             isPlaying: _replayPlaying,
@@ -412,8 +414,9 @@ class _OpsAnalyticsShowcaseCardState extends State<OpsAnalyticsShowcaseCard> {
             inactiveGaps: _replayGaps,
             skipInactive: _skipInactive,
             onSkipInactiveChanged: (v) => setState(() => _skipInactive = v),
-            onMarkerSelected: (m) =>
-                setState(() => _lastMarkerNote = '${m.label} (${m.detail ?? ''})'),
+            onMarkerSelected: (m) => setState(
+              () => _lastMarkerNote = '${m.label} (${m.detail ?? ''})',
+            ),
             onPlayPause: () => setState(() => _replayPlaying = !_replayPlaying),
             onSeek: (pos) => setState(() => _replayPosition = pos),
             onSpeedChanged: (s) => setState(() => _replaySpeed = s),
@@ -441,8 +444,9 @@ class _OpsAnalyticsShowcaseCardState extends State<OpsAnalyticsShowcaseCard> {
               ),
               ZylvaniInteractiveSurface(
                 semanticsIdentifier: 'showcase-toggle-dashboard-edit',
-                semanticLabel:
-                    _isEditingGrid ? 'Done editing layout' : 'Edit layout',
+                semanticLabel: _isEditingGrid
+                    ? 'Done editing layout'
+                    : 'Edit layout',
                 semanticToggled: _isEditingGrid,
                 onTap: () => setState(() => _isEditingGrid = !_isEditingGrid),
                 borderRadius: BorderRadius.circular(
@@ -452,8 +456,9 @@ class _OpsAnalyticsShowcaseCardState extends State<OpsAnalyticsShowcaseCard> {
                     ? colors.accent.withValues(alpha: 0.16)
                     : colors.raised,
                 hoverColor: colors.hoverOverlay,
-                restingBorderColor:
-                    _isEditingGrid ? colors.accent : colors.borderSubtle,
+                restingBorderColor: _isEditingGrid
+                    ? colors.accent
+                    : colors.borderSubtle,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 6,
@@ -469,13 +474,13 @@ class _OpsAnalyticsShowcaseCardState extends State<OpsAnalyticsShowcaseCard> {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                      _isEditingGrid ? 'Done Editing' : 'Edit Layout',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.captionStrong.copyWith(
-                        color: _isEditingGrid ? colors.accent : colors.text,
+                        _isEditingGrid ? 'Done Editing' : 'Edit Layout',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.captionStrong.copyWith(
+                          color: _isEditingGrid ? colors.accent : colors.text,
+                        ),
                       ),
-                    ),
                     ),
                   ],
                 ),
@@ -590,10 +595,10 @@ class _DemoTile {
   final int span;
 
   _DemoTile copyWith({int? span}) => _DemoTile(
-        id: id,
-        title: title,
-        metric: metric,
-        delta: delta,
-        span: span ?? this.span,
-      );
+    id: id,
+    title: title,
+    metric: metric,
+    delta: delta,
+    span: span ?? this.span,
+  );
 }

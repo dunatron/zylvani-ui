@@ -136,10 +136,7 @@ class _AiPanelHeader extends StatelessWidget {
                 ),
               ),
             ),
-            if (badge != null) ...[
-              const SizedBox(width: 4),
-              badge!,
-            ],
+            if (badge != null) ...[const SizedBox(width: 4), badge!],
             const Spacer(),
             ...actions,
             if (onCopy != null)
@@ -211,9 +208,7 @@ class _AiMarkBadge extends StatelessWidget {
       child: SizedBox(
         width: 22,
         height: 22,
-        child: Center(
-          child: AiMark(size: 13, color: colors.fgOnAccent),
-        ),
+        child: Center(child: AiMark(size: 13, color: colors.fgOnAccent)),
       ),
     );
   }

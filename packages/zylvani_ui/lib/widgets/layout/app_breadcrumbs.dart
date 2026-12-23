@@ -8,11 +8,7 @@ import '../layout/zylvani_layout.dart';
 import 'crumb_label.dart';
 
 /// What sits in front of a crumb label.
-enum AppBreadcrumbMark {
-  none,
-  logo,
-  project,
-}
+enum AppBreadcrumbMark { none, logo, project }
 
 /// Single crumb in [AppBreadcrumbs].
 class AppBreadcrumbItem {
@@ -53,10 +49,7 @@ class AppBreadcrumbItem {
 /// is a link. The last crumb without a tap is the current page.
 @Deprecated('Use AppBreadcrumb instead; will be removed in v1.0.0.')
 class AppBreadcrumbs extends StatefulWidget {
-  const AppBreadcrumbs({
-    super.key,
-    required this.items,
-  });
+  const AppBreadcrumbs({super.key, required this.items});
 
   final List<AppBreadcrumbItem> items;
 
@@ -196,10 +189,7 @@ List<double> breadcrumbWidths(List<double> natural, double available) {
 }
 
 class _BreadcrumbSegment extends StatefulWidget {
-  const _BreadcrumbSegment({
-    required this.item,
-    required this.isCurrent,
-  });
+  const _BreadcrumbSegment({required this.item, required this.isCurrent});
 
   static TextStyle labelStyle(
     ZylvaniTypography type,
@@ -278,9 +268,7 @@ class _BreadcrumbSegmentState extends State<_BreadcrumbSegment> {
       );
     }
     final mark = switch (item.mark) {
-      AppBreadcrumbMark.logo => ZylvaniMark(
-        size: 16
-      ),
+      AppBreadcrumbMark.logo => ZylvaniMark(size: 16),
       AppBreadcrumbMark.project => ProjectMark(label: item.label),
       AppBreadcrumbMark.none => null,
     };
@@ -294,10 +282,7 @@ class _BreadcrumbSegmentState extends State<_BreadcrumbSegment> {
     final child = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (mark != null) ...[
-          mark,
-          const SizedBox(width: 8),
-        ],
+        if (mark != null) ...[mark, const SizedBox(width: 8)],
         Flexible(child: label),
       ],
     );

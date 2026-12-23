@@ -41,10 +41,7 @@ class PermissionDeniedState extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
             ],
-            if (action != null) ...[
-              VGap.lg(),
-              action!,
-            ],
+            if (action != null) ...[VGap.lg(), action!],
           ],
         ),
       ),

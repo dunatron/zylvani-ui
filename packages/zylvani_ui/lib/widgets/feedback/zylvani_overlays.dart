@@ -28,9 +28,7 @@ Future<void> showZylvaniPicker({
         useSafeArea: true,
         showDragHandle: true,
         isScrollControlled: true,
-        constraints: const BoxConstraints(
-          maxWidth: ZylvaniMeasure.dialogMd,
-        ),
+        constraints: const BoxConstraints(maxWidth: ZylvaniMeasure.dialogMd),
         backgroundColor: context.zylvaniColors.bgRaised,
         builder: (sheetContext) {
           return _PickerSheet(title: title, items: items);

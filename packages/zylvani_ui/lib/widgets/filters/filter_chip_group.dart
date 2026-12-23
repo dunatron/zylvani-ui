@@ -73,9 +73,7 @@ class FilterChipGroup<T> extends StatelessWidget {
                   child: Text(
                     option.label,
                     style: typography.labelSm.copyWith(
-                      color: !option.enabled
-                          ? colors.fgDisabled
-                          : colors.fg,
+                      color: !option.enabled ? colors.fgDisabled : colors.fg,
                     ),
                   ),
                 ),

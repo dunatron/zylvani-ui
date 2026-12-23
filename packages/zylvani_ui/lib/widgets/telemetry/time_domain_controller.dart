@@ -54,7 +54,9 @@ class ZylvaniTimeDomainController extends ChangeNotifier {
 
   /// Sets or clears the active brush selection range.
   void setBrushSelection(DateTimeRange? range) {
-    final next = range == null ? null : _clampRange(_normalize(range), _visibleDomain);
+    final next = range == null
+        ? null
+        : _clampRange(_normalize(range), _visibleDomain);
     if (_brushSelection == next) return;
     _brushSelection = next;
     notifyListeners();
@@ -91,7 +93,8 @@ class ZylvaniTimeDomainController extends ChangeNotifier {
 
   /// Maps [time] to a `0.0..1.0` fraction within [visibleDomain].
   double fractionForTime(DateTime time) {
-    final span = _visibleDomain.end.microsecondsSinceEpoch -
+    final span =
+        _visibleDomain.end.microsecondsSinceEpoch -
         _visibleDomain.start.microsecondsSinceEpoch;
     if (span <= 0) return 0.0;
     return ((time.microsecondsSinceEpoch -

@@ -95,15 +95,9 @@ class FormFieldFrame extends StatelessWidget {
 
     Widget control = labelOnControl
         ? child
-        : Semantics(
-            label: label,
-            child: child,
-          );
+        : Semantics(label: label, child: child);
     if (disabled) {
-      control = Opacity(
-        opacity: 0.56,
-        child: IgnorePointer(child: control),
-      );
+      control = Opacity(opacity: 0.56, child: IgnorePointer(child: control));
     }
 
     return Column(
@@ -129,11 +123,7 @@ class FormFieldFrame extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                AppIcons.errorOutline,
-                size: 14,
-                color: colors.dangerFg,
-              ),
+              Icon(AppIcons.errorOutline, size: 14, color: colors.dangerFg),
               const SizedBox(width: ZylvaniSpace.xxs),
               Expanded(
                 child: Text(

@@ -6,19 +6,16 @@ import 'package:flutter/widgets.dart';
 ///
 /// Returns an unregister handle (idempotent). The Flutter shell installs
 /// [ZylvaniOverlayBack.register] as [ZylvaniOverlayLifecycle.registrar].
-typedef ZylvaniOverlayBackRegistrar = VoidCallback Function(
-  VoidCallback dismiss, {
-  String? debugLabel,
-});
+typedef ZylvaniOverlayBackRegistrar =
+    VoidCallback Function(VoidCallback dismiss, {String? debugLabel});
 
 /// Host callback that claims a disposable browser history entry for an overlay.
 ///
 /// Returns a release handle (idempotent). Browser Back then consumes that
 /// entry first (OVERLAY_OWNS_BACK push-on-open) instead of leaving the page
 /// while a root modal is still mounted. Live smoke f6e640d9: Filters.
-typedef ZylvaniOverlayHistoryClaim = VoidCallback Function({
-  String? debugLabel,
-});
+typedef ZylvaniOverlayHistoryClaim =
+    VoidCallback Function({String? debugLabel});
 
 /// Optional bridge so dialogs/pickers in this package can own Back/Esc
 /// without depending on the app package.

@@ -102,46 +102,52 @@ ZylvaniFlameNode _sampleFlame() => const ZylvaniFlameNode(
 
 void main() {
   group('v0.15.0 Distributed Tracing & Deep Telemetry', () {
-    test('flattenZylvaniSpans handles 1,500 spans quickly and honors collapse/filters', () {
-      final spans = <ZylvaniSpanNode>[
-        const ZylvaniSpanNode(
-          id: 's0',
-          service: 'edge-gateway',
-          operation: 'root',
-          startOffset: Duration.zero,
-          duration: Duration(milliseconds: 1500),
-          isCriticalPath: true,
-        ),
-      ];
-      for (var i = 1; i < 1500; i++) {
-        spans.add(
-          ZylvaniSpanNode(
-            id: 's$i',
-            parentId: i < 50 ? 's0' : 's${i % 49 + 1}',
-            service: 'worker-${i % 5}',
-            operation: 'op_$i',
-            startOffset: Duration(milliseconds: i % 1000),
-            duration: Duration(milliseconds: 10 + (i % 40)),
-            isError: i % 100 == 0,
-            isCriticalPath: i % 75 == 0,
+    test(
+      'flattenZylvaniSpans handles 1,500 spans quickly and honors collapse/filters',
+      () {
+        final spans = <ZylvaniSpanNode>[
+          const ZylvaniSpanNode(
+            id: 's0',
+            service: 'edge-gateway',
+            operation: 'root',
+            startOffset: Duration.zero,
+            duration: Duration(milliseconds: 1500),
+            isCriticalPath: true,
           ),
+        ];
+        for (var i = 1; i < 1500; i++) {
+          spans.add(
+            ZylvaniSpanNode(
+              id: 's$i',
+              parentId: i < 50 ? 's0' : 's${i % 49 + 1}',
+              service: 'worker-${i % 5}',
+              operation: 'op_$i',
+              startOffset: Duration(milliseconds: i % 1000),
+              duration: Duration(milliseconds: 10 + (i % 40)),
+              isError: i % 100 == 0,
+              isCriticalPath: i % 75 == 0,
+            ),
+          );
+        }
+
+        final sw = Stopwatch()..start();
+        final allRows = flattenZylvaniSpans(spans);
+        sw.stop();
+
+        expect(allRows.length, 1500);
+        expect(sw.elapsedMilliseconds, lessThan(400));
+
+        final collapsed = flattenZylvaniSpans(
+          spans,
+          collapsedIds: const {'s0'},
         );
-      }
+        expect(collapsed.length, 1);
 
-      final sw = Stopwatch()..start();
-      final allRows = flattenZylvaniSpans(spans);
-      sw.stop();
-
-      expect(allRows.length, 1500);
-      expect(sw.elapsedMilliseconds, lessThan(400));
-
-      final collapsed = flattenZylvaniSpans(spans, collapsedIds: const {'s0'});
-      expect(collapsed.length, 1);
-
-      final errorsOnly = flattenZylvaniSpans(spans, errorsOnly: true);
-      expect(errorsOnly.every((r) => r.node.isError), isTrue);
-      expect(errorsOnly.length, 14);
-    });
+        final errorsOnly = flattenZylvaniSpans(spans, errorsOnly: true);
+        expect(errorsOnly.every((r) => r.node.isError), isTrue);
+        expect(errorsOnly.length, 14);
+      },
+    );
 
     testWidgets(
       'AppSpanWaterfall renders 1,500 spans, supports filter pills, selection, and keyboard navigation',
@@ -217,7 +223,11 @@ void main() {
               children: [
                 AppTraceMinimap(spans: spans, controller: controller),
                 const SizedBox(height: 8),
-                AppSpanWaterfall(spans: spans, controller: controller, height: 180),
+                AppSpanWaterfall(
+                  spans: spans,
+                  controller: controller,
+                  height: 180,
+                ),
               ],
             ),
           ),
@@ -289,9 +299,21 @@ void main() {
                   timeLabels: const ['10:00', '10:05', '10:10', '10:15'],
                   valueLabels: const ['50ms', '100ms', '250ms', '500ms'],
                   buckets: const [
-                    ZylvaniHeatmapBucket(timeIndex: 0, valueIndex: 1, count: 40),
-                    ZylvaniHeatmapBucket(timeIndex: 1, valueIndex: 2, count: 80),
-                    ZylvaniHeatmapBucket(timeIndex: 2, valueIndex: 3, count: 65),
+                    ZylvaniHeatmapBucket(
+                      timeIndex: 0,
+                      valueIndex: 1,
+                      count: 40,
+                    ),
+                    ZylvaniHeatmapBucket(
+                      timeIndex: 1,
+                      valueIndex: 2,
+                      count: 80,
+                    ),
+                    ZylvaniHeatmapBucket(
+                      timeIndex: 2,
+                      valueIndex: 3,
+                      count: 65,
+                    ),
                   ],
                   percentiles: const [
                     ZylvaniHeatmapPercentileSeries(
@@ -436,10 +458,7 @@ void main() {
 
         // Verify syntax highlighter produces multiple colored spans.
         final context = tester.element(find.byType(AppCodeEditor));
-        final span = ctrl.buildTextSpan(
-          context: context,
-          withComposing: false,
-        );
+        final span = ctrl.buildTextSpan(context: context, withComposing: false);
         expect(span.children, isNotNull);
         expect(span.children!.length, greaterThan(4));
 
@@ -478,8 +497,16 @@ void main() {
                     timeLabels: ['10:00', '10:05'],
                     valueLabels: ['50ms', '200ms'],
                     buckets: [
-                      ZylvaniHeatmapBucket(timeIndex: 0, valueIndex: 0, count: 10),
-                      ZylvaniHeatmapBucket(timeIndex: 1, valueIndex: 1, count: 25),
+                      ZylvaniHeatmapBucket(
+                        timeIndex: 0,
+                        valueIndex: 0,
+                        count: 10,
+                      ),
+                      ZylvaniHeatmapBucket(
+                        timeIndex: 1,
+                        valueIndex: 1,
+                        count: 25,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -506,10 +533,7 @@ void main() {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const AppCodeEditor(
-                    title: 'Query',
-                    initialText: 'SELECT 1;',
-                  ),
+                  const AppCodeEditor(title: 'Query', initialText: 'SELECT 1;'),
                 ],
               ),
               brightness: brightness,

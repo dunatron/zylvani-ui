@@ -107,11 +107,7 @@ class ShellPhoneTopBar extends StatelessWidget {
               onPressed: onSearchTap,
               forcedStates: target == 'search' ? forcedStates : null,
               semanticsIdentifier: searchId,
-              child: Icon(
-                AppIcons.search,
-                size: 20,
-                color: colors.fgMuted,
-              ),
+              child: Icon(AppIcons.search, size: 20, color: colors.fgMuted),
             ),
           if (onAskTap != null)
             _IconHit(
@@ -161,7 +157,7 @@ class _LeadControl extends StatelessWidget {
     final mark = ZylvaniMark(
       key: const ValueKey('shell-phone-top-bar-mark'),
       size: ShellPhoneTopBar.markSize,
-      strokeColor: colors.fg
+      strokeColor: colors.fg,
     );
     if (home == null) {
       return Semantics(

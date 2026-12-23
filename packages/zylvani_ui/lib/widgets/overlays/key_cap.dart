@@ -37,9 +37,7 @@ class KeyCap extends StatelessWidget {
   const KeyCap.enter({Key? key})
     : this(
         key: key,
-        parts: const [
-          KeyCapPart.icon(AppIcons.keyboardReturn, label: 'Enter'),
-        ],
+        parts: const [KeyCapPart.icon(AppIcons.keyboardReturn, label: 'Enter')],
       );
 
   /// Command on Apple platforms, the word `Ctrl` elsewhere.
@@ -48,9 +46,7 @@ class KeyCap extends StatelessWidget {
   const KeyCap.arrowUp({Key? key})
     : this(
         key: key,
-        parts: const [
-          KeyCapPart.icon(AppIcons.arrowUpward, label: 'Up arrow'),
-        ],
+        parts: const [KeyCapPart.icon(AppIcons.arrowUpward, label: 'Up arrow')],
       );
 
   const KeyCap.arrowDown({Key? key})

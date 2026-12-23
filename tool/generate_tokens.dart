@@ -13,7 +13,9 @@ const _cssOutPath = 'packages/web/zylvani-tokens.css';
 
 final _aliasPattern = RegExp(r'^\{([a-zA-Z0-9_.-]+)\}$');
 final _hexPattern = RegExp(r'^#([0-9A-Fa-f]{6})$');
-final _rgbaPattern = RegExp(r'^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9.]+)\s*\)$');
+final _rgbaPattern = RegExp(
+  r'^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9.]+)\s*\)$',
+);
 final _pxPattern = RegExp(r'^([0-9]+(?:\.[0-9]+)?)px$');
 final _msPattern = RegExp(r'^([0-9]+)ms$');
 
@@ -117,7 +119,9 @@ void main(List<String> args) {
     drifted |= _checkFile(_dartOutPath, dartContent);
     drifted |= _checkFile(_cssOutPath, cssContent);
     if (drifted) {
-      stderr.writeln('ERROR: Generated tokens are out of date. Run: dart run tool/generate_tokens.dart');
+      stderr.writeln(
+        'ERROR: Generated tokens are out of date. Run: dart run tool/generate_tokens.dart',
+      );
       exit(1);
     }
     stdout.writeln(
@@ -151,7 +155,11 @@ bool _checkFile(String path, String expected) {
   return false;
 }
 
-void _flatten(Map<String, dynamic> node, String prefix, Map<String, Map<String, dynamic>> out) {
+void _flatten(
+  Map<String, dynamic> node,
+  String prefix,
+  Map<String, Map<String, dynamic>> out,
+) {
   for (final entry in node.entries) {
     if (entry.key.startsWith(r'$')) continue;
     final path = prefix.isEmpty ? entry.key : '$prefix.${entry.key}';
@@ -166,7 +174,11 @@ void _flatten(Map<String, dynamic> node, String prefix, Map<String, Map<String, 
   }
 }
 
-dynamic _resolve(String key, Map<String, Map<String, dynamic>> flat, Set<String> visiting) {
+dynamic _resolve(
+  String key,
+  Map<String, Map<String, dynamic>> flat,
+  Set<String> visiting,
+) {
   if (!flat.containsKey(key)) {
     stderr.writeln('ERROR: Broken token alias reference: {$key}');
     exit(1);
@@ -252,7 +264,8 @@ int _ms(String dur) {
   return int.parse(m.group(1)!);
 }
 
-String _fmtDouble(double v) => v == v.roundToDouble() ? v.toStringAsFixed(1) : v.toString();
+String _fmtDouble(double v) =>
+    v == v.roundToDouble() ? v.toStringAsFixed(1) : v.toString();
 
 String _emitDart(Map<String, dynamic> r, Set<String> semanticRoles) {
   final b = StringBuffer()
@@ -262,14 +275,15 @@ String _emitDart(Map<String, dynamic> r, Set<String> semanticRoles) {
     ..writeln()
     ..writeln("import 'package:flutter/widgets.dart';")
     ..writeln()
-    ..writeln('/// Tier 1 primitive color tokens (internal reference; widgets use semantic roles).')
+    ..writeln(
+      '/// Tier 1 primitive color tokens (internal reference; widgets use semantic roles).',
+    )
     ..writeln('abstract final class ZylvaniPrimitiveColors {');
 
   final colorKeys = r.keys.where((k) => k.startsWith('primitive.')).where((k) {
     final v = r[k];
     return v is String && _hexPattern.hasMatch(v);
-  }).toList()
-    ..sort();
+  }).toList()..sort();
 
   for (final k in colorKeys) {
     final parts = k.split('.');
@@ -296,44 +310,79 @@ String _emitDart(Map<String, dynamic> r, Set<String> semanticRoles) {
     ('s16', 'primitive.space.16'),
     ('s24', 'primitive.space.24'),
   ]) {
-    b.writeln('  static const double ${entry.$1} = ${_fmtDouble(_px(r[entry.$2] as String))};');
+    b.writeln(
+      '  static const double ${entry.$1} = ${_fmtDouble(_px(r[entry.$2] as String))};',
+    );
   }
   b
     ..writeln('}')
     ..writeln()
     ..writeln('/// Tier 1 primitive corner radius scale (px).')
     ..writeln('abstract final class ZylvaniPrimitiveRadius {');
-  for (final name in ['none', 'xs', 'sm', 'md', 'lg', 'xl', 'card', 'panel', 'xxl', 'pill']) {
-    b.writeln('  static const double $name = ${_fmtDouble(_px(r['primitive.radius.$name'] as String))};');
+  for (final name in [
+    'none',
+    'xs',
+    'sm',
+    'md',
+    'lg',
+    'xl',
+    'card',
+    'panel',
+    'xxl',
+    'pill',
+  ]) {
+    b.writeln(
+      '  static const double $name = ${_fmtDouble(_px(r['primitive.radius.$name'] as String))};',
+    );
   }
   b
     ..writeln('}')
     ..writeln()
     ..writeln('/// Tier 1 primitive motion durations and easing curves.')
     ..writeln('abstract final class ZylvaniPrimitiveMotion {')
-    ..writeln('  static const Duration instant = Duration(milliseconds: ${_ms(r['primitive.duration.instant'] as String)});')
-    ..writeln('  static const Duration fast = Duration(milliseconds: ${_ms(r['primitive.duration.fast'] as String)});')
-    ..writeln('  static const Duration normal = Duration(milliseconds: ${_ms(r['primitive.duration.normal'] as String)});')
-    ..writeln('  static const Duration slow = Duration(milliseconds: ${_ms(r['primitive.duration.slow'] as String)});');
+    ..writeln(
+      '  static const Duration instant = Duration(milliseconds: ${_ms(r['primitive.duration.instant'] as String)});',
+    )
+    ..writeln(
+      '  static const Duration fast = Duration(milliseconds: ${_ms(r['primitive.duration.fast'] as String)});',
+    )
+    ..writeln(
+      '  static const Duration normal = Duration(milliseconds: ${_ms(r['primitive.duration.normal'] as String)});',
+    )
+    ..writeln(
+      '  static const Duration slow = Duration(milliseconds: ${_ms(r['primitive.duration.slow'] as String)});',
+    );
 
   final stdEase = (r['primitive.easing.standard'] as List).cast<num>();
   final empEase = (r['primitive.easing.emphasized'] as List).cast<num>();
   b
-    ..writeln('  static const Cubic standardCurve = Cubic(${stdEase[0]}, ${stdEase[1]}, ${stdEase[2]}, ${stdEase[3]});')
-    ..writeln('  static const Cubic emphasizedCurve = Cubic(${empEase[0]}, ${empEase[1]}, ${empEase[2]}, ${empEase[3]});')
+    ..writeln(
+      '  static const Cubic standardCurve = Cubic(${stdEase[0]}, ${stdEase[1]}, ${stdEase[2]}, ${stdEase[3]});',
+    )
+    ..writeln(
+      '  static const Cubic emphasizedCurve = Cubic(${empEase[0]}, ${empEase[1]}, ${empEase[2]}, ${empEase[3]});',
+    )
     ..writeln('}')
     ..writeln()
     ..writeln('/// Tier 1 primitive typography families and base sizes.')
     ..writeln('abstract final class ZylvaniPrimitiveTypography {')
-    ..writeln("  static const String sansFamily = '${r['primitive.fontFamily.sans']}';")
-    ..writeln("  static const String monoFamily = '${r['primitive.fontFamily.mono']}';");
+    ..writeln(
+      "  static const String sansFamily = '${r['primitive.fontFamily.sans']}';",
+    )
+    ..writeln(
+      "  static const String monoFamily = '${r['primitive.fontFamily.mono']}';",
+    );
   for (final name in ['xs', 'sm', 'md', 'base', 'lg', 'xl', 'xxl', 'display']) {
-    b.writeln('  static const double $name = ${_fmtDouble(_px(r['primitive.fontSize.$name'] as String))};');
+    b.writeln(
+      '  static const double $name = ${_fmtDouble(_px(r['primitive.fontSize.$name'] as String))};',
+    );
   }
   b
     ..writeln('}')
     ..writeln()
-    ..writeln('/// Tier 2 semantic color tokens for one brightness mode (Mono Dark or Mono Light).')
+    ..writeln(
+      '/// Tier 2 semantic color tokens for one brightness mode (Mono Dark or Mono Light).',
+    )
     ..writeln('@immutable')
     ..writeln('class ZylvaniSemanticColors {')
     ..writeln('  const ZylvaniSemanticColors({');
@@ -348,10 +397,17 @@ String _emitDart(Map<String, dynamic> r, Set<String> semanticRoles) {
   }
   b.writeln();
 
-  for (final (constName, mode) in [('monoDark', 'dark'), ('monoLight', 'light')]) {
-    b.writeln('  static const ZylvaniSemanticColors $constName = ZylvaniSemanticColors(');
+  for (final (constName, mode) in [
+    ('monoDark', 'dark'),
+    ('monoLight', 'light'),
+  ]) {
+    b.writeln(
+      '  static const ZylvaniSemanticColors $constName = ZylvaniSemanticColors(',
+    );
     for (final role in sortedRoles) {
-      b.writeln('    $role: ${_dartColor(r['semantic.$mode.$role'] as String)},');
+      b.writeln(
+        '    $role: ${_dartColor(r['semantic.$mode.$role'] as String)},',
+      );
     }
     b.writeln('  );\n');
   }
@@ -366,7 +422,9 @@ String _emitDart(Map<String, dynamic> r, Set<String> semanticRoles) {
   }
   b.writeln('  );\n');
 
-  b.writeln('  static ZylvaniSemanticColors lerp(ZylvaniSemanticColors a, ZylvaniSemanticColors b, double t) => ZylvaniSemanticColors(');
+  b.writeln(
+    '  static ZylvaniSemanticColors lerp(ZylvaniSemanticColors a, ZylvaniSemanticColors b, double t) => ZylvaniSemanticColors(',
+  );
   for (final role in sortedRoles) {
     b.writeln('    $role: Color.lerp(a.$role, b.$role, t) ?? b.$role,');
   }
@@ -385,7 +443,9 @@ String _emitDart(Map<String, dynamic> r, Set<String> semanticRoles) {
   b
     ..writeln()
     ..writeln('  @override')
-    ..writeln('  int get hashCode => Object.hashAll([${sortedRoles.join(', ')}]);')
+    ..writeln(
+      '  int get hashCode => Object.hashAll([${sortedRoles.join(', ')}]);',
+    )
     ..writeln('}')
     ..writeln()
     ..writeln('/// Tier 2 semantic layout dimensions.')
@@ -400,20 +460,25 @@ String _emitDart(Map<String, dynamic> r, Set<String> semanticRoles) {
     'maxWidth',
     'proseWidth',
   ]) {
-    b.writeln('  static const double $name = ${_fmtDouble(_px(r['semantic.layout.$name'] as String))};');
+    b.writeln(
+      '  static const double $name = ${_fmtDouble(_px(r['semantic.layout.$name'] as String))};',
+    );
   }
   b
     ..writeln('}')
     ..writeln()
     ..writeln('/// Tier 3 component default token values.')
     ..writeln('abstract final class ZylvaniComponentTokens {');
-  final compKeys = r.keys.where((k) => k.startsWith('component.')).toList()..sort();
+  final compKeys = r.keys.where((k) => k.startsWith('component.')).toList()
+    ..sort();
   for (final k in compKeys) {
     final parts = k.split('.');
     final comp = parts[1];
     final prop = parts[2];
     final camel = '$comp${prop[0].toUpperCase()}${prop.substring(1)}';
-    b.writeln('  static const double $camel = ${_fmtDouble(_px(r[k] as String))};');
+    b.writeln(
+      '  static const double $camel = ${_fmtDouble(_px(r[k] as String))};',
+    );
   }
   b.writeln('}');
 

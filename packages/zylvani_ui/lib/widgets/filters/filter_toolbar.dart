@@ -12,10 +12,7 @@ import '../buttons/app_button_variant.dart';
 
 /// Which chips sit on the [FilterToolbar] row vs the Filters overflow.
 class FilterToolbarPack {
-  const FilterToolbarPack({
-    required this.visibleStart,
-    required this.total,
-  });
+  const FilterToolbarPack({required this.visibleStart, required this.total});
 
   /// First index still on the row. Chips before this are in overflow.
   final int visibleStart;
@@ -166,9 +163,7 @@ class FilterToolbar extends StatelessWidget {
               for (var i = 0; i < indices.length; i++) ...[
                 if (i > 0) SizedBox(width: gap),
                 ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: itemWidths[indices[i]],
-                  ),
+                  constraints: BoxConstraints(maxWidth: itemWidths[indices[i]]),
                   child: children[indices[i]],
                 ),
               ],
@@ -185,10 +180,7 @@ class FilterToolbar extends StatelessWidget {
                   for (final i in overflow)
                     _OverflowSection(
                       label: sectionLabels?[i],
-                      child: SizedBox(
-                        width: itemWidths[i],
-                        child: children[i],
-                      ),
+                      child: SizedBox(width: itemWidths[i], child: children[i]),
                     ),
                 ],
               );
@@ -394,11 +386,7 @@ class _FadeEdge extends StatelessWidget {
     return ShaderMask(
       shaderCallback: (rect) {
         return LinearGradient(
-          colors: [
-            mask,
-            mask,
-            mask.withValues(alpha: 0),
-          ],
+          colors: [mask, mask, mask.withValues(alpha: 0)],
           stops: const [0, 0.85, 1],
         ).createShader(rect);
       },

@@ -101,9 +101,9 @@ class DashboardGrid extends StatelessWidget {
               onReorder: onReorder,
               onResize: onResize != null
                   ? () => onResize!(
-                        children[i].id ?? 'tile-$i',
-                        _nextSpan(children[i].span),
-                      )
+                      children[i].id ?? 'tile-$i',
+                      _nextSpan(children[i].span),
+                    )
                   : null,
               onRemove: onRemove != null
                   ? () => onRemove!(children[i].id ?? 'tile-$i')
@@ -114,10 +114,7 @@ class DashboardGrid extends StatelessWidget {
         else
           children[i],
       if (isEditing && onAddWidget != null)
-        DashboardSpan(
-          span: 4,
-          child: _AddWidgetSlot(onTap: onAddWidget!),
-        ),
+        DashboardSpan(span: 4, child: _AddWidgetSlot(onTap: onAddWidget!)),
     ];
 
     return LayoutBuilder(
@@ -142,10 +139,7 @@ class DashboardGrid extends StatelessWidget {
                 children: [
                   for (var j = 0; j < rows[i].length; j++) ...[
                     if (j > 0) SizedBox(width: resolvedGap),
-                    Expanded(
-                      flex: rows[i][j].flex,
-                      child: rows[i][j].child,
-                    ),
+                    Expanded(flex: rows[i][j].flex, child: rows[i][j].child),
                   ],
                 ],
               ),
@@ -218,9 +212,7 @@ class _EditableDashboardTileState extends State<_EditableDashboardTile> {
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(ZylvaniPrimitiveRadius.card),
               ),
-              border: Border(
-                bottom: BorderSide(color: colors.borderSubtle),
-              ),
+              border: Border(bottom: BorderSide(color: colors.borderSubtle)),
             ),
             child: Wrap(
               spacing: ZylvaniPrimitiveSpace.s2,
@@ -288,9 +280,9 @@ class _EditableDashboardTileState extends State<_EditableDashboardTile> {
                         semanticLabel: 'Move tile earlier',
                         onTap: widget.index > 0
                             ? () => widget.onReorder!(
-                                  widget.index,
-                                  widget.index - 1,
-                                )
+                                widget.index,
+                                widget.index - 1,
+                              )
                             : null,
                         borderRadius: BorderRadius.circular(
                           ZylvaniPrimitiveRadius.xs,
@@ -314,9 +306,9 @@ class _EditableDashboardTileState extends State<_EditableDashboardTile> {
                         semanticLabel: 'Move tile later',
                         onTap: widget.index < widget.totalCount - 1
                             ? () => widget.onReorder!(
-                                  widget.index,
-                                  widget.index + 1,
-                                )
+                                widget.index,
+                                widget.index + 1,
+                              )
                             : null,
                         borderRadius: BorderRadius.circular(
                           ZylvaniPrimitiveRadius.xs,

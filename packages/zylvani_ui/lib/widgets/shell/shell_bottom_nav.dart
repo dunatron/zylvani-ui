@@ -203,10 +203,7 @@ class _BottomItem extends StatelessWidget {
 
     final reason = item.disabledReason;
     if (disabled && reason != null && reason.isNotEmpty) {
-      child = AppTooltip(
-        message: reason,
-        child: child,
-      );
+      child = AppTooltip(message: reason, child: child);
     }
 
     return Semantics(

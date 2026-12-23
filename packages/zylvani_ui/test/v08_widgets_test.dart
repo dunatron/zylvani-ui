@@ -8,9 +8,7 @@ Widget _wrap(Widget child, {bool dark = true}) {
   final t = dark ? ZylvaniThemeData.monoDark() : ZylvaniThemeData.monoLight();
   return MaterialApp(
     theme: t.toMaterialTheme(),
-    home: Scaffold(
-      body: Center(child: child),
-    ),
+    home: Scaffold(body: Center(child: child)),
   );
 }
 
@@ -33,62 +31,63 @@ void main() {
     expect(find.text('K'), findsOneWidget);
   });
 
-  testWidgets('AppCommandPalette filters, navigates with keyboard, and selects', (
-    tester,
-  ) async {
-    AppCommandItem? picked;
-    var dismissed = false;
+  testWidgets(
+    'AppCommandPalette filters, navigates with keyboard, and selects',
+    (tester) async {
+      AppCommandItem? picked;
+      var dismissed = false;
 
-    final items = [
-      AppCommandItem(
-        id: 'create',
-        label: 'Create Workspace',
-        group: 'Workspace',
-        shortcutKeys: const ['⌘', 'N'],
-      ),
-      AppCommandItem(
-        id: 'deploy',
-        label: 'Deploy Build',
-        subtitle: 'Publish release',
-        group: 'Actions',
-      ),
-    ];
-
-    await tester.pumpWidget(
-      _wrap(
-        AppCommandPalette(
-          items: items,
-          onSelected: (item) => picked = item,
-          onDismiss: () => dismissed = true,
+      final items = [
+        AppCommandItem(
+          id: 'create',
+          label: 'Create Workspace',
+          group: 'Workspace',
+          shortcutKeys: const ['⌘', 'N'],
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+        AppCommandItem(
+          id: 'deploy',
+          label: 'Deploy Build',
+          subtitle: 'Publish release',
+          group: 'Actions',
+        ),
+      ];
 
-    expect(find.text('Create Workspace'), findsOneWidget);
-    expect(find.text('Deploy Build'), findsOneWidget);
+      await tester.pumpWidget(
+        _wrap(
+          AppCommandPalette(
+            items: items,
+            onSelected: (item) => picked = item,
+            onDismiss: () => dismissed = true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // Filter down to empty state
-    await tester.enterText(find.byType(TextField), 'zzzz-no-match');
-    await tester.pumpAndSettle();
-    expect(find.text('No matching commands'), findsOneWidget);
+      expect(find.text('Create Workspace'), findsOneWidget);
+      expect(find.text('Deploy Build'), findsOneWidget);
 
-    // Clear and filter to Deploy
-    await tester.enterText(find.byType(TextField), 'deploy');
-    await tester.pumpAndSettle();
-    expect(find.text('Deploy Build'), findsOneWidget);
-    expect(find.text('Create Workspace'), findsNothing);
+      // Filter down to empty state
+      await tester.enterText(find.byType(TextField), 'zzzz-no-match');
+      await tester.pumpAndSettle();
+      expect(find.text('No matching commands'), findsOneWidget);
 
-    // Press Enter to select
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    expect(picked?.id, 'deploy');
+      // Clear and filter to Deploy
+      await tester.enterText(find.byType(TextField), 'deploy');
+      await tester.pumpAndSettle();
+      expect(find.text('Deploy Build'), findsOneWidget);
+      expect(find.text('Create Workspace'), findsNothing);
 
-    // Press Escape to dismiss
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    expect(dismissed, isTrue);
-  });
+      // Press Enter to select
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(picked?.id, 'deploy');
+
+      // Press Escape to dismiss
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(dismissed, isTrue);
+    },
+  );
 
   testWidgets('AppPopoverMenu opens, invokes item, and closes', (tester) async {
     var tapped = false;
@@ -102,15 +101,10 @@ void main() {
               onSelected: () => tapped = true,
             ),
             const AppMenuDivider(),
-            const AppMenuItem(
-              label: 'Delete',
-              destructive: true,
-            ),
+            const AppMenuItem(label: 'Delete', destructive: true),
           ],
-          builder: (context, toggle, isOpen) => AppButton(
-            label: 'Actions',
-            onPressed: toggle,
-          ),
+          builder: (context, toggle, isOpen) =>
+              AppButton(label: 'Actions', onPressed: toggle),
         ),
       ),
     );
@@ -204,8 +198,8 @@ void main() {
   ) async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      return null;
-    });
+          return null;
+        });
     addTearDown(() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, null);
@@ -252,8 +246,8 @@ void main() {
   ) async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      return null;
-    });
+          return null;
+        });
     addTearDown(() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, null);

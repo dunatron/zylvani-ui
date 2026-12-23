@@ -5,19 +5,11 @@ abstract final class ZylvaniElevationTokens {
   static const List<BoxShadow> none = [];
 
   static const List<BoxShadow> menu = [
-    BoxShadow(
-      color: Color(0x40000000),
-      blurRadius: 12,
-      offset: Offset(0, 4),
-    ),
+    BoxShadow(color: Color(0x40000000), blurRadius: 12, offset: Offset(0, 4)),
   ];
 
   static const List<BoxShadow> menuLight = [
-    BoxShadow(
-      color: Color(0x1A000000),
-      blurRadius: 12,
-      offset: Offset(0, 4),
-    ),
+    BoxShadow(color: Color(0x1A000000), blurRadius: 12, offset: Offset(0, 4)),
   ];
 
   static List<BoxShadow> forBrightness(Brightness brightness) =>
@@ -29,7 +21,8 @@ abstract final class ZylvaniElevationTokens {
       : const Color(0x4D0A0A0A);
 
   /// Inner-edge glide clip fade (`shadow/clip`) — never a fade to canvas.
-  static Color clipShadow(Brightness brightness) => brightness == Brightness.dark
+  static Color clipShadow(Brightness brightness) =>
+      brightness == Brightness.dark
       ? const Color(0xE6000000)
       : const Color(0x240A0A0A);
 }

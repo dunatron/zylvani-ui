@@ -75,9 +75,7 @@ class MetricStat extends StatelessWidget {
     final phone = context.zylvaniLayout.preferPhoneLayout;
     final pad = spacing.s3;
     final valueStyle = (phone ? typography.metricSm : typography.metric)
-        .copyWith(
-          fontFeatures: const [FontFeature.tabularFigures()],
-        );
+        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
     final derived = polarity != null && current != null;
     final hasPriorWindow = previous != null && previous != 0;
@@ -139,10 +137,7 @@ class MetricStat extends StatelessWidget {
             deltaColor: deltaColor,
             deltaLabel: deltaLabel,
           ),
-          if (footnote != null) ...[
-            SizedBox(height: spacing.s1),
-            footnote!,
-          ],
+          if (footnote != null) ...[SizedBox(height: spacing.s1), footnote!],
         ],
       ),
     );

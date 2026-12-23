@@ -16,57 +16,56 @@ void main() {
     ('Mono Light', ZylvaniThemeData.monoLight()),
   ]) {
     group('Core widgets ($modeName)', () {
-      testWidgets('AppButton, TagChip, AppBadge, AppTextField, CollapsibleCard', (
-        tester,
-      ) async {
-        var tapped = false;
-        ThemeMode selectedMode = ThemeMode.dark;
+      testWidgets(
+        'AppButton, TagChip, AppBadge, AppTextField, CollapsibleCard',
+        (tester) async {
+          var tapped = false;
+          ThemeMode selectedMode = ThemeMode.dark;
 
-        await tester.pumpWidget(
-          _harness(
-            theme,
-            SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppButton(
-                      label: 'Deploy',
-                      onPressed: () => tapped = true,
-                    ),
-                    const SizedBox(height: 12),
-                    const TagChip(labelKey: 'env', value: 'production'),
-                    const SizedBox(height: 12),
-                    const AppBadge(label: 'Active'),
-                    const SizedBox(height: 12),
-                    const AppTextField(
-                      hint: 'Workspace name',
-                    ),
-                    const SizedBox(height: 12),
-                    AppearanceModeControl(
-                      value: selectedMode,
-                      onChanged: (m) => selectedMode = m,
-                    ),
-                    const SizedBox(height: 12),
-                    const CollapsibleCard(
-                      title: 'Details',
-                      child: Text('Card content'),
-                    ),
-                  ],
+          await tester.pumpWidget(
+            _harness(
+              theme,
+              SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppButton(
+                        label: 'Deploy',
+                        onPressed: () => tapped = true,
+                      ),
+                      const SizedBox(height: 12),
+                      const TagChip(labelKey: 'env', value: 'production'),
+                      const SizedBox(height: 12),
+                      const AppBadge(label: 'Active'),
+                      const SizedBox(height: 12),
+                      const AppTextField(hint: 'Workspace name'),
+                      const SizedBox(height: 12),
+                      AppearanceModeControl(
+                        value: selectedMode,
+                        onChanged: (m) => selectedMode = m,
+                      ),
+                      const SizedBox(height: 12),
+                      const CollapsibleCard(
+                        title: 'Details',
+                        child: Text('Card content'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        );
+          );
 
-        await tester.tap(find.text('Deploy'));
-        await tester.pump();
-        expect(tapped, isTrue);
-        expect(find.text('production'), findsOneWidget);
-        expect(find.text('Active'), findsOneWidget);
-        expect(find.text('Details'), findsOneWidget);
-      });
+          await tester.tap(find.text('Deploy'));
+          await tester.pump();
+          expect(tapped, isTrue);
+          expect(find.text('production'), findsOneWidget);
+          expect(find.text('Active'), findsOneWidget);
+          expect(find.text('Details'), findsOneWidget);
+        },
+      );
 
       testWidgets('AppEmptyState and AppErrorState render cleanly', (
         tester,

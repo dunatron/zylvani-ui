@@ -38,10 +38,7 @@ class DenseListTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (leading != null) ...[
-                leading!,
-                SizedBox(width: spacing.s3),
-              ],
+              if (leading != null) ...[leading!, SizedBox(width: spacing.s3)],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

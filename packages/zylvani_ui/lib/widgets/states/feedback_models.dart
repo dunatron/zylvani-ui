@@ -3,10 +3,7 @@ import 'package:flutter/foundation.dart';
 /// One action chip / button on a page state or org banner.
 @immutable
 class PageStateAction {
-  const PageStateAction({
-    required this.id,
-    required this.label,
-  });
+  const PageStateAction({required this.id, required this.label});
 
   final String id;
   final String label;

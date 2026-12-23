@@ -141,7 +141,8 @@ class _AppLogViewerState extends State<AppLogViewer> {
   }
 
   int get _droppedCount {
-    final trimmed = (widget.maxEntries != null &&
+    final trimmed =
+        (widget.maxEntries != null &&
             widget.maxEntries! > 0 &&
             widget.entries.length > widget.maxEntries!)
         ? widget.entries.length - widget.maxEntries!
@@ -159,13 +160,15 @@ class _AppLogViewerState extends State<AppLogViewer> {
 
   List<AppLogEntry> get _filteredEntries {
     final q = _query.trim().toLowerCase();
-    return _bufferedEntries.where((entry) {
-      if (!_enabledLevels.contains(entry.level)) return false;
-      if (q.isEmpty) return true;
-      return entry.message.toLowerCase().contains(q) ||
-          (entry.source?.toLowerCase().contains(q) ?? false) ||
-          entry.level.name.contains(q);
-    }).toList(growable: false);
+    return _bufferedEntries
+        .where((entry) {
+          if (!_enabledLevels.contains(entry.level)) return false;
+          if (q.isEmpty) return true;
+          return entry.message.toLowerCase().contains(q) ||
+              (entry.source?.toLowerCase().contains(q) ?? false) ||
+              entry.level.name.contains(q);
+        })
+        .toList(growable: false);
   }
 
   void _toggleLevel(AppLogLevel level) {
@@ -188,7 +191,9 @@ class _AppLogViewerState extends State<AppLogViewer> {
     final visible = _filteredEntries;
     final text = visible
         .map((e) {
-          final ts = _showTimestamps ? '[${_formatTimestamp(e.timestamp)}] ' : '';
+          final ts = _showTimestamps
+              ? '[${_formatTimestamp(e.timestamp)}] '
+              : '';
           final src = e.source != null ? '[${e.source}] ' : '';
           return '$ts${e.level.name.toUpperCase()} $src${e.message}';
         })
@@ -294,7 +299,9 @@ class _AppLogViewerState extends State<AppLogViewer> {
                             ),
                             child: Text(
                               '${filtered.length}/${widget.entries.length}',
-                              style: monoStyle.copyWith(color: colors.textMuted),
+                              style: monoStyle.copyWith(
+                                color: colors.textMuted,
+                              ),
                             ),
                           ),
                         ],
@@ -309,8 +316,9 @@ class _AppLogViewerState extends State<AppLogViewer> {
                             icon: Icons.schedule_rounded,
                             active: _showTimestamps,
                             semanticsIdentifier: 'log-toggle-timestamps',
-                            onTap: () =>
-                                setState(() => _showTimestamps = !_showTimestamps),
+                            onTap: () => setState(
+                              () => _showTimestamps = !_showTimestamps,
+                            ),
                           ),
                           _ToolbarToggle(
                             label: 'Follow',
@@ -393,7 +401,9 @@ class _AppLogViewerState extends State<AppLogViewer> {
                           decoration: InputDecoration(
                             isDense: true,
                             hintText: 'Filter logs...',
-                            hintStyle: type.body.copyWith(color: colors.textSubtle),
+                            hintStyle: type.body.copyWith(
+                              color: colors.textSubtle,
+                            ),
                             prefixIcon: Icon(
                               Icons.search_rounded,
                               size: 16,
@@ -413,13 +423,17 @@ class _AppLogViewerState extends State<AppLogViewer> {
                               borderRadius: BorderRadius.circular(
                                 ZylvaniPrimitiveRadius.pill,
                               ),
-                              borderSide: BorderSide(color: colors.borderSubtle),
+                              borderSide: BorderSide(
+                                color: colors.borderSubtle,
+                              ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(
                                 ZylvaniPrimitiveRadius.pill,
                               ),
-                              borderSide: BorderSide(color: colors.borderSubtle),
+                              borderSide: BorderSide(
+                                color: colors.borderSubtle,
+                              ),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(
@@ -443,7 +457,9 @@ class _AppLogViewerState extends State<AppLogViewer> {
                 ),
                 decoration: BoxDecoration(
                   color: colors.raised,
-                  border: Border(bottom: BorderSide(color: colors.borderSubtle)),
+                  border: Border(
+                    bottom: BorderSide(color: colors.borderSubtle),
+                  ),
                 ),
                 child: Wrap(
                   spacing: ZylvaniPrimitiveSpace.s2,
@@ -510,7 +526,9 @@ class _AppLogViewerState extends State<AppLogViewer> {
                 child: filtered.isEmpty
                     ? Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(ZylvaniPrimitiveSpace.s4),
+                          padding: const EdgeInsets.all(
+                            ZylvaniPrimitiveSpace.s4,
+                          ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -540,7 +558,10 @@ class _AppLogViewerState extends State<AppLogViewer> {
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
                           final entry = filtered[index];
-                          final (fg, bg, tag) = _levelStyle(entry.level, colors);
+                          final (fg, bg, tag) = _levelStyle(
+                            entry.level,
+                            colors,
+                          );
                           return Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: ZylvaniPrimitiveSpace.s3,
@@ -552,13 +573,13 @@ class _AppLogViewerState extends State<AppLogViewer> {
                                 if (_showTimestamps) ...[
                                   Flexible(
                                     child: Text(
-                                    _formatTimestamp(entry.timestamp),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: monoStyle.copyWith(
-                                      color: colors.textSubtle,
+                                      _formatTimestamp(entry.timestamp),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: monoStyle.copyWith(
+                                        color: colors.textSubtle,
+                                      ),
                                     ),
-                                  ),
                                   ),
                                   const SizedBox(width: 8),
                                 ],
@@ -585,13 +606,13 @@ class _AppLogViewerState extends State<AppLogViewer> {
                                 if (entry.source != null) ...[
                                   Flexible(
                                     child: Text(
-                                    '[${entry.source}]',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: monoStyle.copyWith(
-                                      color: colors.accent,
+                                      '[${entry.source}]',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: monoStyle.copyWith(
+                                        color: colors.accent,
+                                      ),
                                     ),
-                                  ),
                                   ),
                                   const SizedBox(width: 8),
                                 ],

@@ -79,11 +79,7 @@ class AppOverflowMenu extends StatelessWidget {
                       items[i].group != null &&
                       items[i].group != items[i - 1].group)
                     const Divider(),
-                  _MenuRow(
-                    item: items[i],
-                    colors: colors,
-                    spacing: spacing,
-                  ),
+                  _MenuRow(item: items[i], colors: colors, spacing: spacing),
                 ],
               ],
             ),

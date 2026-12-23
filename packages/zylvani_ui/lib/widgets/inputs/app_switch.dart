@@ -46,10 +46,7 @@ class AppSwitch extends StatelessWidget {
     final hovered = forced.contains(WidgetState.hovered) && !disabled;
     final showFocus = forced.contains(WidgetState.focused);
 
-    Widget toggle = Switch(
-      value: on,
-      onChanged: disabled ? null : onChanged,
-    );
+    Widget toggle = Switch(value: on, onChanged: disabled ? null : onChanged);
     if (hovered) {
       toggle = DecoratedBox(
         decoration: BoxDecoration(

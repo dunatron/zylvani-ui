@@ -33,7 +33,8 @@ class FormSection extends StatelessWidget {
     final colors = context.zylvaniColors;
     final typography = context.zylvaniTypography;
     final phone =
-        MediaQuery.sizeOf(context).width < ZylvaniBreakpoints.navigationPhoneMax;
+        MediaQuery.sizeOf(context).width <
+        ZylvaniBreakpoints.navigationPhoneMax;
 
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,9 +66,7 @@ class FormSection extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: ZylvaniSpace.lg),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: colors.borderSubtle),
-        ),
+        border: Border(bottom: BorderSide(color: colors.borderSubtle)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

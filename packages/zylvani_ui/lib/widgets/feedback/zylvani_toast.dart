@@ -35,47 +35,50 @@ class ZylvaniToast extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       child: Material(
-      color: colors.bgInverse,
-      borderRadius: context.zylvaniRadii.smAll,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                message,
-                style: context.zylvaniTypography.body.copyWith(
-                  color: colors.fgInverse,
-                ),
-              ),
-            ),
-            if (actionLabel != null) ...[
-              const SizedBox(width: 12),
-              ZylvaniInteractiveSurface(
-                semanticsIdentifier: semanticsIdentifier != null
-                    ? '$semanticsIdentifier-action'
-                    : 'zylvani-toast-action',
-                semanticLabel: actionLabel,
-                onTap: onAction,
-                borderRadius: context.zylvaniRadii.smAll,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                restingColor: Colors.transparent,
-                hoverColor: colors.fgInverse.withValues(alpha: 0.12),
-                restingBorderColor: Colors.transparent,
-                hoverBorderColor: Colors.transparent,
+        color: colors.bgInverse,
+        borderRadius: context.zylvaniRadii.smAll,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
                 child: Text(
-                  actionLabel!,
-                  style: context.zylvaniTypography.label.copyWith(
+                  message,
+                  style: context.zylvaniTypography.body.copyWith(
                     color: colors.fgInverse,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
+              if (actionLabel != null) ...[
+                const SizedBox(width: 12),
+                ZylvaniInteractiveSurface(
+                  semanticsIdentifier: semanticsIdentifier != null
+                      ? '$semanticsIdentifier-action'
+                      : 'zylvani-toast-action',
+                  semanticLabel: actionLabel,
+                  onTap: onAction,
+                  borderRadius: context.zylvaniRadii.smAll,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  restingColor: Colors.transparent,
+                  hoverColor: colors.fgInverse.withValues(alpha: 0.12),
+                  restingBorderColor: Colors.transparent,
+                  hoverBorderColor: Colors.transparent,
+                  child: Text(
+                    actionLabel!,
+                    style: context.zylvaniTypography.label.copyWith(
+                      color: colors.fgInverse,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
       ),
     );
   }

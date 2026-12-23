@@ -287,10 +287,7 @@ class _FormTextFieldState extends State<FormTextField> {
     );
 
     if (disabled && widget.disabledTooltip != null) {
-      framed = Tooltip(
-        message: widget.disabledTooltip!,
-        child: framed,
-      );
+      framed = Tooltip(message: widget.disabledTooltip!, child: framed);
     }
 
     return framed;
@@ -344,10 +341,7 @@ class _FormTextFieldState extends State<FormTextField> {
     }
 
     if (parts.isEmpty) return null;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: parts,
-    );
+    return Row(mainAxisSize: MainAxisSize.min, children: parts);
   }
 }
 
