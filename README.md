@@ -26,7 +26,8 @@ GitHub Actions runs on pull requests and pushes to `main`:
 
 - Token generation check, brand/color hygiene, and token-generator analysis
 - `flutter analyze --fatal-infos` and `flutter test` for `packages/zylvani_ui` and `packages/zylvani_ui_showcase`
-- `npm run typecheck` and `npm test` (Vitest + Testing Library) for `packages/react`
+- `npm run typecheck`, `npm run build`, `npm pack --dry-run`, and `npm test` (Vitest + Testing Library) for `packages/react`
+- `npm pack --dry-run` for `packages/web` (`@zylvani/tokens`)
 
 ## Quick Start
 
@@ -49,9 +50,11 @@ flutter pub get
 flutter analyze
 flutter test
 
-# React typecheck
+# React typecheck, build, and package contents
 cd ../react
 npm install --no-fund --no-audit --package-lock=false
 npm run typecheck
+npm run build   # ESM + .d.ts + styles.css into dist/
 npm test
+npm pack --dry-run
 ```

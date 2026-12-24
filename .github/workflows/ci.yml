@@ -95,5 +95,37 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Build distributable package
+        run: npm run build
+
+      - name: Check package contents
+        run: |
+          npm pack --dry-run --json --ignore-scripts > /tmp/react-pack.json
+          python3 -c "import json; [print(f['path']) for f in json.load(open('/tmp/react-pack.json'))[0]['files']]" | tee /tmp/react-pack.txt
+          if grep -E '\.tsx?$' /tmp/react-pack.txt | grep -v '\.d\.ts$'; then
+            echo "React package must ship built dist output, not raw TypeScript sources." >&2
+            exit 1
+          fi
+          test -f dist/index.js && test -f dist/index.d.ts && test -f dist/styles.css
+
       - name: Test
         run: npm test
+
+  tokens-package:
+    name: Tokens npm package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: packages/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Check package contents
+        run: npm pack --dry-run

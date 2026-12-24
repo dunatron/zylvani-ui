@@ -2,6 +2,22 @@
 
 All notable changes to Zylvani UI are documented here.
 
+## 0.20.0
+
+Wave 3 copy and link widgets, React modal focus trapping, and npm-ready React and token packages.
+
+### Added
+- `AppExternalLink` for outbound links with hover, focus, and external affordances.
+- `AppIdChip` for identifiers with one-click copy.
+- Showcase demos for the Wave 3 copy and link widgets.
+- `@zylvani/react` build (`npm run build`, tsup) emitting ESM JavaScript, source maps, and `.d.ts` declarations into `dist/`, with `dist/styles.css` for the component stylesheet. `npm pack` builds first via `prepack`.
+
+### Changed
+- React `ModalDialog` traps keyboard focus while open, moves focus into the dialog on open, and returns focus to the previously focused element on close.
+- `@zylvani/react` package entry points now resolve to the built `dist/` output instead of raw TypeScript source.
+- `@zylvani/react` and `@zylvani/tokens` are marked publishable (`publishConfig.access: public`, Apache-2.0) ahead of npm publishing. `@zylvani/tokens` keeps its independent `0.1.0` version, and `zylvani_ui_showcase` keeps `0.9.0`.
+- Removed unused legacy Flutter token files.
+
 ## 0.19.0
 
 Service maps, schedule graphs, audio waveforms, month calendars, and virtualized infinite lists.
