@@ -46,5 +46,10 @@
   "sideEffects": [
     "**/*.css"
   ],
-  "module": "./dist/index.js"
+  "module": "./dist/index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dunatron/zylvani-ui.git",
+    "directory": "packages/react"
+  }
 }
