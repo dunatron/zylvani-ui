@@ -100,8 +100,9 @@ jobs:
 
       - name: Check package contents
         run: |
-          npm pack --dry-run 2>&1 | tee /tmp/react-pack.txt
-          if grep -E '\.tsx?$' /tmp/react-pack.txt | grep -v '\.d\.ts'; then
+          npm pack --dry-run --json --ignore-scripts > /tmp/react-pack.json
+          python3 -c "import json; [print(f['path']) for f in json.load(open('/tmp/react-pack.json'))[0]['files']]" | tee /tmp/react-pack.txt
+          if grep -E '\.tsx?$' /tmp/react-pack.txt | grep -v '\.d\.ts$'; then
             echo "React package must ship built dist output, not raw TypeScript sources." >&2
             exit 1
           fi
