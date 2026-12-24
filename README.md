@@ -11,6 +11,15 @@ Zylvani's shared design system: canonical 3-tier W3C DTCG tokens, first-class Fl
 - `packages/web/` — `@zylvani/tokens` generated CSS custom properties (`zylvani-tokens.css`) for Next.js / React apps.
 - `packages/react/` — `@zylvani/react` primitives that consume the generated CSS custom properties.
 
+## Product presets and button shape
+
+`ZylvaniProductPresets` gives each product a curated `ZylvaniThemeConfig`. Button shape is an intentional per-product choice controlled by `radiusScale`:
+
+- `ZylvaniRadiusScale.sharp` — slightly rounded 8px button corners, for technical control-plane surfaces such as Zylvani Build.
+- `ZylvaniRadiusScale.standard` / `ZylvaniRadiusScale.rounded` — full-pill 999px buttons, for Zylvani Desk, Vault, Media and marketing surfaces.
+
+Different products showing different button shapes is expected and should not be "unified" without a product decision.
+
 ## CI
 
 GitHub Actions runs on pull requests and pushes to `main`:

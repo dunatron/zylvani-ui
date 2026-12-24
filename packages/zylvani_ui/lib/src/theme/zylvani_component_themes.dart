@@ -11,6 +11,16 @@ double _densityScale(ZylvaniDensity density) => switch (density) {
   ZylvaniDensity.comfortable => 1.12,
 };
 
+/// Resolved button styling for a [ZylvaniThemeConfig].
+///
+/// The button shape is an intentional per-product preset choice driven by
+/// [ZylvaniThemeConfig.radiusScale]: [ZylvaniRadiusScale.sharp] produces
+/// slightly rounded 8px corners (ZylvaniPrimitiveRadius.sm) for technical
+/// control-plane surfaces such as Zylvani Build, while every other scale keeps
+/// the token default full-pill shape (999px,
+/// ZylvaniComponentTokens.buttonRadius) used by Zylvani Desk and the
+/// marketing surfaces. Differing button shapes across products are therefore
+/// expected, not a bug.
 @immutable
 class ZylvaniButtonTheme {
   const ZylvaniButtonTheme({
