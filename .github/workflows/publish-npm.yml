@@ -1,0 +1,123 @@
+# Publishes @zylvani/tokens and @zylvani/react to npm through npm trusted
+# publishing (OIDC, no long-lived tokens). npm adds provenance automatically.
+#
+# Triggers:
+#   tokens-v<version>  publishes packages/web   (@zylvani/tokens)
+#   react-v<version>   publishes packages/react (@zylvani/react)
+# Each npm package must list this workflow file as its trusted publisher.
+name: Publish npm packages
+
+on:
+  push:
+    tags:
+      - 'tokens-v[0-9]+.[0-9]+.[0-9]+'
+      - 'react-v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  tokens:
+    name: Publish @zylvani/tokens
+    if: startsWith(github.ref_name, 'tokens-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write # Required for npm trusted publishing
+      contents: read
+    defaults:
+      run:
+        working-directory: packages/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: https://registry.npmjs.org
+
+      - name: Ensure npm supports trusted publishing
+        run: |
+          npm install -g npm@latest
+          npm --version
+          node -e "const [a,b,c]=require('child_process').execSync('npm --version').toString().trim().split('.').map(Number); if (a<11 || (a===11 && (b<5 || (b===5 && c<1)))) { console.error('npm >= 11.5.1 required'); process.exit(1); }"
+
+      - name: Check tag matches package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          tag_version="${TAG#tokens-v}"
+          pkg_version="$(node -p "require('./package.json').version")"
+          echo "tag=${TAG} tag_version=${tag_version} package_version=${pkg_version}"
+          if [ "${tag_version}" != "${pkg_version}" ]; then
+            echo "Tag version ${tag_version} does not match package version ${pkg_version}." >&2
+            exit 1
+          fi
+
+      - name: Check package contents
+        run: npm pack --dry-run
+
+      - name: Publish
+        run: npm publish --access public
+
+  react:
+    name: Publish @zylvani/react
+    if: startsWith(github.ref_name, 'react-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write # Required for npm trusted publishing
+      contents: read
+    defaults:
+      run:
+        working-directory: packages/react
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: https://registry.npmjs.org
+
+      - name: Ensure npm supports trusted publishing
+        run: |
+          npm install -g npm@latest
+          npm --version
+          node -e "const [a,b,c]=require('child_process').execSync('npm --version').toString().trim().split('.').map(Number); if (a<11 || (a===11 && (b<5 || (b===5 && c<1)))) { console.error('npm >= 11.5.1 required'); process.exit(1); }"
+
+      - name: Check tag matches package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          tag_version="${TAG#react-v}"
+          pkg_version="$(node -p "require('./package.json').version")"
+          echo "tag=${TAG} tag_version=${tag_version} package_version=${pkg_version}"
+          if [ "${tag_version}" != "${pkg_version}" ]; then
+            echo "Tag version ${tag_version} does not match package version ${pkg_version}." >&2
+            exit 1
+          fi
+
+      - name: Install toolchain
+        run: npm install --no-fund --no-audit --package-lock=false
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build distributable package
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+      - name: Check package contents
+        run: npm pack --dry-run
+
+      - name: Publish
+        run: npm publish --access public

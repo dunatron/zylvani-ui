@@ -8,7 +8,12 @@ DART_BIN="${DART_BIN:-dart}"
 "$DART_BIN" run tool/generate_tokens.dart --check
 
 if command -v rg >/dev/null 2>&1; then
-  if rg -i "talaria|newtalaria|heath|dunlop|dunatron|hermes|sandal|v-cube|grok|spacex|xai" --glob "!tool/check_tokens.sh" .; then
+  # The repository URL github.com/dunatron/zylvani-ui is approved in package
+  # metadata (pub.dev repository/issue_tracker, npm repository). Only that exact
+  # URL is ignored; every other occurrence is still reported.
+  if rg -n -i "talaria|newtalaria|heath|dunlop|dunatron|hermes|sandal|v-cube|grok|spacex|xai" --glob "!tool/check_tokens.sh" . \
+    | sed -E 's#github\.com/dunatron/zylvani-ui#github.com/APPROVED-REPO#I' \
+    | rg -i "talaria|newtalaria|heath|dunlop|dunatron|hermes|sandal|v-cube|grok|spacex|xai"; then
     echo "ERROR: Brand-hygiene violation found!" >&2
     exit 1
   fi

@@ -73,6 +73,10 @@ jobs:
       - name: Test
         run: flutter test
 
+      - name: Validate pub.dev package
+        if: matrix.package == 'packages/zylvani_ui'
+        run: dart pub publish --dry-run
+
   react:
     name: React typecheck and tests
     runs-on: ubuntu-latest
