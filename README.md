@@ -26,7 +26,8 @@ GitHub Actions runs on pull requests and pushes to `main`:
 
 - Token generation check, brand/color hygiene, and token-generator analysis
 - `flutter analyze --fatal-infos` and `flutter test` for `packages/zylvani_ui` and `packages/zylvani_ui_showcase`
-- `npm run typecheck` and `npm test` (Vitest + Testing Library) for `packages/react`
+- `npm run typecheck`, `npm run build`, `npm pack --dry-run`, and `npm test` (Vitest + Testing Library) for `packages/react`
+- `npm pack --dry-run` for `packages/web` (`@zylvani/tokens`)
 
 ## Quick Start
 
