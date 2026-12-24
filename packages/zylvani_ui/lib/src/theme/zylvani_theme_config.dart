@@ -6,6 +6,20 @@ import 'zylvani_tokens.g.dart';
 export '../../theme/zylvani_tokens.dart' show ZylvaniDensity;
 
 /// Corner radius scale knob for [ZylvaniThemeConfig].
+///
+/// Button shape is a deliberate per-product preset choice, not an
+/// inconsistency between products:
+///
+/// * [ZylvaniRadiusScale.sharp] gives buttons slightly rounded 8px corners
+///   (ZylvaniPrimitiveRadius.sm). It is the preset for technical
+///   control-plane surfaces such as Zylvani Build, where dense toolbars and
+///   compact rows read better with squared-off controls.
+/// * [ZylvaniRadiusScale.standard] and [ZylvaniRadiusScale.rounded] keep the
+///   token default full-pill buttons (999px,
+///   ZylvaniComponentTokens.buttonRadius). Pill buttons are the preset for
+///   operational and marketing surfaces such as Zylvani Desk.
+///
+/// See [ZylvaniProductPresets] for the curated per-product values.
 enum ZylvaniRadiusScale {
   sharp,
   standard,
@@ -144,6 +158,12 @@ class ZylvaniThemeConfig {
 }
 
 /// Named product presets built on top of [ZylvaniThemeConfig].
+///
+/// Each preset intentionally picks its own button shape through
+/// [ZylvaniThemeConfig.radiusScale]: [build] uses [ZylvaniRadiusScale.sharp]
+/// (8px button corners) for its technical control-plane UI, while [desk],
+/// [vault] and [media] keep pill buttons (999px), matching the Desk and
+/// marketing surfaces. See [ZylvaniRadiusScale] for the rationale.
 abstract final class ZylvaniProductPresets {
   /// Zylvani Desk: balanced operational workspace.
   static const ZylvaniThemeConfig desk = ZylvaniThemeConfig(

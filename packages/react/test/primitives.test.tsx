@@ -437,6 +437,143 @@ describe('ModalDialog', () => {
   });
 });
 
+describe('ModalDialog focus management', () => {
+  it('moves focus to the first focusable element when opened', async () => {
+    const user = userEvent.setup();
+    render(<ModalHarness onClose={() => {}} />);
+    const trigger = screen.getByRole('button', { name: 'Open' });
+    await user.click(trigger);
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toHaveFocus();
+  });
+
+  it('focuses the dialog itself when it has no focusable elements', () => {
+    render(
+      <ModalDialog open onClose={() => {}}>
+        <p>Modal body</p>
+      </ModalDialog>,
+    );
+    expect(screen.getByRole('dialog')).toHaveFocus();
+  });
+
+  it('keeps focus on the dialog when tabbing with no focusable elements', async () => {
+    const user = userEvent.setup();
+    render(
+      <ModalDialog open onClose={() => {}}>
+        <p>Modal body</p>
+      </ModalDialog>,
+    );
+    await user.tab();
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(screen.getByRole('dialog')).toHaveFocus();
+  });
+
+  it('wraps Tab from the last focusable element back to the first', async () => {
+    const user = userEvent.setup();
+    render(<ModalHarness onClose={() => {}} />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    const dialog = screen.getByRole('dialog');
+    const close = within(dialog).getByRole('button', { name: 'Close dialog' });
+    const del = within(dialog).getByRole('button', { name: 'Delete' });
+    expect(close).toHaveFocus();
+    await user.tab();
+    expect(del).toHaveFocus();
+    await user.tab();
+    expect(close).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Open' })).not.toHaveFocus();
+  });
+
+  it('wraps Shift+Tab from the first focusable element to the last', async () => {
+    const user = userEvent.setup();
+    render(<ModalHarness onClose={() => {}} />);
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    const dialog = screen.getByRole('dialog');
+    const close = within(dialog).getByRole('button', { name: 'Close dialog' });
+    const del = within(dialog).getByRole('button', { name: 'Delete' });
+    expect(close).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(del).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(close).toHaveFocus();
+  });
+
+  it('pulls focus back into the dialog if it escapes', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <ModalHarness onClose={() => {}} />
+        <button type="button">Outside</button>
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Open' }));
+    const dialog = screen.getByRole('dialog');
+    screen.getByRole('button', { name: 'Outside' }).focus();
+    await user.tab();
+    expect(
+      within(dialog).getByRole('button', { name: 'Close dialog' }),
+    ).toHaveFocus();
+    screen.getByRole('button', { name: 'Outside' }).focus();
+    await user.tab({ shift: true });
+    expect(within(dialog).getByRole('button', { name: 'Delete' })).toHaveFocus();
+  });
+
+  it('restores focus to the trigger after closing with Escape', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<ModalHarness onClose={onClose} />);
+    const trigger = screen.getByRole('button', { name: 'Open' });
+    await user.click(trigger);
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('restores focus to the trigger after closing with the close button', async () => {
+    const user = userEvent.setup();
+    render(<ModalHarness onClose={() => {}} />);
+    const trigger = screen.getByRole('button', { name: 'Open' });
+    await user.click(trigger);
+    await user.click(screen.getByRole('button', { name: 'Close dialog' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('restores focus to the trigger after closing with a backdrop press', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<ModalHarness onClose={() => {}} />);
+    const trigger = screen.getByRole('button', { name: 'Open' });
+    await user.click(trigger);
+    const backdrop = container.querySelector('.zv-modal-backdrop')!;
+    await user.pointer({ target: backdrop, keys: '[MouseLeft]' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('restores focus to the previously focused element when unmounted while open', () => {
+    function UnmountHarness({ mounted }: { mounted: boolean }) {
+      return (
+        <>
+          <button type="button">Trigger</button>
+          {mounted && (
+            <ModalDialog open onClose={() => {}} title="Unmount me">
+              <button type="button">Inside</button>
+            </ModalDialog>
+          )}
+        </>
+      );
+    }
+    const { rerender } = render(<UnmountHarness mounted={false} />);
+    const trigger = screen.getByRole('button', { name: 'Trigger' });
+    trigger.focus();
+    rerender(<UnmountHarness mounted />);
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toHaveFocus();
+    rerender(<UnmountHarness mounted={false} />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+});
+
 function ToastControls({ toast }: { toast: Omit<ToastItem, 'id'> }) {
   const { showToast, dismissToast, toasts } = useToast();
   const [lastId, setLastId] = useState<string | null>(null);
