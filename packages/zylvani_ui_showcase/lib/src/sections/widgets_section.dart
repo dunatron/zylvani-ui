@@ -1388,6 +1388,79 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                     ],
                   ),
                   const SizedBox(height: 20),
+                  const AppDivider(
+                    label: 'EXTERNAL LINKS, ID CHIPS & COPY CONTROLS',
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 16,
+                    runSpacing: 10,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      AppExternalLink(
+                        url: 'https://desk.zylvani.com/design-system',
+                        label: 'Open design system',
+                        onOpen: () => showAppToast(
+                          context: context,
+                          title: 'Open https://desk.zylvani.com/design-system',
+                          tone: AppToastTone.info,
+                        ),
+                        semanticsIdentifier: 'showcase-external-link',
+                      ),
+                      AppExternalLink(
+                        url: 'https://build.zylvani.com',
+                        mono: true,
+                        onOpen: () => showAppToast(
+                          context: context,
+                          title: 'Open https://build.zylvani.com',
+                          tone: AppToastTone.info,
+                        ),
+                        semanticsIdentifier: 'showcase-external-link-url',
+                      ),
+                      const CopyIconButton(
+                        text: 'zylvani-ui',
+                        tooltip: 'Copy package name',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      AppIdChip(
+                        value: 'ac26e98f4d2b41c0a7e3',
+                        label: 'commit',
+                        truncateMiddle: 11,
+                        tapTooltip: 'Open commit',
+                        onTap: () => showAppToast(
+                          context: context,
+                          title: 'Open commit ac26e98f4d2b41c0a7e3',
+                          tone: AppToastTone.info,
+                        ),
+                        semanticsIdentifier: 'showcase-id-chip-commit',
+                      ),
+                      const AppIdChip(
+                        value: 'zb_live_7f3a9c2e',
+                        label: 'key',
+                        semanticsIdentifier: 'showcase-id-chip-key',
+                      ),
+                      const AppIdChip(
+                        value: 'agentic-project-from-scratch',
+                        label: 'slug',
+                        semanticsIdentifier: 'showcase-id-chip-slug',
+                      ),
+                      const AppIdChip(
+                        value:
+                            '9f84a2c1e07b4d6e8a1c3f5b7d9e0a2c4e6f8b0d2a4c6e8f',
+                        label: 'sha256',
+                        truncateMiddle: 14,
+                        semanticsIdentifier: 'showcase-id-chip-sha',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
                   const AppDivider(label: 'PROPORTIONAL BREAKDOWN BAR'),
                   const SizedBox(height: 14),
                   const AppSegmentedBar(
