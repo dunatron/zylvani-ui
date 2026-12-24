@@ -49,9 +49,11 @@ flutter pub get
 flutter analyze
 flutter test
 
-# React typecheck
+# React typecheck, build, and package contents
 cd ../react
 npm install --no-fund --no-audit --package-lock=false
 npm run typecheck
+npm run build   # ESM + .d.ts + styles.css into dist/
 npm test
+npm pack --dry-run
 ```
