@@ -11,8 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   go_router: '>=14.0.0 <18.0.0'
-  zylvani_ui:
-    path: ../zylvani_ui
+  zylvani_ui: ^0.20.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0

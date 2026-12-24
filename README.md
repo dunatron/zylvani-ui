@@ -44,7 +44,8 @@ flutter pub get
 flutter analyze
 flutter test
 
-# Showcase
+# Showcase (depends on zylvani_ui from pub.dev; for local side-by-side
+# changes add a gitignored pubspec_overrides.yaml with a path override to ../zylvani_ui)
 cd ../zylvani_ui_showcase
 flutter pub get
 flutter analyze
