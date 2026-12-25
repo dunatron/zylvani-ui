@@ -38,31 +38,43 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
 
   factory ZylvaniThemeData.monoDark({
     ZylvaniThemeConfig config = const ZylvaniThemeConfig(),
+    ZylvaniAccentOverride? accentOverride,
     bool useGoogleFonts = false,
   }) => _build(
     brightness: Brightness.dark,
-    config: config,
+    config: accentOverride != null
+        ? config.copyWith(accentOverride: accentOverride)
+        : config,
     useGoogleFonts: useGoogleFonts,
   );
 
   factory ZylvaniThemeData.monoLight({
     ZylvaniThemeConfig config = const ZylvaniThemeConfig(),
+    ZylvaniAccentOverride? accentOverride,
     bool useGoogleFonts = false,
   }) => _build(
     brightness: Brightness.light,
-    config: config,
+    config: accentOverride != null
+        ? config.copyWith(accentOverride: accentOverride)
+        : config,
     useGoogleFonts: useGoogleFonts,
   );
 
   factory ZylvaniThemeData.preset(
     ZylvaniProduct product, {
     Brightness brightness = Brightness.dark,
+    ZylvaniAccentOverride? accentOverride,
     bool useGoogleFonts = false,
-  }) => _build(
-    brightness: brightness,
-    config: ZylvaniProductPresets.forProduct(product),
-    useGoogleFonts: useGoogleFonts,
-  );
+  }) {
+    final presetConfig = ZylvaniProductPresets.forProduct(product);
+    return _build(
+      brightness: brightness,
+      config: accentOverride != null
+          ? presetConfig.copyWith(accentOverride: accentOverride)
+          : presetConfig,
+      useGoogleFonts: useGoogleFonts,
+    );
+  }
 
   static ZylvaniThemeData _build({
     required Brightness brightness,
@@ -73,7 +85,7 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
     final baseColors = isDark
         ? ZylvaniSemanticColors.monoDark
         : ZylvaniSemanticColors.monoLight;
-    final accentSpec = config.accent.resolve(brightness);
+    final accentSpec = config.resolveAccent(brightness);
     final colors = baseColors.copyWith(
       accent: accentSpec.accent,
       accentHover: accentSpec.hover,
@@ -472,6 +484,8 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
   ZylvaniThemeData copyWith({
     Brightness? brightness,
     ZylvaniThemeConfig? config,
+    ZylvaniAccentOverride? accentOverride,
+    bool clearAccentOverride = false,
     ZylvaniSemanticColors? colors,
     ZylvaniSpacing? spacing,
     ZylvaniRadii? radii,
@@ -489,9 +503,15 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
     ZylvaniSliverTheme? sliver,
     ZylvaniShellTheme? shell,
   }) {
-    final nextConfig = config ?? this.config;
+    var nextConfig = config ?? this.config;
+    if (clearAccentOverride) {
+      nextConfig = nextConfig.copyWith(clearAccentOverride: true);
+    } else if (accentOverride != null) {
+      nextConfig = nextConfig.copyWith(accentOverride: accentOverride);
+    }
     final nextBrightness = brightness ?? this.brightness;
-    final rebuilt = (config != null || brightness != null)
+    final rebuilt =
+        (nextConfig != this.config || brightness != null)
         ? _build(
             brightness: nextBrightness,
             config: nextConfig,

@@ -108,6 +108,85 @@ enum ZylvaniGutterScale {
 /// Zylvani products with curated [ZylvaniProductPresets].
 enum ZylvaniProduct { desk, build, media, vault }
 
+/// Custom brand accent triple for dark and light modes.
+///
+/// Allows external applications to supply their own brand accent while
+/// preserving Zylvani's Monochrome Obsidian Dark and Precision Light neutral
+/// surfaces, borders, typography, and semantic status tokens.
+@immutable
+class ZylvaniAccentOverride {
+  const ZylvaniAccentOverride({
+    required this.darkAccent,
+    required this.darkHover,
+    required this.darkInk,
+    required this.lightAccent,
+    required this.lightHover,
+    required this.lightInk,
+  });
+
+  /// Uses the same accent triple in both dark and light modes.
+  const ZylvaniAccentOverride.uniform({
+    required Color accent,
+    required Color hover,
+    required Color ink,
+  }) : darkAccent = accent,
+       darkHover = hover,
+       darkInk = ink,
+       lightAccent = accent,
+       lightHover = hover,
+       lightInk = ink;
+
+  final Color darkAccent;
+  final Color darkHover;
+  final Color darkInk;
+  final Color lightAccent;
+  final Color lightHover;
+  final Color lightInk;
+
+  /// Resolves the accent, hover, and ink colors for [brightness].
+  ({Color accent, Color hover, Color ink}) resolve(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? (accent: darkAccent, hover: darkHover, ink: darkInk)
+      : (accent: lightAccent, hover: lightHover, ink: lightInk);
+
+  ZylvaniAccentOverride copyWith({
+    Color? darkAccent,
+    Color? darkHover,
+    Color? darkInk,
+    Color? lightAccent,
+    Color? lightHover,
+    Color? lightInk,
+  }) => ZylvaniAccentOverride(
+    darkAccent: darkAccent ?? this.darkAccent,
+    darkHover: darkHover ?? this.darkHover,
+    darkInk: darkInk ?? this.darkInk,
+    lightAccent: lightAccent ?? this.lightAccent,
+    lightHover: lightHover ?? this.lightHover,
+    lightInk: lightInk ?? this.lightInk,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ZylvaniAccentOverride &&
+          darkAccent == other.darkAccent &&
+          darkHover == other.darkHover &&
+          darkInk == other.darkInk &&
+          lightAccent == other.lightAccent &&
+          lightHover == other.lightHover &&
+          lightInk == other.lightInk;
+
+  @override
+  int get hashCode => Object.hash(
+    darkAccent,
+    darkHover,
+    darkInk,
+    lightAccent,
+    lightHover,
+    lightInk,
+  );
+}
+
 /// Constrained product-level theme configuration.
 ///
 /// Text, border, and status colors stay locked to Monochrome Obsidian Dark and
@@ -120,6 +199,7 @@ class ZylvaniThemeConfig {
     this.accent = ZylvaniAccent.monochrome,
     this.surfaceStyle = ZylvaniSurfaceStyle.bordered,
     this.gutterScale = ZylvaniGutterScale.standard,
+    this.accentOverride,
   });
 
   final ZylvaniDensity density;
@@ -128,18 +208,32 @@ class ZylvaniThemeConfig {
   final ZylvaniSurfaceStyle surfaceStyle;
   final ZylvaniGutterScale gutterScale;
 
+  /// Optional custom brand accent override. When non-null, takes precedence
+  /// over [accent] while keeping all neutral and semantic surfaces unchanged.
+  final ZylvaniAccentOverride? accentOverride;
+
+  /// Resolves the effective accent triple for [brightness].
+  ({Color accent, Color hover, Color ink}) resolveAccent(
+    Brightness brightness,
+  ) => accentOverride?.resolve(brightness) ?? accent.resolve(brightness);
+
   ZylvaniThemeConfig copyWith({
     ZylvaniDensity? density,
     ZylvaniRadiusScale? radiusScale,
     ZylvaniAccent? accent,
     ZylvaniSurfaceStyle? surfaceStyle,
     ZylvaniGutterScale? gutterScale,
+    ZylvaniAccentOverride? accentOverride,
+    bool clearAccentOverride = false,
   }) => ZylvaniThemeConfig(
     density: density ?? this.density,
     radiusScale: radiusScale ?? this.radiusScale,
     accent: accent ?? this.accent,
     surfaceStyle: surfaceStyle ?? this.surfaceStyle,
     gutterScale: gutterScale ?? this.gutterScale,
+    accentOverride: clearAccentOverride
+        ? null
+        : (accentOverride ?? this.accentOverride),
   );
 
   @override
@@ -150,11 +244,18 @@ class ZylvaniThemeConfig {
           radiusScale == other.radiusScale &&
           accent == other.accent &&
           surfaceStyle == other.surfaceStyle &&
-          gutterScale == other.gutterScale;
+          gutterScale == other.gutterScale &&
+          accentOverride == other.accentOverride;
 
   @override
-  int get hashCode =>
-      Object.hash(density, radiusScale, accent, surfaceStyle, gutterScale);
+  int get hashCode => Object.hash(
+    density,
+    radiusScale,
+    accent,
+    surfaceStyle,
+    gutterScale,
+    accentOverride,
+  );
 }
 
 /// Named product presets built on top of [ZylvaniThemeConfig].
