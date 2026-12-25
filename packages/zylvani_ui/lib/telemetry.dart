@@ -26,3 +26,6 @@ export 'widgets/telemetry/app_trace_minimap.dart';
 export 'widgets/telemetry/app_triage_shortcuts.dart';
 export 'widgets/telemetry/lttb_downsample.dart';
 export 'widgets/telemetry/time_domain_controller.dart';
+export 'widgets/dataviz/app_metric_tile.dart';
+export 'widgets/telemetry/app_geo_map.dart';
+export 'widgets/telemetry/app_time_range_picker.dart';
