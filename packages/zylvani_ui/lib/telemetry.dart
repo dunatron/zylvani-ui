@@ -34,3 +34,4 @@ export 'widgets/layout/app_explorer_layout.dart';
 export 'widgets/layout/app_workbench_layout.dart';
 export 'widgets/telemetry/app_check_in_strip.dart';
 export 'widgets/telemetry/app_flow_diagram.dart';
+export 'widgets/telemetry/app_session_replay_player.dart';

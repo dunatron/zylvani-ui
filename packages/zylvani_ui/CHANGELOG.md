@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.25.0
+
+- Added `AppSessionReplayPlayer` domain-agnostic session replay telemetry widget (`AppReplayEventKind`, `AppReplayEvent`, `AppReplayInactivityRange`, and `AppSessionReplayController`) with a pluggable `frameBuilder` viewport host, interactive timeline scrubber with shaded inactivity ranges and color-coded event markers, transport controls (`1x`/`2x`/`4x`/`8x` speed, `-5s`/`+5s` stepping, skip-inactivity toggle), event kind filters (`All`, `Errors`, `Network`, `Console`, `Clicks`), responsive synchronized event stream rail, and `Space` / `ArrowLeft` / `ArrowRight` keyboard shortcuts.
 ## 0.24.1
 
 - Fixed an 8 px horizontal overflow in `AppMasterDetail` when `resizable: true`: the split layout now reserves the full 9 px drag-handle width while keeping the crisp 1 px hairline. Pane minimums are relaxed proportionally when they cannot both fit, and dragging starts from the rendered divider position (including in right-to-left layouts) so the divider tracks the pointer after reaching a pane limit.
@@ -58,4 +61,3 @@
 ## 0.18.0
 
 - Added shared chart loading, empty, and error states, `AppProgressRing`, and `AppConnectionBanner`.
-- Moved hardcoded animation durations and curves onto motion tokens.

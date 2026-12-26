@@ -67,3 +67,4 @@ export 'widgets/tables/tables.dart';
 export 'widgets/typography/typography.dart';
 export 'widgets/telemetry/app_time_range_picker.dart';
 export 'widgets/telemetry/time_domain_controller.dart';
+export 'widgets/telemetry/app_session_replay_player.dart';
