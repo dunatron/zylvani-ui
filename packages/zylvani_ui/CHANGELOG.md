@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.0
+
+- **Explorer & workbench layouts:** Added `AppExplorerLayout` (responsive 3-region sliver explorer with collapsible facet rail, single scroll surface on narrow viewports, docked detail panel on desktop >=1280px, and scrim-backed bottom sheet on phone <720px) and `AppWorkbenchLayout` (resizable `AppSplitPane` editor/results split with toolbar, optional side inspector panel, and single-pane tab switcher on compact viewports), exported from both `zylvani_ui.dart` and `telemetry.dart`.
+- **Media timeline:** Added `AppMediaTimeline`, `AppMediaTimelineMarker`, `AppMediaTimelineMarkerKind`, and `AppMediaTimelineRange` to `zylvani_ui.dart` with typed marker pins, hover timestamp preview, buffered/highlight ranges, and pointer/keyboard scrubbing.
+- **Flow diagram & check-in strip:** Added `AppFlowDiagram` (`AppFlowNode`, `AppFlowLink`) multi-step Sankey/node-link diagram and `AppCheckInStrip` (`AppCheckInCell`, `AppCheckInStatus`) discrete heartbeat/check-in status strip to `package:zylvani_ui/telemetry.dart`.
+- **Mobile filter chrome & overlay back scope:** Added `AppCollapsibleFilterBar` (desktop-expanded, mobile-collapsible pill with active count badge, exported from `zylvani_ui.dart` and `telemetry.dart`) and `AppOverlayBackScope` (`AppOverlayBackController`, `AppOverlayBackEntry`, `AppOverlayBackRegistration`) for LIFO Back/Escape dismissal of nested overlays.
+
 ## 0.21.0
 
 - **Multi-brand theme override:** Added `ZylvaniAccentOverride` and optional `accentOverride` support on `ZylvaniThemeConfig` and `ZylvaniThemeData` (`monoDark`, `monoLight`, `preset`, and `copyWith`) so external applications can supply custom dark/light brand accents while preserving Monochrome Obsidian and Precision Light surfaces.

@@ -12,3 +12,4 @@ export 'app_modal_dialog.dart';
 export 'app_side_drawer.dart';
 export 'app_tooltip.dart';
 export 'app_shortcut_cheatsheet.dart';
+export 'app_overlay_back_scope.dart';
