@@ -455,6 +455,21 @@ class ZylvaniThemeData extends ThemeExtension<ZylvaniThemeData> {
           return Colors.transparent;
         }),
       ),
+      // Plain Material snackbars pick up the floating inverse toast look of
+      // showZylvaniToast.
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: legacyColors.bgInverse,
+        contentTextStyle: typography.body.copyWith(
+          color: legacyColors.fgInverse,
+        ),
+        actionTextColor: legacyColors.accentFg,
+        closeIconColor: legacyColors.fgInverse,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radii.sm),
+        ),
+      ),
       dividerTheme: DividerThemeData(
         color: colors.border,
         thickness: 1,

@@ -7,6 +7,12 @@ import '../../theme/extensions/zylvani_typography.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../feedback/app_help_tip.dart';
 
+/// Switch with an optional [label] and [help] tip.
+///
+/// The label keeps its intrinsic width when the switch is laid out
+/// unconstrained (for example inside another [Row] or a horizontal scroll
+/// view). When the available width is bounded and narrower than the label,
+/// the label wraps onto more lines instead of overflowing.
 class AppSwitch extends StatelessWidget {
   const AppSwitch({
     super.key,
@@ -46,10 +52,7 @@ class AppSwitch extends StatelessWidget {
     final hovered = forced.contains(WidgetState.hovered) && !disabled;
     final showFocus = forced.contains(WidgetState.focused);
 
-    Widget toggle = Switch(
-      value: on,
-      onChanged: disabled ? null : onChanged,
-    );
+    Widget toggle = Switch(value: on, onChanged: disabled ? null : onChanged);
     if (hovered) {
       toggle = DecoratedBox(
         decoration: BoxDecoration(
@@ -71,16 +74,27 @@ class AppSwitch extends StatelessWidget {
       toggle = Semantics(identifier: id, label: name, child: toggle);
     }
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (label != null) ...[
-          ExcludeSemantics(child: Text(label!, style: typography.body)),
-          if (help != null) AppHelpTip(message: help!, title: label),
-          SizedBox(width: context.zylvaniSpacing.s2),
-        ],
-        toggle,
-      ],
+    final labelText = label == null
+        ? null
+        : ExcludeSemantics(child: Text(label!, style: typography.body));
+
+    // Unconstrained (intrinsic) width keeps the compact row. When the parent
+    // bounds the width, the label may wrap instead of overflowing the row.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bounded = constraints.hasBoundedWidth;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (labelText != null) ...[
+              if (bounded) Flexible(child: labelText) else labelText,
+              if (help != null) AppHelpTip(message: help!, title: label),
+              SizedBox(width: context.zylvaniSpacing.s2),
+            ],
+            toggle,
+          ],
+        );
+      },
     );
   }
 }

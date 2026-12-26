@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.2
+
+- **`AuthSplitLayout` brand and content slots:** Added optional `brandLogo`, `brandMark`, `headline`, `features` (`AuthSplitFeature` rows), `featureContent`, `sample` / `illustration`, and `footer` (String or Widget) slots. The built-in headline, supporting copy, feature rows, sample issue row, and footer are no longer rendered by default; omitted copy is left out. The default Zylvani logo and mark are used only when no custom brand is passed and `showLogo` is true. The wide brand panel content now scales down with `FittedBox(fit: BoxFit.scaleDown)` so short panels do not overflow. `tagline` still works as a headline override.
+- **`AppSwitch` label wrapping:** Long labels wrap onto more lines when the available width is bounded, and keep their compact intrinsic width when unconstrained.
+- **Snackbar theme:** `ZylvaniMaterialTheme` (via `ZylvaniThemeData.toMaterialTheme`) now sets a `snackBarTheme` that matches `showZylvaniToast`: floating, inverse background and text, accent action colour, small token radius, and subtle elevation.
+
 ## 0.22.1
 
 - **Configurable shell brand and assistant slots:** Added optional `brandMark` and `brandLabel` parameters to `ShellRail` and `ShellPhoneTopBar`, and optional `askLabel` and `askIcon` parameters to `ShellTopBar` and `ShellPhoneTopBar`, preserving existing Zylvani defaults when omitted.
