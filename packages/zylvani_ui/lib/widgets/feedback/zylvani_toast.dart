@@ -140,6 +140,7 @@ bool dismissEscapableToast() {
 /// With [dismissOnEscape], the next Esc closes this toast instead of doing
 /// the page's usual Esc (Back): for toasts that answer a tap the user may
 /// have expected to open something (QA ui57 R5-3).
+@Deprecated('Use showAppToast instead; will be removed in v1.0.0.')
 void showZylvaniToast(
   BuildContext context, {
   required String message,

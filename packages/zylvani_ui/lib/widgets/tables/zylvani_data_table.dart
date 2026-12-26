@@ -78,6 +78,7 @@ Widget _selectionCheckbox({
   );
 }
 
+@Deprecated('Use AppDataTable instead; will be removed in v1.0.0.')
 class ZylvaniDataTable<T> extends StatelessWidget {
   const ZylvaniDataTable({
     super.key,
@@ -633,6 +634,7 @@ class _SkeletonRow extends StatelessWidget {
 }
 
 /// Lazy sliver form of [ZylvaniDataTable]: header + [SliverList.builder] rows.
+@Deprecated('Use AppDataTable instead; will be removed in v1.0.0.')
 class ZylvaniDataTableSliver<T> extends StatelessWidget {
   const ZylvaniDataTableSliver({
     super.key,

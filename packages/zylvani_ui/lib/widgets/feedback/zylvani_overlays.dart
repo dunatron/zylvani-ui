@@ -48,6 +48,7 @@ Future<void> showZylvaniPicker({
 }
 
 /// Form dialog. Compact windows use a full-screen dialog.
+@Deprecated('Use showAppModalDialog instead; will be removed in v1.0.0.')
 Future<T?> showZylvaniFormDialog<T>({
   required BuildContext context,
   required String title,
@@ -130,6 +131,7 @@ class _PickerList extends StatelessWidget {
 }
 
 /// Confirm on compact is a bottom sheet with the primary action first.
+@Deprecated('Use showAppConfirmDialog instead; will be removed in v1.0.0.')
 Future<bool> showZylvaniConfirm({
   required BuildContext context,
   required String title,

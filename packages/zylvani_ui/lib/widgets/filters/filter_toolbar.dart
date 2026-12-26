@@ -31,6 +31,7 @@ class FilterToolbarPack {
 ///
 /// With [foldAll] every child lives in the overflow at every width, so the
 /// row is just the `Filters (n)` button.
+@Deprecated('Use AppFilterBar instead; will be removed in v1.0.0.')
 class FilterToolbar extends StatelessWidget {
   const FilterToolbar({
     super.key,
