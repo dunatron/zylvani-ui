@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.1
+
+- Fixed an 8 px horizontal overflow in `AppMasterDetail` when `resizable: true`: the split layout now reserves the full 9 px drag-handle width while keeping the crisp 1 px hairline. Pane minimums are relaxed proportionally when they cannot both fit, and dragging starts from the rendered divider position (including in right-to-left layouts) so the divider tracks the pointer after reaching a pane limit.
+
 ## 0.24.0
 
 - Added `AppMasterDetail` adaptive list-and-detail layout: resizable split pane at `>= 1024 px`, slide-over drawer at `720..1023 px`, and full-page swap below `720 px`, with `Escape` / Back dismissal and `SelectionArea`-wrapped detail panes.

@@ -134,6 +134,14 @@ class AppMasterDetail extends StatefulWidget {
   State<AppMasterDetail> createState() => _AppMasterDetailState();
 }
 
+/// Layout width reserved for a static (non-resizable) split divider.
+const double _hairlineDividerWidth = 1.0;
+
+/// Layout width reserved for the resizable split divider. The visible hairline
+/// stays 1 px (2 px while hovered or dragged) and is centred inside this wider
+/// hit target so the divider is comfortable to grab.
+const double _resizableDividerWidth = 9.0;
+
 class _AppMasterDetailState extends State<AppMasterDetail> {
   late double _detailFraction;
   bool _draggingDivider = false;
@@ -203,7 +211,10 @@ class _AppMasterDetailState extends State<AppMasterDetail> {
     );
 
     final wrapped = PopScope(
-      canPop: !(widget.closeOnBack && _isDetailOpen && widget.onCloseDetail != null),
+      canPop:
+          !(widget.closeOnBack &&
+              _isDetailOpen &&
+              widget.onCloseDetail != null),
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop &&
             widget.closeOnBack &&
@@ -224,20 +235,30 @@ class _AppMasterDetailState extends State<AppMasterDetail> {
     );
   }
 
-  Widget _buildSplit(
-    BuildContext context,
-    double maxWidth,
-    dynamic colors,
-  ) {
+  Widget _buildSplit(BuildContext context, double maxWidth, dynamic colors) {
     final showRightPane = _isDetailOpen || widget.emptyDetail != null;
     if (!showRightPane) {
       return widget.master;
     }
 
-    const dividerWidth = 1.0;
-    final usable = (maxWidth - dividerWidth).clamp(1.0, double.infinity);
-    final minDetail = widget.minDetailWidth.clamp(120.0, usable * 0.8);
-    final minMaster = widget.minMasterWidth.clamp(120.0, usable * 0.8);
+    // Reserve the divider's real layout width so the panes plus the divider
+    // always add up to exactly [maxWidth] (the resizable handle is wider than
+    // the hairline it draws).
+    final dividerWidth = widget.resizable
+        ? _resizableDividerWidth
+        : _hairlineDividerWidth;
+    final usable = (maxWidth - dividerWidth).clamp(0.0, double.infinity);
+
+    // Requested minimums, relaxed proportionally when they cannot both fit so
+    // the split never overflows or produces an inverted clamp range.
+    var minDetail = widget.minDetailWidth.clamp(0.0, double.infinity);
+    var minMaster = widget.minMasterWidth.clamp(0.0, double.infinity);
+    final minSum = minDetail + minMaster;
+    if (minSum > usable && minSum > 0) {
+      final scale = usable / minSum;
+      minDetail *= scale;
+      minMaster *= scale;
+    }
     final maxDetail = (usable - minMaster).clamp(minDetail, usable);
     final detailWidth = (usable * _detailFraction).clamp(minDetail, maxDetail);
     final masterWidth = (usable - detailWidth).clamp(0.0, usable);
@@ -269,7 +290,10 @@ class _AppMasterDetailState extends State<AppMasterDetail> {
         : colors.borderSubtle;
 
     if (!widget.resizable) {
-      return Container(width: 1, color: colors.borderSubtle);
+      return Container(
+        width: _hairlineDividerWidth,
+        color: colors.borderSubtle,
+      );
     }
 
     return MouseRegion(
@@ -283,15 +307,22 @@ class _AppMasterDetailState extends State<AppMasterDetail> {
         onHorizontalDragEnd: (_) => setState(() => _draggingDivider = false),
         onHorizontalDragCancel: () => setState(() => _draggingDivider = false),
         onHorizontalDragUpdate: (details) {
-          final currentDetail = usable * _detailFraction;
-          final nextDetail = (currentDetail - details.delta.dx)
-              .clamp(minDetail, maxDetail);
+          if (usable <= 0) return;
+          // Start from the width actually rendered (after min/max clamping) so
+          // the divider tracks the pointer even when a pane sits at its limit.
+          final currentDetail = (usable * _detailFraction).clamp(
+            minDetail,
+            maxDetail,
+          );
+          final rtl = Directionality.of(context) == TextDirection.rtl;
+          final dx = rtl ? -details.delta.dx : details.delta.dx;
+          final nextDetail = (currentDetail - dx).clamp(minDetail, maxDetail);
           setState(() {
-            _detailFraction = (nextDetail / usable).clamp(0.15, 0.85);
+            _detailFraction = nextDetail / usable;
           });
         },
         child: SizedBox(
-          width: 9,
+          width: _resizableDividerWidth,
           child: Center(
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 120),
