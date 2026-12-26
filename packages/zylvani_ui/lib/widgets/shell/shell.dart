@@ -1,3 +1,4 @@
+export 'app_shell.dart';
 export 'shell_a11y.dart';
 export 'shell_bottom_nav.dart';
 export 'shell_frame.dart';
@@ -7,7 +8,6 @@ export 'shell_org_banner.dart';
 export 'shell_phone_scope.dart';
 export 'shell_phone_top_bar.dart';
 export 'shell_rail.dart';
-export 'shell_scope_bar.dart';
 export 'shell_submenu.dart';
 export 'shell_top_bar.dart';
 export 'submenu_org_switcher.dart';
