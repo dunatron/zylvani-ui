@@ -25,6 +25,7 @@ String metricDeltaLabel(num current, num? previous, {num minBaseline = 20}) {
   return '$arrow $pct% vs prior window'.trim();
 }
 
+@Deprecated('Use AppMetricTile instead; will be removed in v1.0.0.')
 class MetricStat extends StatelessWidget {
   const MetricStat({
     super.key,

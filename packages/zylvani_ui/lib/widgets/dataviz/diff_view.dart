@@ -16,6 +16,7 @@ class DiffLine {
 
 /// Monospace diff with old/new numbers and +/− markers. Long lines scroll,
 /// never wrap. `diff.*` tokens keep ≥ 7:1.
+@Deprecated('Use AppDiffViewer instead; will be removed in v1.0.0.')
 class DiffView extends StatelessWidget {
   const DiffView({super.key, required this.lines, this.title});
 

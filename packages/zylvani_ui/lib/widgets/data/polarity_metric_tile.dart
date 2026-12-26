@@ -7,6 +7,7 @@ import 'metric_stat.dart';
 ///
 /// An empty baseline renders an em dash. A baseline below 20 renders the
 /// absolute change instead of a percentage.
+@Deprecated('Use AppMetricTile instead; will be removed in v1.0.0.')
 class PolarityMetricTile extends StatelessWidget {
   const PolarityMetricTile({
     super.key,

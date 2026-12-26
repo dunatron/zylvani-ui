@@ -298,6 +298,7 @@ class _SparklinePainter extends CustomPainter {
 /// Signature Warm Obsidian borderless bento KPI card with 500-weight tabular
 /// display figure, semantic trend delta pill, optional caption, and embedded
 /// interactive [AppSparkline].
+@Deprecated('Use AppMetricTile instead; will be removed in v1.0.0.')
 class AppMetricCard extends StatefulWidget {
   const AppMetricCard({
     super.key,

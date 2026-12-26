@@ -71,6 +71,7 @@ Future<T?> _showAnimatedZylvaniDialog<T>({
 
 /// Shows a themed dialog wrapping [AppDialog] with smooth token-driven
 /// scale/fade/lift transitions and Escape key dismissal.
+@Deprecated('Use showAppModalDialog instead; will be removed in v1.0.0.')
 Future<T?> showAppDialog<T>({
   required BuildContext context,
   required String title,
@@ -145,6 +146,7 @@ Future<T?> showAppDialog<T>({
 }
 
 /// Confirm dialog returning `true` when confirmed, `false` when cancelled.
+@Deprecated('Use showAppConfirmDialog instead; will be removed in v1.0.0.')
 Future<bool> showConfirmDialog({
   required BuildContext context,
   required String title,
@@ -249,6 +251,7 @@ Future<bool> showConfirmDialog({
 }
 
 /// Content wrapper for themed dialogs (title, body, actions row).
+@Deprecated('Use AppModalDialog instead; will be removed in v1.0.0.')
 class AppDialog extends StatelessWidget {
   const AppDialog({
     super.key,

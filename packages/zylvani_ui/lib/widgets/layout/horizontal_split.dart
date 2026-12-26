@@ -14,6 +14,7 @@ import '../../theme/tokens/measure.dart';
 ///
 /// The start pane is clamped to [minStartPx]–[maxStartPx]. A drag stores a
 /// ratio of start/total; [defaultStartPx] is used when no ratio is set.
+@Deprecated('Use AppSplitPane instead; will be removed in v1.0.0.')
 class HorizontalSplit extends StatefulWidget {
   const HorizontalSplit({
     super.key,

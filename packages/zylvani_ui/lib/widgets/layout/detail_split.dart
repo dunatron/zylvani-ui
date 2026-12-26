@@ -7,6 +7,7 @@ import 'zylvani_layout.dart';
 /// Main column plus a trailing rail when this split's own width is desktop.
 ///
 /// Narrower widths keep a single column, with [rail] above [main].
+@Deprecated('Use AppSplitPane instead; will be removed in v1.0.0.')
 class DetailSplit extends StatelessWidget {
   const DetailSplit({
     super.key,

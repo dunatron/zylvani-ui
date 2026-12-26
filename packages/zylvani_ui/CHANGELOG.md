@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.26.0
+
+- **Legacy duplicate consolidation (pre-1.0.0):** Marked the remaining overlapping legacy widget families as deprecated. Every deprecated API stays exported with its behaviour unchanged until 1.0.0, so existing callers keep compiling; migrate to the canonical replacement below.
+
+| Legacy (deprecated) | Canonical replacement | Still referenced by a consumer or the showcase |
+| --- | --- | --- |
+| `ZylvaniDataTable`, `ZylvaniDataTableSliver` | `AppDataTable` | Yes |
+| `CodeBlock` | `AppCodeBlock` | Yes |
+| `FilterBar`, `FilterToolbar` | `AppFilterBar` | No |
+| `ShellCommandPalette` | `AppCommandPalette` | Yes |
+| `ZylvaniDrawer`, `showZylvaniDrawer` | `AppSideDrawer`, `showAppSideDrawer` | Showcase only |
+| `DiffView` | `AppDiffViewer` | No |
+| `KeyValueTable` | `AppKeyValueList` | Yes |
+| `MetricStat`, `PolarityMetricTile`, `AppMetricCard` | `AppMetricTile` | Yes (`MetricStat`, `AppMetricCard`) |
+| `SplitPane`, `DetailSplit`, `HorizontalSplit` | `AppSplitPane` | No |
+| `ZylvaniStepper` | `AppStepper` | Comment only |
+| `AppBreadcrumbs` | `AppBreadcrumb` | Yes |
+| `AppDialog`, `showAppDialog`, `showZylvaniFormDialog` | `AppModalDialog`, `showAppModalDialog` | Yes |
+| `showConfirmDialog`, `showZylvaniConfirm` | `showAppConfirmDialog` | Yes |
+| `AppDropdown` | `AppSelect` | Yes |
+| `KeyCap` | `AppKbd` | Yes |
+| `ZylvaniToast`, `showZylvaniToast` | `AppToast`, `showAppToast` | Yes |
+| `InlineAlert` | `AppBanner` or `AppInlineNotice` | Yes |
+
 ## 0.25.0
 
 - Added `AppSessionReplayPlayer` domain-agnostic session replay telemetry widget (`AppReplayEventKind`, `AppReplayEvent`, `AppReplayInactivityRange`, and `AppSessionReplayController`) with a pluggable `frameBuilder` viewport host, interactive timeline scrubber with shaded inactivity ranges and color-coded event markers, transport controls (`1x`/`2x`/`4x`/`8x` speed, `-5s`/`+5s` stepping, skip-inactivity toggle), event kind filters (`All`, `Errors`, `Network`, `Console`, `Clicks`), responsive synchronized event stream rail, and `Space` / `ArrowLeft` / `ArrowRight` keyboard shortcuts.
