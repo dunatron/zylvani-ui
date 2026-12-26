@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.23.0
+
+- **Canonical SaaS shell (`AppShell`):** Added `AppShell`, `AppShellNavItem`, and `AppShellNavSection` using the canonical `720 / 1024 / 1280 / 1440` breakpoint scale: collapsible 240 px labelled sidebar on desktop (`>= 1280 px`), 56 px icon rail on medium viewports (`720–1279 px`), phone top bar + bottom navigation + dismissible More sheet on compact viewports (`< 720 px`), top context bar slots, banners, and automatic `AppLink` wrapping for nav items with `href`.
+- **Router-agnostic real web links (`AppLink`):** Added `AppLink` and `AppLinkTarget` backed by `url_launcher`'s `Link` widget so web builds emit real `<a>` elements with hover URL previews and native Cmd/Ctrl/middle/right-click new-tab handling while delegating plain clicks to `onFollow` / `onNavigate` and suppressing navigation during text-selection drags.
+- **Zero-jank async container (`AppAsyncBody`):** Added `AppAsyncBody<T>` composing `SkeletonDelayGate` (150 ms default), `TopProgressBar` (zero-shift stale-while-revalidate refresh with `skipLoadingOnReload: true`), `entityKey` stale-entity suppression, actionable `AppEmptyState`, `AppErrorState` with retry, background-refresh warning notices, and `PartialDataCaption`.
+- **Unified command palette (`AppCommandPalette`):** Added `AppCommandDataSource`, `AppCommandGroup`, `StaticAppCommandDataSource`, and `CallbackAppCommandDataSource` plus `recentItems`, async search with stale-request guards, `TopProgressBar`, inline retryable error state, and `AppLink` support via `AppCommandItem.href`.
+- **Keyboard shortcut scope (`AppShortcutScope`):** Added `AppShortcutScope` and `AppShortcutBinding` with automatic text-field guards (`allowInTextFields`), multi-activator and 2-key chord sequence support (1 s window), nested scope inheritance, and built-in `?` integration with `AppShortcutCheatsheet`.
+- **Canonical breakpoint helpers (`ZylvaniBreakpoints`):** Documented the single `720 / 1024 / 1280 / 1440` scale (`compactMax`, `splitMin`, `expandedMin`, `largeMin`), added `isCompact`, `isMedium`, `isSplit`, `isExpanded`, and `isLarge` helpers, and documented `navigationPhoneMax` (600 px) as legacy phone-only navigation cut.
+
 ## 0.22.2
 
 - **`AuthSplitLayout` brand and content slots:** Added optional `brandLogo`, `brandMark`, `headline`, `features` (`AuthSplitFeature` rows), `featureContent`, `sample` / `illustration`, and `footer` (String or Widget) slots. The built-in headline, supporting copy, feature rows, sample issue row, and footer are no longer rendered by default; omitted copy is left out. The default Zylvani logo and mark are used only when no custom brand is passed and `showLogo` is true. The wide brand panel content now scales down with `FittedBox(fit: BoxFit.scaleDown)` so short panels do not overflow. `tagline` still works as a headline override.
