@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24.0
+
+- Added `AppMasterDetail` adaptive list-and-detail layout: resizable split pane at `>= 1024 px`, slide-over drawer at `720..1023 px`, and full-page swap below `720 px`, with `Escape` / Back dismissal and `SelectionArea`-wrapped detail panes.
+- Added `AppDataTable<T>` virtualised dense data table with router-agnostic link rows (`AppLink` + `ignoreDragSelection`), keyboard `j`/`k`/`Enter`/`x` navigation, sortable headers, multi-row selection, column visibility control, tabular numeric/timestamp alignment, and hover cell copy.
+- Extended `AppFilterBar` with typed `AppFilterOperator` chips, `AppSavedView` selector, custom `savedViewSlot`, and serialisable `AppFilterState` (`toJson`/`fromJson`/`toQueryParameters`/`fromQueryParameters`).
+- Extended `AppTimeRangePicker` with `AppTimeZoneOption` selector + timezone-aware tabular range formatting and optional integrated `AppTimeRangeBrush` histogram brush; exported `AppTimeRangePicker` and `ZylvaniTimeDomainController` directly from `package:zylvani_ui/zylvani_ui.dart`.
+- Added `AppCodeViewer` selectable monospace viewer for JSON, stack traces, logs, SQL, and HTTP headers with non-selectable tabular line numbers, word-wrap toggle, copy button, JSON pretty-printing, and inline search-within match navigation.
+
 ## 0.23.0
 
 - **Canonical SaaS shell (`AppShell`):** Added `AppShell`, `AppShellNavItem`, and `AppShellNavSection` using the canonical `720 / 1024 / 1280 / 1440` breakpoint scale: collapsible 240 px labelled sidebar on desktop (`>= 1280 px`), 56 px icon rail on medium viewports (`720–1279 px`), phone top bar + bottom navigation + dismissible More sheet on compact viewports (`< 720 px`), top context bar slots, banners, and automatic `AppLink` wrapping for nav items with `href`.
