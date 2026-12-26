@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.1
+
+- **Configurable shell brand and assistant slots:** Added optional `brandMark` and `brandLabel` parameters to `ShellRail` and `ShellPhoneTopBar`, and optional `askLabel` and `askIcon` parameters to `ShellTopBar` and `ShellPhoneTopBar`, preserving existing Zylvani defaults when omitted.
+
 ## 0.22.0
 
 - **Explorer & workbench layouts:** Added `AppExplorerLayout` (responsive 3-region sliver explorer with collapsible facet rail, single scroll surface on narrow viewports, docked detail panel on desktop >=1280px, and scrim-backed bottom sheet on phone <720px) and `AppWorkbenchLayout` (resizable `AppSplitPane` editor/results split with toolbar, optional side inspector panel, and single-pane tab switcher on compact viewports), exported from both `zylvani_ui.dart` and `telemetry.dart`.

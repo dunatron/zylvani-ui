@@ -23,8 +23,12 @@ class ShellPhoneTopBar extends StatelessWidget {
     required this.title,
     this.onBack,
     this.onHome,
+    this.brandMark,
+    this.brandLabel,
     this.onSearchTap,
     this.onAskTap,
+    this.askLabel,
+    this.askIcon,
     this.forcedStates,
     this.forcedStatesTarget,
     this.leadSemanticsIdentifier,
@@ -41,11 +45,27 @@ class ShellPhoneTopBar extends StatelessWidget {
   /// Opens home from the brand mark when [onBack] is null.
   final VoidCallback? onHome;
 
+  /// Optional custom brand mark shown when [onBack] is null.
+  /// Defaults to [ZylvaniMark] when omitted.
+  final Widget? brandMark;
+
+  /// Optional tooltip and semantics label for the brand mark.
+  /// Defaults to `'Zylvani'` when omitted.
+  final String? brandLabel;
+
   /// Opens search / jump.
   final VoidCallback? onSearchTap;
 
-  /// Opens Ask Zylvani.
+  /// Opens the AI assistant.
   final VoidCallback? onAskTap;
+
+  /// Optional tooltip and semantics label for the assistant button.
+  /// Defaults to `'Ask Zylvani'` when omitted.
+  final String? askLabel;
+
+  /// Optional icon widget for the assistant button.
+  /// Defaults to [AiMark] when omitted.
+  final Widget? askIcon;
 
   /// Catalogue-only states (hover, focused, disabled, pressed).
   final Set<WidgetState>? forcedStates;
@@ -88,6 +108,8 @@ class ShellPhoneTopBar extends StatelessWidget {
             key: const ValueKey('shell-phone-top-bar-lead'),
             onBack: onBack,
             onHome: onHome,
+            brandMark: brandMark,
+            brandLabel: brandLabel,
             forcedStates: target == 'lead' ? forcedStates : null,
             semanticsIdentifier: leadId,
           ),
@@ -116,11 +138,11 @@ class ShellPhoneTopBar extends StatelessWidget {
           if (onAskTap != null)
             _IconHit(
               key: const ValueKey('shell-phone-top-bar-ask'),
-              tooltip: 'Ask Zylvani',
+              tooltip: askLabel ?? 'Ask Zylvani',
               onPressed: onAskTap,
               forcedStates: target == 'ask' ? forcedStates : null,
               semanticsIdentifier: askId,
-              child: AiMark(size: 20, color: colors.ai),
+              child: askIcon ?? AiMark(size: 20, color: colors.ai),
             ),
         ],
       ),
@@ -133,12 +155,16 @@ class _LeadControl extends StatelessWidget {
     super.key,
     this.onBack,
     this.onHome,
+    this.brandMark,
+    this.brandLabel,
     this.forcedStates,
     this.semanticsIdentifier,
   });
 
   final VoidCallback? onBack;
   final VoidCallback? onHome;
+  final Widget? brandMark;
+  final String? brandLabel;
   final Set<WidgetState>? forcedStates;
   final String? semanticsIdentifier;
 
@@ -158,14 +184,20 @@ class _LeadControl extends StatelessWidget {
     }
 
     final home = onHome;
-    final mark = ZylvaniMark(
-      key: const ValueKey('shell-phone-top-bar-mark'),
-      size: ShellPhoneTopBar.markSize,
-      strokeColor: colors.fg
-    );
+    final label = brandLabel ?? 'Zylvani';
+    final mark = brandMark != null
+        ? KeyedSubtree(
+            key: const ValueKey('shell-phone-top-bar-mark'),
+            child: brandMark!,
+          )
+        : ZylvaniMark(
+            key: const ValueKey('shell-phone-top-bar-mark'),
+            size: ShellPhoneTopBar.markSize,
+            strokeColor: colors.fg,
+          );
     if (home == null) {
       return Semantics(
-        label: 'Zylvani',
+        label: label,
         image: true,
         child: SizedBox(
           width: ZylvaniMeasure.hitTarget,
@@ -175,7 +207,7 @@ class _LeadControl extends StatelessWidget {
       );
     }
     return _IconHit(
-      tooltip: 'Zylvani',
+      tooltip: label,
       onPressed: home,
       forcedStates: forcedStates,
       semanticsIdentifier: semanticsIdentifier,

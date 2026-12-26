@@ -29,6 +29,8 @@ class ShellTopBar extends StatelessWidget {
     this.onJumpTap,
     this.jumpHint = 'Search or jump to…',
     this.onAskTap,
+    this.askLabel,
+    this.askIcon,
     this.onNotificationsTap,
     this.notificationsUnread = false,
     this.avatarInitials = 'RO',
@@ -53,8 +55,16 @@ class ShellTopBar extends StatelessWidget {
   /// Placeholder in the jump trigger.
   final String jumpHint;
 
-  /// Opens Ask Zylvani.
+  /// Opens the AI assistant.
   final VoidCallback? onAskTap;
+
+  /// Optional label, tooltip, and semantics label for the assistant control.
+  /// Defaults to `'Ask Zylvani'` when omitted.
+  final String? askLabel;
+
+  /// Optional icon widget for the assistant control.
+  /// Defaults to [AiMark] when omitted.
+  final Widget? askIcon;
 
   /// Opens notifications.
   final VoidCallback? onNotificationsTap;
@@ -178,6 +188,8 @@ class ShellTopBar extends StatelessWidget {
                 if (iconOnlyAsk)
                   _AskIconButton(
                     key: const ValueKey('shell-top-bar-ask'),
+                    label: askLabel ?? 'Ask Zylvani',
+                    icon: askIcon ?? AiMark(size: 16, color: colors.ai),
                     onPressed: onAskTap,
                     forcedStates: target == 'ask' ? forcedStates : null,
                     semanticsIdentifier: askId,
@@ -185,11 +197,11 @@ class ShellTopBar extends StatelessWidget {
                 else
                   AppButton(
                     key: const ValueKey('shell-top-bar-ask'),
-                    label: 'Ask Zylvani',
+                    label: askLabel ?? 'Ask Zylvani',
                     onPressed: onAskTap,
                     variant: AppButtonVariant.ghost,
                     size: AppButtonSize.sm,
-                    iconWidget: AiMark(size: 16, color: colors.ai),
+                    iconWidget: askIcon ?? AiMark(size: 16, color: colors.ai),
                     forcedStates: target == 'ask' ? forcedStates : null,
                     semanticsIdentifier: askId,
                   ),
@@ -340,11 +352,15 @@ class _JumpField extends StatelessWidget {
 class _AskIconButton extends StatelessWidget {
   const _AskIconButton({
     super.key,
+    required this.label,
+    required this.icon,
     required this.onPressed,
     this.forcedStates,
     this.semanticsIdentifier,
   });
 
+  final String label;
+  final Widget icon;
   final VoidCallback? onPressed;
   final Set<WidgetState>? forcedStates;
   final String? semanticsIdentifier;
@@ -387,17 +403,17 @@ class _AskIconButton extends StatelessWidget {
         child: SizedBox(
           width: ZylvaniMeasure.hitTarget,
           height: ZylvaniMeasure.hitTarget,
-          child: Center(child: AiMark(size: 16, color: colors.ai)),
+          child: Center(child: icon),
         ),
       ),
     );
 
     return AppTooltip(
-      message: 'Ask Zylvani',
+      message: label,
       child: Semantics(
         button: true,
         enabled: !disabled,
-        label: 'Ask Zylvani',
+        label: label,
         identifier: semanticsIdentifier,
         child: KeyboardFocusRing(
           radius: radii.smAll,

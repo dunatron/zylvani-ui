@@ -27,6 +27,8 @@ class ShellRail extends StatelessWidget {
     required this.bottom,
     this.onSelect,
     this.onHome,
+    this.brandMark,
+    this.brandLabel,
     this.forcedStates,
     this.forcedStatesItemId,
   });
@@ -42,6 +44,14 @@ class ShellRail extends StatelessWidget {
 
   /// Opens home from the brand mark. Null leaves the mark decorative.
   final VoidCallback? onHome;
+
+  /// Optional custom brand mark rendered at the top of the rail.
+  /// Defaults to [ZylvaniMark] when omitted.
+  final Widget? brandMark;
+
+  /// Optional tooltip and semantics label for the brand mark.
+  /// Defaults to `'Zylvani'` when omitted.
+  final String? brandLabel;
 
   /// Catalogue-only states (hover, focused, disabled, selected, pressed).
   final Set<WidgetState>? forcedStates;
@@ -157,13 +167,19 @@ class ShellRail extends StatelessWidget {
         ? (forcedStates ?? const <WidgetState>{})
         : const <WidgetState>{};
     final showFocus = forced.contains(WidgetState.focused);
-    final mark = ZylvaniMark(
-      key: const ValueKey('shell-rail-brand-mark'),
-      size: markSize,
-      strokeColor: colors.fg
-    );
+    final label = brandLabel ?? 'Zylvani';
+    final mark = brandMark != null
+        ? KeyedSubtree(
+            key: const ValueKey('shell-rail-brand-mark'),
+            child: brandMark!,
+          )
+        : ZylvaniMark(
+            key: const ValueKey('shell-rail-brand-mark'),
+            size: markSize,
+            strokeColor: colors.fg,
+          );
     if (onHome == null) {
-      return Semantics(label: 'Zylvani', image: true, child: mark);
+      return Semantics(label: label, image: true, child: mark);
     }
     final button = Material(
       color: Colors.transparent,
@@ -185,10 +201,10 @@ class ShellRail extends StatelessWidget {
       ),
     );
     return AppTooltip(
-      message: 'Zylvani',
+      message: label,
       child: Semantics(
         button: true,
-        label: 'Zylvani',
+        label: label,
         excludeSemantics: true,
         // The exclusion drops the child InkWell actions; keep tap on the node.
         onTap: onHome,
