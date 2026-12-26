@@ -11,3 +11,4 @@ export 'filter_token_chip.dart';
 export 'filter_toolbar.dart';
 export 'multi_filter_chip_group.dart';
 export 'app_filter_bar.dart';
+export 'app_collapsible_filter_bar.dart';

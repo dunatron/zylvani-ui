@@ -1,6 +1,6 @@
 name: zylvani_ui
 description: Zylvani shared Flutter design system backed by W3C DTCG tokens and ZylvaniTheme.
-version: 0.21.0
+version: 0.22.0
 repository: https://github.com/dunatron/zylvani-ui
 issue_tracker: https://github.com/dunatron/zylvani-ui/issues
 topics:

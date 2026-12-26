@@ -29,3 +29,8 @@ export 'widgets/telemetry/time_domain_controller.dart';
 export 'widgets/dataviz/app_metric_tile.dart';
 export 'widgets/telemetry/app_geo_map.dart';
 export 'widgets/telemetry/app_time_range_picker.dart';
+export 'widgets/filters/app_collapsible_filter_bar.dart';
+export 'widgets/layout/app_explorer_layout.dart';
+export 'widgets/layout/app_workbench_layout.dart';
+export 'widgets/telemetry/app_check_in_strip.dart';
+export 'widgets/telemetry/app_flow_diagram.dart';

@@ -43,3 +43,5 @@ export 'app_breadcrumb.dart';
 export 'app_split_pane.dart';
 export 'app_divider.dart';
 export 'app_surface_card.dart';
+export 'app_explorer_layout.dart';
+export 'app_workbench_layout.dart';
