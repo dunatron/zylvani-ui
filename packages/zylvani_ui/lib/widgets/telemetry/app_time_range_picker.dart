@@ -101,7 +101,75 @@ class AppTimeRangePreset {
   int get hashCode => Object.hash(id, shortLabel, label, duration);
 }
 
-/// Compact time-range preset strip with optional custom-range trigger and reset
+
+/// Selectable display time zone for [AppTimeRangePicker].
+@immutable
+class AppTimeZoneOption {
+  const AppTimeZoneOption({
+    required this.id,
+    required this.label,
+    required this.shortLabel,
+    this.offset,
+    this.isLocal = false,
+  });
+
+  /// Stable identifier (for example, 'utc', 'local', 'Pacific/Auckland').
+  final String id;
+
+  /// Descriptive label displayed in the time-zone menu.
+  final String label;
+
+  /// Compact badge label (for example, 'UTC', 'Local', 'UTC+13').
+  final String shortLabel;
+
+  /// Fixed UTC offset applied when [isLocal] is false. Null defaults to UTC.
+  final Duration? offset;
+
+  /// When true, converts timestamps using `DateTime.toLocal()`.
+  final bool isLocal;
+
+  static const AppTimeZoneOption utc = AppTimeZoneOption(
+    id: 'utc',
+    label: 'UTC (Coordinated Universal Time)',
+    shortLabel: 'UTC',
+    offset: Duration.zero,
+  );
+
+  static const AppTimeZoneOption local = AppTimeZoneOption(
+    id: 'local',
+    label: 'Local browser time',
+    shortLabel: 'Local',
+    isLocal: true,
+  );
+
+  static const List<AppTimeZoneOption> defaults = <AppTimeZoneOption>[
+    local,
+    utc,
+  ];
+
+  /// Converts [dt] into wall-clock components representing this time zone.
+  DateTime apply(DateTime dt) {
+    if (isLocal) return dt.toLocal();
+    final utcTime = dt.toUtc();
+    if (offset == null || offset == Duration.zero) return utcTime;
+    return utcTime.add(offset!);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppTimeZoneOption &&
+          id == other.id &&
+          shortLabel == other.shortLabel &&
+          offset == other.offset &&
+          isLocal == other.isLocal;
+
+  @override
+  int get hashCode => Object.hash(id, shortLabel, offset, isLocal);
+}
+
+/// Compact time-range preset strip with optional custom-range trigger, reset,
+/// time-zone selector, and integrated histogram brush
 /// control, bound to [ZylvaniTimeDomainController] or standalone callbacks.
 class AppTimeRangePicker extends StatefulWidget {
   const AppTimeRangePicker({
@@ -117,6 +185,14 @@ class AppTimeRangePicker extends StatefulWidget {
     this.onCustomRange,
     this.onPickCustomRange,
     this.showReset = true,
+    this.showTimeZone = false,
+    this.timeZone,
+    this.timeZones = AppTimeZoneOption.defaults,
+    this.onTimeZoneChanged,
+    this.showBrush = false,
+    this.brushBucketValues,
+    this.brushHeight = 44,
+    this.brushShowLabels = true,
     this.nowBuilder,
     this.semanticsIdentifier,
   });
@@ -161,6 +237,32 @@ class AppTimeRangePicker extends StatefulWidget {
   /// Whether to show a Reset button when the active window is zoomed inside
   /// the full domain.
   final bool showReset;
+
+  /// Whether to show the time-zone selector pill (also shown automatically when
+  /// [timeZone] or [onTimeZoneChanged] is provided).
+  final bool showTimeZone;
+
+  /// Active time-zone option for formatting displayed timestamps.
+  final AppTimeZoneOption? timeZone;
+
+  /// Available time-zone options in the selector menu.
+  final List<AppTimeZoneOption> timeZones;
+
+  /// Invoked when the user picks a different time zone.
+  final ValueChanged<AppTimeZoneOption>? onTimeZoneChanged;
+
+  /// Renders an integrated [AppTimeRangeBrush] below the preset strip.
+  /// Also enabled automatically when [brushBucketValues] is non-null.
+  final bool showBrush;
+
+  /// Optional histogram density buckets rendered inside the integrated brush.
+  final List<double>? brushBucketValues;
+
+  /// Height of the integrated histogram brush strip.
+  final double brushHeight;
+
+  /// Whether to show start/end labels beneath the integrated brush.
+  final bool brushShowLabels;
 
   /// Clock provider for relative preset calculations when no domain end exists.
   final DateTime Function()? nowBuilder;
@@ -323,60 +425,104 @@ class _AppTimeRangePickerState extends State<AppTimeRangePicker> {
     final typography = theme.typography;
     final activeId = _activePresetId;
 
+    final showTz =
+        widget.showTimeZone ||
+        widget.timeZone != null ||
+        widget.onTimeZoneChanged != null;
+    final activeTz =
+        widget.timeZone ??
+        (widget.timeZones.isNotEmpty
+            ? widget.timeZones.first
+            : AppTimeZoneOption.local);
+    final showBrushStrip =
+        (widget.showBrush || widget.brushBucketValues != null) &&
+        (_effectiveFull != null || widget.controller != null);
+
+    final controls = Wrap(
+      spacing: spacing.s2,
+      runSpacing: spacing.s2,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: colors.muted,
+            borderRadius: radii.smAll,
+            border: Border.all(color: colors.border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final preset in widget.presets)
+                _PresetChip(
+                  label: preset.shortLabel,
+                  semanticLabel: preset.label,
+                  selected: preset.id == activeId,
+                  onTap: () => _selectPreset(preset),
+                ),
+            ],
+          ),
+        ),
+        if (widget.showCustomRange)
+          _ActionPill(
+            icon: Icons.date_range_outlined,
+            label: widget.customRangeLabel,
+            selected: activeId == null && _effectiveRange != null,
+            onTap: _handleCustomRange,
+          ),
+        if (showTz)
+          _TimeZonePill(
+            active: activeTz,
+            options: widget.timeZones,
+            onSelected: widget.onTimeZoneChanged,
+          ),
+        if (widget.showReset && _isZoomed)
+          _ActionPill(
+            icon: Icons.refresh_rounded,
+            label: 'Reset',
+            selected: false,
+            onTap: _handleReset,
+          ),
+        if (_effectiveRange != null)
+          Text(
+            _formatRangeSummary(
+              _effectiveRange!,
+              timeZone: showTz ? activeTz : null,
+            ),
+            style: typography.monoSm.copyWith(
+              color: colors.textMuted,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+      ],
+    );
+
     return ZylvaniTestSemantics(
       container: true,
       explicitChildNodes: true,
       identifier: widget.semanticsIdentifier,
       label: 'Time range picker',
-      child: Wrap(
-        spacing: spacing.s2,
-        runSpacing: spacing.s2,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              color: colors.muted,
-              borderRadius: radii.smAll,
-              border: Border.all(color: colors.border),
-            ),
-            child: Row(
+      child: showBrushStrip
+          ? Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final preset in widget.presets)
-                  _PresetChip(
-                    label: preset.shortLabel,
-                    semanticLabel: preset.label,
-                    selected: preset.id == activeId,
-                    onTap: () => _selectPreset(preset),
-                  ),
+                controls,
+                SizedBox(height: spacing.s2),
+                AppTimeRangeBrush(
+                  controller: widget.controller,
+                  fullDomain: widget.controller == null ? _effectiveFull : null,
+                  selection: widget.controller == null ? _effectiveRange : null,
+                  bucketValues: widget.brushBucketValues,
+                  height: widget.brushHeight,
+                  showLabels: widget.brushShowLabels,
+                  onSelectionEnd: widget.controller == null
+                      ? widget.onChanged
+                      : (range) => widget.onChanged?.call(range),
+                ),
               ],
-            ),
-          ),
-          if (widget.showCustomRange)
-            _ActionPill(
-              icon: Icons.date_range_outlined,
-              label: widget.customRangeLabel,
-              selected: activeId == null && _effectiveRange != null,
-              onTap: _handleCustomRange,
-            ),
-          if (widget.showReset && _isZoomed)
-            _ActionPill(
-              icon: Icons.refresh_rounded,
-              label: 'Reset',
-              selected: false,
-              onTap: _handleReset,
-            ),
-          if (_effectiveRange != null)
-            Text(
-              _formatRangeSummary(_effectiveRange!),
-              style: typography.monoSm.copyWith(
-                color: colors.textMuted,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-        ],
-      ),
+            )
+          : controls,
     );
   }
 }
@@ -853,7 +999,104 @@ String _formatStamp(DateTime d, Duration span) {
   return '$m/$day';
 }
 
-String _formatRangeSummary(DateTimeRange range) {
+
+class _TimeZonePill extends StatelessWidget {
+  const _TimeZonePill({
+    required this.active,
+    required this.options,
+    this.onSelected,
+  });
+
+  final AppTimeZoneOption active;
+  final List<AppTimeZoneOption> options;
+  final ValueChanged<AppTimeZoneOption>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ZylvaniTheme.of(context);
+    final colors = theme.colors;
+    final radii = theme.radii;
+    final typography = theme.typography;
+
+    final pill = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: radii.smAll,
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.public_rounded, size: 14, color: colors.textMuted),
+          const SizedBox(width: 5),
+          Text(
+            active.shortLabel,
+            style: typography.monoSm.copyWith(
+              color: colors.text,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          if (onSelected != null && options.length > 1) ...[
+            const SizedBox(width: 3),
+            Icon(Icons.expand_more_rounded, size: 14, color: colors.textSubtle),
+          ],
+        ],
+      ),
+    );
+
+    if (onSelected == null || options.length <= 1) {
+      return Semantics(label: 'Time zone ${active.label}', child: pill);
+    }
+
+    return PopupMenuButton<AppTimeZoneOption>(
+      tooltip: 'Time zone',
+      onSelected: onSelected,
+      itemBuilder: (context) => [
+        for (final tz in options)
+          PopupMenuItem<AppTimeZoneOption>(
+            value: tz,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    tz.label,
+                    style: typography.body.copyWith(
+                      color: colors.text,
+                      fontWeight: tz.id == active.id
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  tz.shortLabel,
+                  style: typography.monoSm.copyWith(
+                    color: colors.textMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                if (tz.id == active.id) ...[
+                  const SizedBox(width: 6),
+                  Icon(Icons.check_rounded, size: 14, color: colors.accent),
+                ],
+              ],
+            ),
+          ),
+      ],
+      child: pill,
+    );
+  }
+}
+
+String _formatRangeSummary(
+  DateTimeRange range, {
+  AppTimeZoneOption? timeZone,
+}) {
   final span = range.duration;
-  return '${_formatStamp(range.start, span)} → ${_formatStamp(range.end, span)}';
+  final start = timeZone != null ? timeZone.apply(range.start) : range.start;
+  final end = timeZone != null ? timeZone.apply(range.end) : range.end;
+  final suffix = timeZone != null ? ' ${timeZone.shortLabel}' : '';
+  return '${_formatStamp(start, span)} → ${_formatStamp(end, span)}$suffix';
 }

@@ -65,3 +65,5 @@ export 'widgets/slivers/slivers.dart';
 export 'widgets/states/states.dart';
 export 'widgets/tables/tables.dart';
 export 'widgets/typography/typography.dart';
+export 'widgets/telemetry/app_time_range_picker.dart';
+export 'widgets/telemetry/time_domain_controller.dart';
