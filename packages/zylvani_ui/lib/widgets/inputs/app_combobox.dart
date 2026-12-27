@@ -8,6 +8,7 @@ import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../buttons/zylvani_interactive_surface.dart';
 import '../../foundation/zylvani_reduce_motion.dart';
+import '../overlays/app_tooltip.dart';
 
 /// One selectable option in an [AppCombobox].
 @immutable
@@ -743,7 +744,7 @@ class _ClearIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = ZylvaniTheme.of(context).colors;
-    return Tooltip(
+    return AppTooltip(
       message: tooltip,
       child: ZylvaniInteractiveSurface(
         onTap: onTap,

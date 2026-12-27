@@ -166,16 +166,20 @@ class _AppWorkbenchLayoutState extends State<AppWorkbenchLayout> {
                 ),
                 child: Row(
                   children: [
-                    _WorkbenchTabPill(
-                      label: widget.editorTabLabel,
-                      selected: _compactTab == 0,
-                      onTap: () => setState(() => _compactTab = 0),
+                    Flexible(
+                      child: _WorkbenchTabPill(
+                        label: widget.editorTabLabel,
+                        selected: _compactTab == 0,
+                        onTap: () => setState(() => _compactTab = 0),
+                      ),
                     ),
                     SizedBox(width: spacing.s2),
-                    _WorkbenchTabPill(
-                      label: widget.resultsTabLabel,
-                      selected: _compactTab == 1,
-                      onTap: () => setState(() => _compactTab = 1),
+                    Flexible(
+                      child: _WorkbenchTabPill(
+                        label: widget.resultsTabLabel,
+                        selected: _compactTab == 1,
+                        onTap: () => setState(() => _compactTab = 1),
+                      ),
                     ),
                     const Spacer(),
                     if (widget.sidePanel != null)
@@ -373,9 +377,7 @@ class _WorkbenchTabPill extends StatelessWidget {
           decoration: BoxDecoration(
             color: selected ? colors.accent : Colors.transparent,
             borderRadius: BorderRadius.circular(radii.sm),
-            border: Border.all(
-              color: selected ? colors.accent : colors.border,
-            ),
+            border: Border.all(color: selected ? colors.accent : colors.border),
           ),
           child: Text(
             label,

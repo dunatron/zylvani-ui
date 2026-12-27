@@ -65,7 +65,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'changed');
       expect(changes, isEmpty);
       expect(
-        tester.widget<Tooltip>(find.byType(Tooltip)).message,
+        tester.widget<AppTooltip>(find.byType(AppTooltip)).message,
         'Only owners can rename',
       );
     });
@@ -105,15 +105,13 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _harness(
-          const FormTextField(
-            label: 'API key',
-            obscureText: true,
-          ),
-        ),
+        _harness(const FormTextField(label: 'API key', obscureText: true)),
       );
 
-      expect(tester.widget<TextField>(find.byType(TextField)).obscureText, isTrue);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).obscureText,
+        isTrue,
+      );
       expect(find.text('Reveal'), findsOneWidget);
 
       await tester.tap(find.text('Reveal'));
@@ -126,7 +124,10 @@ void main() {
 
       await tester.tap(find.text('Hide'));
       await tester.pump();
-      expect(tester.widget<TextField>(find.byType(TextField)).obscureText, isTrue);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).obscureText,
+        isTrue,
+      );
     });
 
     testWidgets('read-only field keeps its value and stays focusable', (
@@ -189,7 +190,7 @@ void main() {
       expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
       await tester.tap(find.byType(Switch), warnIfMissed: false);
       expect(values, isEmpty);
-      expect(find.byType(Tooltip), findsOneWidget);
+      expect(find.byType(AppTooltip), findsOneWidget);
     });
 
     testWidgets('null onChanged disables the switch', (tester) async {
@@ -262,27 +263,28 @@ void main() {
       ),
     ];
 
-    testWidgets('toggling options adds and removes ids without mutating input', (
-      tester,
-    ) async {
-      final input = <String>{'a'};
-      final emitted = <Set<String>>[];
-      await tester.pumpWidget(
-        _harness(
-          FormCheckboxGroup(
-            options: options,
-            values: input,
-            onChanged: emitted.add,
+    testWidgets(
+      'toggling options adds and removes ids without mutating input',
+      (tester) async {
+        final input = <String>{'a'};
+        final emitted = <Set<String>>[];
+        await tester.pumpWidget(
+          _harness(
+            FormCheckboxGroup(
+              options: options,
+              values: input,
+              onChanged: emitted.add,
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.tap(find.text('Warnings'));
-      expect(emitted.single, {'a', 'b'});
-      await tester.tap(find.text('Errors'));
-      expect(emitted.last, isEmpty);
-      expect(input, {'a'});
-    });
+        await tester.tap(find.text('Warnings'));
+        expect(emitted.single, {'a', 'b'});
+        await tester.tap(find.text('Errors'));
+        expect(emitted.last, isEmpty);
+        expect(input, {'a'});
+      },
+    );
 
     testWidgets('Select all selects only enabled options', (tester) async {
       final emitted = <Set<String>>[];
@@ -303,22 +305,23 @@ void main() {
       expect(emitted.single, {'a', 'b'});
     });
 
-    testWidgets('Select all is disabled once every enabled option is selected', (
-      tester,
-    ) async {
-      final emitted = <Set<String>>[];
-      await tester.pumpWidget(
-        _harness(
-          FormCheckboxGroup(
-            options: options,
-            values: const {'a', 'b'},
-            onChanged: emitted.add,
+    testWidgets(
+      'Select all is disabled once every enabled option is selected',
+      (tester) async {
+        final emitted = <Set<String>>[];
+        await tester.pumpWidget(
+          _harness(
+            FormCheckboxGroup(
+              options: options,
+              values: const {'a', 'b'},
+              onChanged: emitted.add,
+            ),
           ),
-        ),
-      );
-      await tester.tap(find.text('Select all'));
-      expect(emitted, isEmpty);
-    });
+        );
+        await tester.tap(find.text('Select all'));
+        expect(emitted, isEmpty);
+      },
+    );
   });
 
   group('FormActionBar', () {
@@ -364,41 +367,42 @@ void main() {
       expect(primary, 0);
     });
 
-    testWidgets('saved disables primary and cancel; error shows message and allows retry', (
-      tester,
-    ) async {
-      var primary = 0;
-      await tester.pumpWidget(
-        _harness(
-          FormActionBar(
-            primaryLabel: 'Save',
-            status: FormActionBarStatus.saved,
-            placement: FormActionBarPlacement.sticky,
-            savedMessage: 'All changes saved',
-            onPrimary: () => primary++,
-            onCancel: () {},
+    testWidgets(
+      'saved disables primary and cancel; error shows message and allows retry',
+      (tester) async {
+        var primary = 0;
+        await tester.pumpWidget(
+          _harness(
+            FormActionBar(
+              primaryLabel: 'Save',
+              status: FormActionBarStatus.saved,
+              placement: FormActionBarPlacement.sticky,
+              savedMessage: 'All changes saved',
+              onPrimary: () => primary++,
+              onCancel: () {},
+            ),
           ),
-        ),
-      );
-      expect(find.text('All changes saved'), findsOneWidget);
-      await tester.tap(find.text('Save'), warnIfMissed: false);
-      expect(primary, 0);
+        );
+        expect(find.text('All changes saved'), findsOneWidget);
+        await tester.tap(find.text('Save'), warnIfMissed: false);
+        expect(primary, 0);
 
-      await tester.pumpWidget(
-        _harness(
-          FormActionBar(
-            primaryLabel: 'Save',
-            status: FormActionBarStatus.error,
-            placement: FormActionBarPlacement.sticky,
-            errorMessage: 'Name already taken',
-            onPrimary: () => primary++,
-            onCancel: () {},
+        await tester.pumpWidget(
+          _harness(
+            FormActionBar(
+              primaryLabel: 'Save',
+              status: FormActionBarStatus.error,
+              placement: FormActionBarPlacement.sticky,
+              errorMessage: 'Name already taken',
+              onPrimary: () => primary++,
+              onCancel: () {},
+            ),
           ),
-        ),
-      );
-      expect(find.text('Name already taken'), findsOneWidget);
-      await tester.tap(find.text('Save'));
-      expect(primary, 1);
-    });
+        );
+        expect(find.text('Name already taken'), findsOneWidget);
+        await tester.tap(find.text('Save'));
+        expect(primary, 1);
+      },
+    );
   });
 }

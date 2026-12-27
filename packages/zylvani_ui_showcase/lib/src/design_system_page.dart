@@ -61,13 +61,17 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
   }
 
   void _openMobileConfigurator(BuildContext context) {
-    showZylvaniDrawer<void>(
+    showAppSideDrawer<void>(
       context: context,
       title: 'Theme Configurator',
       subtitle: 'Live ZylvaniThemeOverride preview',
       semanticsIdentifier: 'showcase-configurator-drawer',
-      scrollable: false,
-      body: ZylvaniThemeConfiguratorPanel(controller: _controller),
+      // AppSideDrawer always scrolls its body; give the panel's own ListView a
+      // bounded height so the two scroll surfaces never nest unbounded.
+      body: SizedBox(
+        height: (MediaQuery.sizeOf(context).height - 120).clamp(240.0, 4000.0),
+        child: ZylvaniThemeConfiguratorPanel(controller: _controller),
+      ),
     );
   }
 
@@ -124,7 +128,10 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                           ),
                           child: Row(
                             children: [
-                              const ZylvaniMark(size: 20, semanticsIdentifier: 'showcase-brand-mark'),
+                              const ZylvaniMark(
+                                size: 20,
+                                semanticsIdentifier: 'showcase-brand-mark',
+                              ),
                               // On narrow screens (phones, 2x text) the brand
                               // label yields so the section tabs keep room and
                               // the bar never overflows.
@@ -153,10 +160,7 @@ class _ZylvaniDesignSystemPageState extends State<ZylvaniDesignSystemPage> {
                                   tabs: [
                                     for (final s
                                         in ZylvaniShowcaseSection.values)
-                                      AppTab(
-                                        label: s.label,
-                                        id: s.slug,
-                                      ),
+                                      AppTab(label: s.label, id: s.slug),
                                   ],
                                 ),
                               ),

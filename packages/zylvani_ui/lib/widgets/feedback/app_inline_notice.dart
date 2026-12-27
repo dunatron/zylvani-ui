@@ -10,6 +10,7 @@ import '../buttons/app_button.dart';
 import '../buttons/app_button_variant.dart';
 import '../layout/v_gap.dart';
 import '../typography/app_text.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Info or warning notice in the content column (no card, no soft fill).
 ///
@@ -63,7 +64,8 @@ class AppInlineNotice extends StatelessWidget {
     final desktop = width >= ZylvaniBreakpoints.navigationPhoneMax;
     final forced = forcedStates ?? const <WidgetState>{};
 
-    final iconData = icon ??
+    final iconData =
+        icon ??
         switch (tone) {
           AppInlineNoticeTone.info => AppIcons.infoOutline,
           AppInlineNoticeTone.warning => AppIcons.warningAmberOutlined,
@@ -98,16 +100,12 @@ class AppInlineNotice extends StatelessWidget {
         forcedStates: forcedStates,
       );
       if (disabled && disabledReason != null && disabledReason!.isNotEmpty) {
-        button = Tooltip(message: disabledReason!, child: button);
+        button = AppTooltip(message: disabledReason!, child: button);
       }
       action = button;
     }
 
-    final noticeIcon = Icon(
-      iconData,
-      size: ZylvaniSpace.md,
-      color: iconColor,
-    );
+    final noticeIcon = Icon(iconData, size: ZylvaniSpace.md, color: iconColor);
 
     final messageText = AppText.body(
       message,

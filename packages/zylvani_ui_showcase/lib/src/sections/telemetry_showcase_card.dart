@@ -64,7 +64,9 @@ class _TelemetryShowcaseCardState extends State<TelemetryShowcaseCard> {
     ),
   ];
 
-  static const List<({String id, String service, String title, String p95, int events})>
+  static const List<
+    ({String id, String service, String title, String p95, int events})
+  >
   _explorerIssues = [
     (
       id: 'OBS-412',
@@ -125,9 +127,7 @@ class _TelemetryShowcaseCardState extends State<TelemetryShowcaseCard> {
       }
       final wave = math.sin(i * 0.18) * 28;
       final spike = (i >= 64 && i <= 76) ? 165.0 : 0.0;
-      p95Points.add(
-        ZylvaniTimePoint(timestamp: t, value: 185 + wave + spike),
-      );
+      p95Points.add(ZylvaniTimePoint(timestamp: t, value: 185 + wave + spike));
       p50Points.add(
         ZylvaniTimePoint(timestamp: t, value: 78 + wave * 0.4 + spike * 0.25),
       );
@@ -284,7 +284,8 @@ class _TelemetryShowcaseCardState extends State<TelemetryShowcaseCard> {
             onTokensChanged: (next) => setState(() => _queryTokens = next),
             onSuggest: _suggest,
             onSubmit: (tokens) => setState(
-              () => _triageStatus = 'Executed query with ${tokens.length} filters',
+              () => _triageStatus =
+                  'Executed query with ${tokens.length} filters',
             ),
             semanticsIdentifier: 'showcase-telemetry-query',
           ),
@@ -434,43 +435,54 @@ class _TelemetryShowcaseCardState extends State<TelemetryShowcaseCard> {
                   style: type.caption.copyWith(color: colors.textMuted),
                 ),
                 const SizedBox(height: 8),
-                ZylvaniDataTable<
-                  ({String id, String service, String title, String p95, int events})
+                AppDataTable<
+                  ({
+                    String id,
+                    String service,
+                    String title,
+                    String p95,
+                    int events,
+                  })
                 >(
-                  denseExplorer: true,
-                  columnVisibilityMenu: true,
+                  dense: true,
+                  shrinkWrap: true,
+                  showColumnControl: true,
                   enableKeyboardNavigation: true,
-                  selectedIndex: _selectedIssueIndex,
-                  onSelectedIndexChanged: (i) =>
-                      setState(() => _selectedIssueIndex = i),
-                  showWindowEnd: false,
+                  focusedIndex: _selectedIssueIndex,
+                  onFocusedIndexChanged: (i) {
+                    if (i != null) setState(() => _selectedIssueIndex = i);
+                  },
                   rows: _explorerIssues,
-                  onTap: (row) => setState(
-                    () => _triageStatus = 'Inspected ${row.id} (${row.service})',
+                  onRowTap: (row) => setState(
+                    () =>
+                        _triageStatus = 'Inspected ${row.id} (${row.service})',
                   ),
                   columns: [
-                    ZylvaniColumn(
+                    AppTableColumn(
+                      id: 'issue',
                       label: 'Issue',
-                      priority: ZylvaniColumnPriority.primary,
                       flex: 3,
-                      cell: (ctx, r) => Text('${r.id} · ${r.title}'),
+                      cellBuilder: (ctx, r) => Text('${r.id} · ${r.title}'),
                     ),
-                    ZylvaniColumn(
+                    AppTableColumn(
+                      id: 'service',
                       label: 'Service',
-                      flex: 1,
-                      cell: (ctx, r) => Text(r.service),
+                      cellBuilder: (ctx, r) => Text(r.service),
                     ),
-                    ZylvaniColumn(
+                    AppTableColumn(
+                      id: 'p95',
                       label: 'p95',
                       numeric: true,
                       width: 84,
-                      cell: (ctx, r) => Text(r.p95),
+                      cellBuilder: (ctx, r) => Text(r.p95),
                     ),
-                    ZylvaniColumn(
+                    AppTableColumn(
+                      id: 'events',
                       label: 'Events',
                       numeric: true,
                       width: 80,
-                      cell: (ctx, r) => Text('${r.events}'),
+                      sortable: true,
+                      cellBuilder: (ctx, r) => Text('${r.events}'),
                     ),
                   ],
                 ),

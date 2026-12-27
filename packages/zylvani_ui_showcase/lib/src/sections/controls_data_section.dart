@@ -20,7 +20,7 @@ const _sampleRows = [
 /// Controls & Data Display section: buttons matrix, expanded Warm Obsidian
 /// input types, chips/badges, new widgets showcase (accordion, avatars,
 /// breadcrumbs, pagination, progress, banners, skeletons, stepper),
-/// [ZylvaniDataTable], and canonical empty/error states.
+/// [AppDataTable], and canonical empty/error states.
 class ControlsDataShowcaseSection extends StatefulWidget {
   const ControlsDataShowcaseSection({super.key});
 
@@ -47,7 +47,7 @@ class _ControlsDataShowcaseSectionState
   bool _bannerVisible = true;
   double _progress = 0.72;
   final Set<String> _selectedChips = {'Mono', 'Slivers'};
-  final Set<int> _selectedTableRows = {0};
+  Set<_SampleRow> _selectedTableRows = {_sampleRows.first};
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +61,7 @@ class _ControlsDataShowcaseSectionState
       header: const ZylvaniSliverHeader(
         title: 'Controls & Data Display',
         subtitle:
-            'Buttons, Warm Obsidian input suite, navigation & feedback widgets, ZylvaniDataTable, and canonical states.',
+            'Buttons, Warm Obsidian input suite, navigation & feedback widgets, AppDataTable, and canonical states.',
       ),
       slivers: [
         ZylvaniSliverSection(
@@ -158,11 +158,10 @@ class _ControlsDataShowcaseSectionState
                     children: [
                       const SizedBox(
                         width: 260,
-                        child: TextField(
-                          decoration: InputDecoration(
-                            labelText: 'Workspace Slug',
-                            hintText: 'zylvani-core',
-                          ),
+                        child: AppTextField(
+                          label: 'Workspace Slug',
+                          hint: 'zylvani-core',
+                          semanticsIdentifier: 'showcase-workspace-slug',
                         ),
                       ),
                       SizedBox(
@@ -216,27 +215,16 @@ class _ControlsDataShowcaseSectionState
                       ),
                       SizedBox(
                         width: 220,
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _selectedRole,
-                          isExpanded: true,
-                          decoration: const InputDecoration(labelText: 'Role'),
-                          items: const [
-                            DropdownMenuItem(
-                              value: 'Admin',
-                              child: Text('Admin'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'Builder',
-                              child: Text('Builder'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'Viewer',
-                              child: Text('Viewer'),
-                            ),
+                        child: AppSelect<String>(
+                          label: 'Role',
+                          value: _selectedRole,
+                          semanticsIdentifier: 'showcase-select-role',
+                          options: const [
+                            AppSelectOption(value: 'Admin', label: 'Admin'),
+                            AppSelectOption(value: 'Builder', label: 'Builder'),
+                            AppSelectOption(value: 'Viewer', label: 'Viewer'),
                           ],
-                          onChanged: (v) {
-                            if (v != null) setState(() => _selectedRole = v);
-                          },
+                          onChanged: (v) => setState(() => _selectedRole = v),
                         ),
                       ),
                     ],
@@ -415,16 +403,16 @@ class _ControlsDataShowcaseSectionState
                       AppBreadcrumbSegment(
                         label: 'Workspace',
                         icon: Icons.workspaces_outline,
-                        onTap: () => showZylvaniToast(
-                          context,
-                          message: 'Navigated to Workspace',
+                        onTap: () => showAppToast(
+                          context: context,
+                          title: 'Navigated to Workspace',
                         ),
                       ),
                       AppBreadcrumbSegment(
                         label: 'Design System',
-                        onTap: () => showZylvaniToast(
-                          context,
-                          message: 'Navigated to Design System',
+                        onTap: () => showAppToast(
+                          context: context,
+                          title: 'Navigated to Design System',
                         ),
                       ),
                       const AppBreadcrumbSegment(label: 'Components v0.7'),
@@ -606,9 +594,9 @@ class _ControlsDataShowcaseSectionState
                       body:
                           'Tabs, segmented controls, and pagination now share the 220ms emphasized curve.',
                       actionLabel: 'Inspect',
-                      onAction: () => showZylvaniToast(
-                        context,
-                        message: 'Inspecting motion tokens',
+                      onAction: () => showAppToast(
+                        context: context,
+                        title: 'Inspecting motion tokens',
                       ),
                       onDismiss: () => setState(() => _bannerVisible = false),
                       semanticsIdentifier: 'showcase-banner-info',
@@ -684,7 +672,7 @@ class _ControlsDataShowcaseSectionState
           ),
         ),
         ZylvaniSliverSection(
-          title: 'ZylvaniDataTable',
+          title: 'AppDataTable',
           count: _sampleRows.length,
           sticky: false,
           sliver: SliverToBoxAdapter(
@@ -695,36 +683,38 @@ class _ControlsDataShowcaseSectionState
                 borderRadius: BorderRadius.circular(card.radius),
                 border: Border.all(color: card.borderColor),
               ),
-              child: ZylvaniDataTable<_SampleRow>(
+              child: AppDataTable<_SampleRow>(
                 rows: _sampleRows,
-                selected: _selectedTableRows,
-                onSelect: (index, checked) => setState(() {
-                  if (checked) {
-                    _selectedTableRows.add(index);
-                  } else {
-                    _selectedTableRows.remove(index);
-                  }
-                }),
+                shrinkWrap: true,
+                showColumnControl: true,
+                semanticsIdentifier: 'showcase-data-table',
+                selectedRows: _selectedTableRows,
+                onSelectionChanged: (rows) =>
+                    setState(() => _selectedTableRows = rows),
                 columns: [
-                  ZylvaniColumn<_SampleRow>(
+                  AppTableColumn<_SampleRow>(
+                    id: 'service',
                     label: 'Service',
-                    priority: ZylvaniColumnPriority.primary,
                     flex: 2,
-                    cell: (context, row) => Text(
+                    sortable: true,
+                    copyValue: (row) => row.name,
+                    cellBuilder: (context, row) => Text(
                       row.name,
                       style: type.label.copyWith(color: colors.text),
                     ),
                   ),
-                  ZylvaniColumn<_SampleRow>(
+                  AppTableColumn<_SampleRow>(
+                    id: 'team',
                     label: 'Team',
-                    cell: (context, row) => Text(
+                    cellBuilder: (context, row) => Text(
                       row.owner,
                       style: type.body.copyWith(color: colors.textMuted),
                     ),
                   ),
-                  ZylvaniColumn<_SampleRow>(
+                  AppTableColumn<_SampleRow>(
+                    id: 'status',
                     label: 'Status',
-                    cell: (context, row) => Text(
+                    cellBuilder: (context, row) => Text(
                       row.status,
                       style: type.label.copyWith(
                         color: row.status == 'Healthy'
@@ -733,11 +723,12 @@ class _ControlsDataShowcaseSectionState
                       ),
                     ),
                   ),
-                  ZylvaniColumn<_SampleRow>(
+                  AppTableColumn<_SampleRow>(
+                    id: 'p95',
                     label: 'p95 (ms)',
                     numeric: true,
-                    priority: ZylvaniColumnPriority.key,
-                    cell: (context, row) => Text(
+                    sortable: true,
+                    cellBuilder: (context, row) => Text(
                       '${row.latencyMs} ms',
                       style: type.monoSm.copyWith(color: colors.text),
                     ),
@@ -761,9 +752,9 @@ class _ControlsDataShowcaseSectionState
                     body:
                         'Create a workspace project to start compiling architecture context.',
                     primaryLabel: 'New Project',
-                    onPrimary: () => showZylvaniToast(
-                      context,
-                      message: 'Create project tapped',
+                    onPrimary: () => showAppToast(
+                      context: context,
+                      title: 'Create project tapped',
                     ),
                   ),
                 );
@@ -772,8 +763,10 @@ class _ControlsDataShowcaseSectionState
                     title: 'Could not load deployments',
                     body:
                         'The control plane timed out after 10 seconds. Try again or check status.',
-                    onRetry: () =>
-                        showZylvaniToast(context, message: 'Retrying request…'),
+                    onRetry: () => showAppToast(
+                      context: context,
+                      title: 'Retrying request…',
+                    ),
                   ),
                 );
 

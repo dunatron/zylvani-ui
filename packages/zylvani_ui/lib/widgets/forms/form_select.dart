@@ -15,6 +15,7 @@ import '../layout/zylvani_layout.dart';
 import '../layout/zylvani_popover.dart';
 import 'form_field_frame.dart';
 import 'form_models.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Single-select over a [FormOption] list: field or compact inline trigger.
 ///
@@ -274,7 +275,7 @@ class _FormSelectState extends State<FormSelect> {
     if (widget.inline) {
       Widget inline = control;
       if (_disabled && widget.disabledTooltip != null) {
-        inline = Tooltip(message: widget.disabledTooltip!, child: inline);
+        inline = AppTooltip(message: widget.disabledTooltip!, child: inline);
       }
       return inline;
     }
@@ -291,7 +292,7 @@ class _FormSelectState extends State<FormSelect> {
     );
 
     if (_disabled && widget.disabledTooltip != null) {
-      framed = Tooltip(message: widget.disabledTooltip!, child: framed);
+      framed = AppTooltip(message: widget.disabledTooltip!, child: framed);
     }
 
     return framed;
@@ -589,7 +590,7 @@ class _SelectOptionRow extends StatelessWidget {
     );
 
     if (disabled && option.disabledReason != null) {
-      row = Tooltip(message: option.disabledReason!, child: row);
+      row = AppTooltip(message: option.disabledReason!, child: row);
     }
 
     // One node per option: radio-in-menu role, checked/selected state, the

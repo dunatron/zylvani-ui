@@ -1,0 +1,21 @@
+name: zylvani_ui_example
+description: Example app for the zylvani_ui design system.
+publish_to: none
+
+environment:
+  sdk: '^3.12.0'
+  flutter: '>=3.50.1'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  zylvani_ui:
+    path: ../
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

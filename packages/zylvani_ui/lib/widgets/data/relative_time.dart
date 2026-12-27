@@ -2,14 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_typography.dart';
+import '../overlays/app_tooltip.dart';
 
 class RelativeTime extends StatelessWidget {
-  const RelativeTime(
-    this.dateTime, {
-    super.key,
-    this.now,
-    this.style,
-  });
+  const RelativeTime(this.dateTime, {super.key, this.now, this.style});
 
   final DateTime dateTime;
 
@@ -52,7 +48,7 @@ class RelativeTime extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.zylvaniColors;
     final typography = context.zylvaniTypography;
-    return Tooltip(
+    return AppTooltip(
       message: dateTime.toUtc().toIso8601String(),
       child: Text(
         format(dateTime, now: now),

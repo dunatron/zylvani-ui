@@ -5,6 +5,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Display mode for [AppMarkdownEditor].
 enum AppMarkdownMode { write, preview, split }
@@ -189,7 +190,11 @@ class _AppMarkdownEditorState extends State<AppMarkdownEditor> {
                         icon: Icons.link_rounded,
                         tooltip: 'Link',
                         semanticsIdentifier: 'md-btn-link',
-                        onTap: () => _applyWrap('[', '](https://zylvani.com)', 'link text'),
+                        onTap: () => _applyWrap(
+                          '[',
+                          '](https://zylvani.com)',
+                          'link text',
+                        ),
                       ),
                     ],
                   ),
@@ -207,28 +212,28 @@ class _AppMarkdownEditorState extends State<AppMarkdownEditor> {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _MdModePill(
-                          label: 'Write',
-                          selected: _mode == AppMarkdownMode.write,
-                          semanticsIdentifier: 'md-mode-write',
-                          onTap: () => _setMode(AppMarkdownMode.write),
-                        ),
-                        _MdModePill(
-                          label: 'Preview',
-                          selected: _mode == AppMarkdownMode.preview,
-                          semanticsIdentifier: 'md-mode-preview',
-                          onTap: () => _setMode(AppMarkdownMode.preview),
-                        ),
-                        _MdModePill(
-                          label: 'Split',
-                          selected: _mode == AppMarkdownMode.split,
-                          semanticsIdentifier: 'md-mode-split',
-                          onTap: () => _setMode(AppMarkdownMode.split),
-                        ),
-                      ],
-                    ),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _MdModePill(
+                            label: 'Write',
+                            selected: _mode == AppMarkdownMode.write,
+                            semanticsIdentifier: 'md-mode-write',
+                            onTap: () => _setMode(AppMarkdownMode.write),
+                          ),
+                          _MdModePill(
+                            label: 'Preview',
+                            selected: _mode == AppMarkdownMode.preview,
+                            semanticsIdentifier: 'md-mode-preview',
+                            onTap: () => _setMode(AppMarkdownMode.preview),
+                          ),
+                          _MdModePill(
+                            label: 'Split',
+                            selected: _mode == AppMarkdownMode.split,
+                            semanticsIdentifier: 'md-mode-split',
+                            onTap: () => _setMode(AppMarkdownMode.split),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -273,7 +278,10 @@ class _AppMarkdownEditorState extends State<AppMarkdownEditor> {
     );
   }
 
-  Widget _buildEditorPane(ZylvaniSemanticColors colors, ZylvaniTypography type) {
+  Widget _buildEditorPane(
+    ZylvaniSemanticColors colors,
+    ZylvaniTypography type,
+  ) {
     return Container(
       constraints: BoxConstraints(minHeight: widget.minHeight),
       color: colors.bg,
@@ -295,7 +303,10 @@ class _AppMarkdownEditorState extends State<AppMarkdownEditor> {
     );
   }
 
-  Widget _buildPreviewPane(ZylvaniSemanticColors colors, ZylvaniTypography type) {
+  Widget _buildPreviewPane(
+    ZylvaniSemanticColors colors,
+    ZylvaniTypography type,
+  ) {
     return Container(
       constraints: BoxConstraints(minHeight: widget.minHeight),
       color: colors.surface,
@@ -330,7 +341,7 @@ class _FormatBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = ZylvaniTheme.of(context).colors;
-    return Tooltip(
+    return AppTooltip(
       message: tooltip,
       child: ZylvaniInteractiveSurface(
         semanticsIdentifier: semanticsIdentifier,

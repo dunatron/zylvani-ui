@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/zylvani_tokens.dart';
 import '../feedback/app_error_state.dart';
 import '../feedback/app_skeleton.dart';
+import '../overlays/app_tooltip.dart';
 
 /// One dashboard widget: header 44, padding 16, independent loading and
 /// error, stale badge, and edit mode (dashed border, grip, resize corner).
@@ -84,7 +85,7 @@ class WidgetFrame extends StatelessWidget {
                     ),
                   ),
                   if (stale)
-                    Tooltip(
+                    AppTooltip(
                       message: 'Data may be out of date',
                       child: Container(
                         padding: const EdgeInsets.symmetric(

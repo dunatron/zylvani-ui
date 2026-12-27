@@ -20,6 +20,7 @@ class ZylvaniTestSemantics extends StatelessWidget {
     required this.child,
     this.identifier,
     this.label,
+    this.tooltip,
     this.hint,
     this.value,
     this.button,
@@ -42,6 +43,10 @@ class ZylvaniTestSemantics extends StatelessWidget {
 
   /// Accessible name exposed to assistive tech and test selectors.
   final String? label;
+
+  /// Tooltip text announced by assistive tech, kept separate from [label] so a
+  /// wrapped control keeps its own accessible name (matches Material Tooltip).
+  final String? tooltip;
 
   /// Optional supplemental hint (e.g. validation or action guidance).
   final String? hint;
@@ -74,6 +79,7 @@ class ZylvaniTestSemantics extends StatelessWidget {
     final hasAny =
         identifier != null ||
         label != null ||
+        tooltip != null ||
         hint != null ||
         value != null ||
         button != null ||
@@ -91,10 +97,7 @@ class ZylvaniTestSemantics extends StatelessWidget {
 
     Widget target = child;
     if (attachKey && identifier != null) {
-      target = KeyedSubtree(
-        key: ValueKey<String>(identifier!),
-        child: target,
-      );
+      target = KeyedSubtree(key: ValueKey<String>(identifier!), child: target);
     }
 
     if (!hasAny) return target;
@@ -102,6 +105,7 @@ class ZylvaniTestSemantics extends StatelessWidget {
     return Semantics(
       identifier: identifier,
       label: label,
+      tooltip: tooltip,
       hint: hint,
       value: value,
       button: button,

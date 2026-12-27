@@ -13,6 +13,7 @@ import 'page_header_back.dart';
 import '../shell/shell_a11y.dart';
 import 'zylvani_layout.dart';
 import 'v_gap.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Page name already drawn in the compact top bar.
 ///
@@ -160,7 +161,7 @@ class PageHeader extends StatelessWidget {
               ));
     final tooltip = subtitleTooltip?.trim();
     if (resolvedSubtitle != null && tooltip != null && tooltip.isNotEmpty) {
-      resolvedSubtitle = Tooltip(message: tooltip, child: resolvedSubtitle);
+      resolvedSubtitle = AppTooltip(message: tooltip, child: resolvedSubtitle);
     }
     final helpTip = AppHelpContent.resolve(
       help: help,
@@ -179,9 +180,7 @@ class PageHeader extends StatelessWidget {
       padding: EdgeInsets.only(bottom: vPad),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: colors.border),
-          ),
+          border: Border(bottom: BorderSide(color: colors.border)),
         ),
         child: Padding(
           // Inner bottom pad keeps header actions (Manage billing) above
@@ -220,10 +219,7 @@ class PageHeader extends StatelessWidget {
               final actionMax = actions.isEmpty || !maxWidth.isFinite
                   ? 0.0
                   : (maxWidth - titleFloor - pillReserve - gap - pagerReserve)
-                        .clamp(
-                          0.0,
-                          maxWidth,
-                        );
+                        .clamp(0.0, maxWidth);
               final labelledBar = actions.isEmpty
                   ? 0.0
                   : packedPageActionBarWidth(
@@ -349,15 +345,10 @@ class PageHeader extends StatelessWidget {
                         ],
                         if (actionBar != null) ...[
                           if (helpTip != null || resolvedSubtitle != null)
-                            SizedBox(
-                              height: compact ? spacing.s2 : spacing.s3,
-                            ),
+                            SizedBox(height: compact ? spacing.s2 : spacing.s3),
                           actionBar,
                         ],
-                        if (meta != null) ...[
-                          VGap.sm(),
-                          meta!,
-                        ],
+                        if (meta != null) ...[VGap.sm(), meta!],
                       ],
                     )
                   : Column(
@@ -367,9 +358,7 @@ class PageHeader extends StatelessWidget {
                         ?titleBlock,
                         if (actionBar != null) ...[
                           if (titleBlock != null)
-                            SizedBox(
-                              height: compact ? spacing.s2 : spacing.s3,
-                            ),
+                            SizedBox(height: compact ? spacing.s2 : spacing.s3),
                           actionBar,
                         ],
                       ],
@@ -380,10 +369,7 @@ class PageHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (back != null) ...[
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: back,
-                    ),
+                    Align(alignment: Alignment.centerLeft, child: back),
                     SizedBox(height: spacing.s2),
                   ],
                   headerBody,
@@ -426,10 +412,7 @@ class _ChromeTitleRemainder extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: AppHelpTip.fromContent(helpTip!),
           ),
-        if (subtitle != null) ...[
-          if (helpTip != null) VGap.sm(),
-          subtitle!,
-        ],
+        if (subtitle != null) ...[if (helpTip != null) VGap.sm(), subtitle!],
       ],
     );
   }
@@ -456,8 +439,9 @@ class _TitleBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final headingFocus = ZylvaniShellA11yScope.maybeOf(context)
-        ?.pageHeadingFocus;
+    final headingFocus = ZylvaniShellA11yScope.maybeOf(
+      context,
+    )?.pageHeadingFocus;
     final titleText = breakablePageTitle(title);
     Widget titleWidget = Text(
       titleText,
@@ -482,10 +466,7 @@ class _TitleBlock extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (preTitle != null) ...[
-          preTitle!,
-          VGap.sm(),
-        ],
+        if (preTitle != null) ...[preTitle!, VGap.sm()],
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -493,14 +474,8 @@ class _TitleBlock extends StatelessWidget {
             if (helpTip != null) AppHelpTip.fromContent(helpTip!),
           ],
         ),
-        if (subtitle != null) ...[
-          VGap.sm(),
-          subtitle!,
-        ],
-        if (meta != null) ...[
-          VGap.sm(),
-          meta!,
-        ],
+        if (subtitle != null) ...[VGap.sm(), subtitle!],
+        if (meta != null) ...[VGap.sm(), meta!],
       ],
     );
   }

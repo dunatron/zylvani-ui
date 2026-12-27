@@ -6,6 +6,7 @@ import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../branding/ai_mark.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Investigation chrome. A soft AI wash, a gradient mark, and a labelled title.
 ///
@@ -136,10 +137,7 @@ class _AiPanelHeader extends StatelessWidget {
                 ),
               ),
             ),
-            if (badge != null) ...[
-              const SizedBox(width: 4),
-              badge!,
-            ],
+            if (badge != null) ...[const SizedBox(width: 4), badge!],
             const Spacer(),
             ...actions,
             if (onCopy != null)
@@ -175,7 +173,7 @@ class _AiHeaderButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.zylvaniColors;
-    return Tooltip(
+    return AppTooltip(
       message: tooltip,
       child: Material(
         type: MaterialType.transparency,
@@ -211,9 +209,7 @@ class _AiMarkBadge extends StatelessWidget {
       child: SizedBox(
         width: 22,
         height: 22,
-        child: Center(
-          child: AiMark(size: 13, color: colors.fgOnAccent),
-        ),
+        child: Center(child: AiMark(size: 13, color: colors.fgOnAccent)),
       ),
     );
   }

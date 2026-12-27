@@ -101,7 +101,6 @@ class AppTimeRangePreset {
   int get hashCode => Object.hash(id, shortLabel, label, duration);
 }
 
-
 /// Selectable display time zone for [AppTimeRangePicker].
 @immutable
 class AppTimeZoneOption {
@@ -450,8 +449,8 @@ class _AppTimeRangePickerState extends State<AppTimeRangePicker> {
             borderRadius: radii.smAll,
             border: Border.all(color: colors.border),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (final preset in widget.presets)
                 _PresetChip(
@@ -867,8 +866,10 @@ class _AppTimeRangeBrushState extends State<AppTimeRangeBrush> {
           ),
           if (widget.showLabels) ...[
             SizedBox(height: spacing.s1),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: spacing.s2,
+              runSpacing: spacing.s1,
               children: [
                 Text(
                   _formatStamp(_fullDomain.start, _fullDomain.duration),
@@ -999,7 +1000,6 @@ String _formatStamp(DateTime d, Duration span) {
   return '$m/$day';
 }
 
-
 class _TimeZonePill extends StatelessWidget {
   const _TimeZonePill({
     required this.active,
@@ -1090,10 +1090,7 @@ class _TimeZonePill extends StatelessWidget {
   }
 }
 
-String _formatRangeSummary(
-  DateTimeRange range, {
-  AppTimeZoneOption? timeZone,
-}) {
+String _formatRangeSummary(DateTimeRange range, {AppTimeZoneOption? timeZone}) {
   final span = range.duration;
   final start = timeZone != null ? timeZone.apply(range.start) : range.start;
   final end = timeZone != null ? timeZone.apply(range.end) : range.end;

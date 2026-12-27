@@ -10,6 +10,7 @@ import '../buttons/app_icon_button.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../overlays/key_cap.dart';
 import 'zylvani_layout.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Dense top chrome with leading slot, optional search trigger, and trailing actions.
 class AppTopBar extends StatelessWidget {
@@ -104,11 +105,7 @@ class _ActionRow extends StatelessWidget {
 }
 
 class _SearchTrigger extends StatelessWidget {
-  const _SearchTrigger({
-    super.key,
-    required this.hint,
-    required this.onTap,
-  });
+  const _SearchTrigger({super.key, required this.hint, required this.onTap});
 
   final String hint;
   final VoidCallback onTap;
@@ -126,7 +123,7 @@ class _SearchTrigger extends StatelessWidget {
       TargetPlatform.windows => 'Ctrl K',
     };
 
-    return Tooltip(
+    return AppTooltip(
       message: '$hint ($shortcut)',
       child: Material(
         color: colors.bgSurface,

@@ -23,7 +23,8 @@ const _demoItems = <_DemoComponentItem>[
     name: 'ZylvaniSliverPage',
     category: 'Slivers',
     status: 'Stable',
-    summary: 'Single CustomScrollView root with responsive gutters and max-width.',
+    summary:
+        'Single CustomScrollView root with responsive gutters and max-width.',
   ),
   _DemoComponentItem(
     id: 'sliver-header',
@@ -37,7 +38,8 @@ const _demoItems = <_DemoComponentItem>[
     name: 'ZylvaniSliverFilterBar',
     category: 'Slivers',
     status: 'Stable',
-    summary: 'Pinned search + chip bar that preserves TextField focus on scroll.',
+    summary:
+        'Pinned search + chip bar that preserves TextField focus on scroll.',
   ),
   _DemoComponentItem(
     id: 'sliver-section',
@@ -62,21 +64,23 @@ const _demoItems = <_DemoComponentItem>[
   ),
   _DemoComponentItem(
     id: 'drawer',
-    name: 'ZylvaniDrawer',
+    name: 'AppSideDrawer',
     category: 'Overlays',
     status: 'Stable',
-    summary: 'Smooth right/left overlay drawer with Escape dismiss and mobile sheet.',
+    summary:
+        'Smooth right/left overlay drawer with Escape dismiss and mobile sheet.',
   ),
   _DemoComponentItem(
     id: 'dialog',
-    name: 'AppDialog',
+    name: 'AppModalDialog',
     category: 'Overlays',
     status: 'Stable',
-    summary: 'Canonical modal dialog with focus return and fullscreen mobile mode.',
+    summary:
+        'Canonical modal dialog with focus return and fullscreen mobile mode.',
   ),
   _DemoComponentItem(
     id: 'palette',
-    name: 'ShellCommandPalette',
+    name: 'AppCommandPalette',
     category: 'Overlays',
     status: 'Stable',
     summary: 'Keyboard-driven command palette for quick jumps and actions.',
@@ -86,18 +90,20 @@ const _demoItems = <_DemoComponentItem>[
     name: 'AppButton',
     category: 'Controls',
     status: 'Stable',
-    summary: 'Primary, secondary, ghost, and danger actions with loading state.',
+    summary:
+        'Primary, secondary, ghost, and danger actions with loading state.',
   ),
   _DemoComponentItem(
     id: 'table',
-    name: 'ZylvaniDataTable',
+    name: 'AppDataTable',
     category: 'Controls',
     status: 'Stable',
-    summary: 'Priority-aware data table that adapts cleanly on narrow viewports.',
+    summary:
+        'Priority-aware data table that adapts cleanly on narrow viewports.',
   ),
   _DemoComponentItem(
     id: 'toast',
-    name: 'ZylvaniToast',
+    name: 'AppToast',
     category: 'Overlays',
     status: 'Stable',
     summary: 'Floating inverse toast inset past persistent shell navigation.',
@@ -284,12 +290,13 @@ class _DemoCard extends StatelessWidget {
     final type = theme.typography;
     final card = theme.card;
     final isFlat = theme.config.surfaceStyle == ZylvaniSurfaceStyle.flat;
-    final isElevated = theme.config.surfaceStyle == ZylvaniSurfaceStyle.elevated;
+    final isElevated =
+        theme.config.surfaceStyle == ZylvaniSurfaceStyle.elevated;
 
     return ZylvaniInteractiveSurface(
-      onTap: () => showZylvaniToast(
-        context,
-        message: '${item.name} · ${item.category}',
+      onTap: () => showAppToast(
+        context: context,
+        title: '${item.name} · ${item.category}',
       ),
       showTopHighlight: true,
       borderRadius: BorderRadius.circular(card.radius),
@@ -356,9 +363,9 @@ class _DemoListRow extends StatelessWidget {
     final type = theme.typography;
 
     return ZylvaniInteractiveSurface(
-      onTap: () => showZylvaniToast(
-        context,
-        message: '${item.name} · ${item.category}',
+      onTap: () => showAppToast(
+        context: context,
+        title: '${item.name} · ${item.category}',
       ),
       borderRadius: BorderRadius.circular(theme.radii.sm),
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),

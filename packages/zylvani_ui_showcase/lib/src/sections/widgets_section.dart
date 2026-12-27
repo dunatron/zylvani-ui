@@ -4,6 +4,7 @@ import 'package:zylvani_ui/zylvani_ui.dart';
 import 'telemetry_showcase_card.dart';
 import 'ops_analytics_showcase_card.dart';
 import 'deferred_widgets_showcase.dart';
+import 'primitives_021_026_showcase.dart';
 import 'tracing_telemetry_showcase_card.dart';
 
 /// Dedicated v0.8.0 High-Craft Widgets showcase section.
@@ -60,7 +61,8 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
     start: DateTime.now().subtract(const Duration(days: 6)),
     end: DateTime.now(),
   );
-  final Set<int> _v2TableSelected = {0};
+  Set<({String name, String region, String status, String latency})>
+  _v2TableSelected = {_v2TableRows.first};
   // v0.12.0 Tier 2 Product Widgets state
   List<AppLogEntry> _demoLogs = [
     AppLogEntry(
@@ -497,7 +499,7 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
 
         // 2. Bento Metric Cards & Interactive Sparklines
         ZylvaniSliverSection(
-          title: 'Bento Metric Cards & Sparklines',
+          title: 'KPI Metric Tiles & Sparklines',
           sticky: false,
           sliver: SliverToBoxAdapter(
             child: LayoutBuilder(
@@ -515,12 +517,12 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                   children: [
                     SizedBox(
                       width: itemWidth,
-                      child: AppMetricCard(
+                      child: AppMetricTile(
                         label: 'Active Sessions',
                         value: '18,420',
                         delta: '+14.2%',
-                        caption: 'Hover sparkline to scrub',
-                        tone: AppSparklineTone.positive,
+                        subtitle: 'Hover sparkline to scrub',
+                        trend: AppMetricTrend.up,
                         semanticsIdentifier: 'metric-active-sessions',
                         sparklineValues: const [
                           12400,
@@ -534,17 +536,17 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                           17400,
                           18420,
                         ],
-                        sparklineFormatter: (v) => v.round().toString(),
                       ),
                     ),
                     SizedBox(
                       width: itemWidth,
-                      child: AppMetricCard(
+                      child: AppMetricTile(
                         label: 'Median Latency',
                         value: '24 ms',
                         delta: '-8.4%',
-                        caption: 'Global p50 edge response',
-                        tone: AppSparklineTone.accent,
+                        subtitle: 'Global p50 edge response',
+                        trend: AppMetricTrend.down,
+                        polarity: AppMetricPolarity.lowerIsBetter,
                         semanticsIdentifier: 'metric-latency',
                         sparklineValues: const [
                           34,
@@ -558,17 +560,17 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                           25,
                           24,
                         ],
-                        sparklineFormatter: (v) => '${v.round()} ms',
                       ),
                     ),
                     SizedBox(
                       width: itemWidth,
-                      child: AppMetricCard(
+                      child: AppMetricTile(
                         label: 'Error Rate',
                         value: '0.18%',
                         delta: '+0.04%',
-                        caption: '5xx responses (24h window)',
-                        tone: AppSparklineTone.negative,
+                        subtitle: '5xx responses (24h window)',
+                        trend: AppMetricTrend.up,
+                        polarity: AppMetricPolarity.lowerIsBetter,
                         semanticsIdentifier: 'metric-error-rate',
                         sparklineValues: const [
                           0.11,
@@ -582,7 +584,6 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                           0.16,
                           0.18,
                         ],
-                        sparklineFormatter: (v) => '${v.toStringAsFixed(2)}%',
                       ),
                     ),
                   ],
@@ -1860,61 +1861,76 @@ class _WidgetsShowcaseSectionState extends State<WidgetsShowcaseSection> {
                   onGhost: () {},
                 ),
                 const SizedBox(height: 12),
-                ZylvaniDataTable<
+                AppDataTable<
                   ({String name, String region, String status, String latency})
                 >(
-                  resizableColumns: true,
-                  searchable: true,
-                  filterHint: 'Filter nodes by name or region…',
-                  showWindowEnd: false,
                   rows: _v2TableRows,
-                  selected: _v2TableSelected,
-                  onSelect: (index, checked) => setState(() {
-                    if (checked) {
-                      _v2TableSelected.add(index);
-                    } else {
-                      _v2TableSelected.remove(index);
-                    }
-                  }),
-                  onClearSelection: () =>
-                      setState(() => _v2TableSelected.clear()),
-                  rowFilter: (row, q) =>
-                      row.name.toLowerCase().contains(q) ||
-                      row.region.toLowerCase().contains(q) ||
-                      row.status.toLowerCase().contains(q),
-                  bulkActions: [
-                    AppButton(
-                      label: 'Restart',
-                      variant: AppButtonVariant.secondary,
-                      size: AppButtonSize.sm,
-                      onPressed: () => showAppToast(
-                        context: context,
-                        title:
-                            'Restart queued for ${_v2TableSelected.length} node(s)',
-                        tone: AppToastTone.info,
-                      ),
-                    ),
-                  ],
+                  shrinkWrap: true,
+                  showColumnControl: true,
+                  semanticsIdentifier: 'showcase-node-table',
+                  selectedRows: _v2TableSelected,
+                  onSelectionChanged: (rows) =>
+                      setState(() => _v2TableSelected = rows),
+                  footer: _v2TableSelected.isEmpty
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text('${_v2TableSelected.length} selected'),
+                              AppButton(
+                                label: 'Restart',
+                                variant: AppButtonVariant.secondary,
+                                size: AppButtonSize.sm,
+                                onPressed: () => showAppToast(
+                                  context: context,
+                                  title:
+                                      'Restart queued for ${_v2TableSelected.length} node(s)',
+                                  tone: AppToastTone.info,
+                                ),
+                              ),
+                              AppButton(
+                                label: 'Clear selection',
+                                variant: AppButtonVariant.ghost,
+                                size: AppButtonSize.sm,
+                                onPressed: () =>
+                                    setState(() => _v2TableSelected = {}),
+                              ),
+                            ],
+                          ),
+                        ),
                   columns: [
-                    ZylvaniColumn(
+                    AppTableColumn(
+                      id: 'node',
                       label: 'Node',
-                      priority: ZylvaniColumnPriority.primary,
                       flex: 2,
-                      cell: (ctx, r) => Text(r.name),
+                      sortable: true,
+                      copyValue: (r) => r.name,
+                      cellBuilder: (ctx, r) => Text(r.name),
                     ),
-                    ZylvaniColumn(
+                    AppTableColumn(
+                      id: 'region',
                       label: 'Region',
-                      cell: (ctx, r) => Text(r.region),
+                      sortable: true,
+                      cellBuilder: (ctx, r) => Text(r.region),
                     ),
-                    ZylvaniColumn(
+                    AppTableColumn(
+                      id: 'status',
                       label: 'Status',
-                      cell: (ctx, r) => Text(r.status),
+                      cellBuilder: (ctx, r) => Text(r.status),
                     ),
-                    ZylvaniColumn(
+                    AppTableColumn(
+                      id: 'latency',
                       label: 'Latency',
                       numeric: true,
                       width: 96,
-                      cell: (ctx, r) => Text(r.latency),
+                      cellBuilder: (ctx, r) => Text(r.latency),
                     ),
                   ],
                 ),
@@ -2608,6 +2624,8 @@ Shipped **Tier 2** product widgets with *Warm Obsidian* parity:
               const OpsAnalyticsShowcaseCard(),
               const SizedBox(height: 24),
               const DeferredWidgetsShowcase(),
+              const SizedBox(height: 24),
+              const Primitives021To026Showcase(),
             ],
           ),
         ),

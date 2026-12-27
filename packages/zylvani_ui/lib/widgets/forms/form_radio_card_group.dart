@@ -11,6 +11,7 @@ import '../buttons/keyboard_focus_ring.dart';
 import '../inputs/app_radio.dart';
 import '../layout/zylvani_layout.dart';
 import 'form_models.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Radio cards for monitor type / routing: title, caption, optional trailing
 /// hint or control on a third line below the caption (left-aligned).
@@ -90,9 +91,7 @@ class FormRadioCardGroup extends StatelessWidget {
     final rows = <List<FormRadioCardOption>>[];
     for (var i = 0; i < options.length; i += cols) {
       final end = i + cols;
-      rows.add(
-        options.sublist(i, end > options.length ? options.length : end),
-      );
+      rows.add(options.sublist(i, end > options.length ? options.length : end));
     }
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -126,10 +125,7 @@ class FormRadioCardGroup extends StatelessWidget {
                 height: expandHeight && constraints.hasBoundedHeight
                     ? constraints.maxHeight
                     : null,
-                child: _buildCard(
-                  option,
-                  expandHeight: expandHeight,
-                ),
+                child: _buildCard(option, expandHeight: expandHeight),
               ),
           ],
         );
@@ -282,10 +278,7 @@ class _RadioCard extends StatelessWidget {
           ),
           if (trailing != null) ...[
             const SizedBox(height: ZylvaniSpace.xxs),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: trailing!,
-            ),
+            Align(alignment: Alignment.centerLeft, child: trailing!),
           ],
         ],
       ),
@@ -333,10 +326,7 @@ class _RadioCard extends StatelessWidget {
               vertical: ZylvaniSpace.sm,
             ),
             child: expandHeight
-                ? Align(
-                    alignment: Alignment.topLeft,
-                    child: body,
-                  )
+                ? Align(alignment: Alignment.topLeft, child: body)
                 : body,
           ),
         ),
@@ -344,7 +334,7 @@ class _RadioCard extends StatelessWidget {
     );
 
     if (disabled && disabledTooltip != null) {
-      card = Tooltip(message: disabledTooltip!, child: card);
+      card = AppTooltip(message: disabledTooltip!, child: card);
     }
 
     if (expandHeight) {

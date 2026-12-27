@@ -8,6 +8,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../../foundation/zylvani_reduce_motion.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Controls which edge of a pane stays anchored when the pane shrinks below
 /// [AppSplitPaneItem.minContentExtent] and stops resizing its inner content.
@@ -852,7 +853,7 @@ class _AppSplitPaneState extends State<AppSplitPane>
               setState(() => _draggingDivider = null);
             }
           : null,
-      child: Tooltip(message: tooltipMessage, child: grip),
+      child: AppTooltip(message: tooltipMessage, child: grip),
     );
 
     final mouseRegion = MouseRegion(

@@ -12,6 +12,7 @@ import '../../theme/tokens/elevation.dart';
 import '../typography/app_text.dart';
 import '../feedback/zylvani_overlay_lifecycle.dart';
 import '../../theme/zylvani_tokens.dart';
+import '../overlays/app_tooltip.dart';
 
 /// One row in an [AppSidebarPicker] overlay.
 class AppSidebarPickerItem {
@@ -318,7 +319,7 @@ class _PickerTrigger extends StatelessWidget {
     );
 
     if (collapsed && !isOpen) {
-      return Tooltip(message: label, child: field);
+      return AppTooltip(message: label, child: field);
     }
     return field;
   }

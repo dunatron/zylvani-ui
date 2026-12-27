@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../buttons/app_link.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Sort direction for [AppDataTable].
 enum AppTableSortDirection { ascending, descending }
@@ -261,8 +262,9 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
     }
     if (_internalFocusedIndex != null &&
         _internalFocusedIndex! >= widget.rows.length) {
-      _internalFocusedIndex =
-          widget.rows.isEmpty ? null : widget.rows.length - 1;
+      _internalFocusedIndex = widget.rows.isEmpty
+          ? null
+          : widget.rows.length - 1;
     }
   }
 
@@ -296,8 +298,7 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
     }
 
     final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.keyJ ||
-        key == LogicalKeyboardKey.arrowDown) {
+    if (key == LogicalKeyboardKey.keyJ || key == LogicalKeyboardKey.arrowDown) {
       _moveFocus(1);
       return true;
     }
@@ -390,7 +391,10 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
       widget.onSortChanged!(current.toggled());
     } else {
       widget.onSortChanged!(
-        AppTableSort(columnId: col.id, direction: AppTableSortDirection.ascending),
+        AppTableSort(
+          columnId: col.id,
+          direction: AppTableSortDirection.ascending,
+        ),
       );
     }
   }
@@ -432,7 +436,8 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
               ? constraints.maxWidth
               : MediaQuery.sizeOf(context).width;
           final visibleColumns = _visibleColumnsForWidth(width);
-          final hasBoundedHeight = constraints.maxHeight.isFinite && !widget.shrinkWrap;
+          final hasBoundedHeight =
+              constraints.maxHeight.isFinite && !widget.shrinkWrap;
 
           return Container(
             clipBehavior: Clip.antiAlias,
@@ -442,7 +447,9 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
               border: Border.all(color: colors.borderSubtle),
             ),
             child: Column(
-              mainAxisSize: hasBoundedHeight ? MainAxisSize.max : MainAxisSize.min,
+              mainAxisSize: hasBoundedHeight
+                  ? MainAxisSize.max
+                  : MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildHeader(context, visibleColumns),
@@ -457,7 +464,9 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
                 if (widget.footer != null)
                   Container(
                     decoration: BoxDecoration(
-                      border: Border(top: BorderSide(color: colors.borderSubtle)),
+                      border: Border(
+                        top: BorderSide(color: colors.borderSubtle),
+                      ),
                     ),
                     child: widget.footer!,
                   ),
@@ -478,7 +487,8 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
     final typography = theme.typography;
     final selectable = widget.onSelectionChanged != null;
     final allSelected =
-        widget.rows.isNotEmpty && widget.selectedRows.length == widget.rows.length;
+        widget.rows.isNotEmpty &&
+        widget.selectedRows.length == widget.rows.length;
     final someSelected = widget.selectedRows.isNotEmpty && !allSelected;
 
     return Container(
@@ -496,7 +506,9 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
               child: Checkbox(
                 tristate: true,
                 value: allSelected ? true : (someSelected ? null : false),
-                onChanged: widget.rows.isEmpty ? null : (_) => _toggleSelectAll(),
+                onChanged: widget.rows.isEmpty
+                    ? null
+                    : (_) => _toggleSelectAll(),
                 visualDensity: VisualDensity.compact,
               ),
             ),
@@ -591,7 +603,8 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
       child: Center(
-        child: widget.empty ??
+        child:
+            widget.empty ??
             Text(
               'No rows to display',
               style: theme.typography.body.copyWith(
@@ -610,7 +623,8 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
     return ListView.builder(
       controller: shrinkWrap ? null : _scrollController,
       shrinkWrap: shrinkWrap,
-      physics: widget.physics ??
+      physics:
+          widget.physics ??
           (shrinkWrap ? const NeverScrollableScrollPhysics() : null),
       itemExtent: _effectiveRowHeight,
       itemCount: widget.rows.length,
@@ -670,11 +684,7 @@ class _AppDataTableState<T> extends State<AppDataTable<T>> {
 }
 
 class _HeaderCell<T> extends StatelessWidget {
-  const _HeaderCell({
-    required this.column,
-    required this.sort,
-    this.onTap,
-  });
+  const _HeaderCell({required this.column, required this.sort, this.onTap});
 
   final AppTableColumn<T> column;
   final AppTableSort? sort;
@@ -692,36 +702,46 @@ class _HeaderCell<T> extends StatelessWidget {
       fontWeight: isSorted ? FontWeight.w600 : FontWeight.w500,
     );
 
-    final content = Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment:
-          column.numeric ? MainAxisAlignment.end : MainAxisAlignment.start,
-      children: [
-        Flexible(
-          child: Text(
-            column.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: labelStyle,
-          ),
-        ),
-        if (column.headerTrailing != null) ...[
-          const SizedBox(width: 4),
-          column.headerTrailing!,
-        ],
-        if (column.sortable) ...[
-          const SizedBox(width: 4),
-          Icon(
-            isSorted
-                ? (isAsc
-                    ? Icons.arrow_upward_rounded
-                    : Icons.arrow_downward_rounded)
-                : Icons.unfold_more_rounded,
-            size: 13,
-            color: isSorted ? colors.accent : colors.textSubtle,
-          ),
-        ],
-      ],
+    final label = Flexible(
+      child: Text(
+        column.label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: labelStyle,
+      ),
+    );
+    // Narrow columns (phones, squeezed flex columns) drop the sort glyph and
+    // trailing widget instead of overflowing the header row.
+    final content = LayoutBuilder(
+      builder: (context, constraints) {
+        final roomy =
+            !constraints.maxWidth.isFinite || constraints.maxWidth >= 48;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: column.numeric
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.start,
+          children: [
+            label,
+            if (roomy && column.headerTrailing != null) ...[
+              const SizedBox(width: 4),
+              column.headerTrailing!,
+            ],
+            if (roomy && column.sortable) ...[
+              const SizedBox(width: 4),
+              Icon(
+                isSorted
+                    ? (isAsc
+                          ? Icons.arrow_upward_rounded
+                          : Icons.arrow_downward_rounded)
+                    : Icons.unfold_more_rounded,
+                size: 13,
+                color: isSorted ? colors.accent : colors.textSubtle,
+              ),
+            ],
+          ],
+        );
+      },
     );
 
     final aligned = Align(
@@ -811,8 +831,7 @@ class _AppDataRowState<T> extends State<_AppDataRow<T>> {
               visualDensity: VisualDensity.compact,
             ),
           ),
-        for (final col in widget.columns)
-          _buildCellSlot(context, col),
+        for (final col in widget.columns) _buildCellSlot(context, col),
       ],
     );
 
@@ -865,9 +884,7 @@ class _AppDataRowState<T> extends State<_AppDataRow<T>> {
     final useTabular = col.numeric || col.tabular;
     final baseStyle = theme.typography.body.copyWith(
       color: colors.text,
-      fontFeatures: useTabular
-          ? const [FontFeature.tabularFigures()]
-          : null,
+      fontFeatures: useTabular ? const [FontFeature.tabularFigures()] : null,
     );
 
     Widget cell = DefaultTextStyle.merge(
@@ -950,13 +967,14 @@ class _CopyableCellState extends State<_CopyableCell> {
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: Row(
-        mainAxisAlignment:
-            widget.numeric ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: widget.numeric
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         children: [
           Flexible(child: widget.child),
           if (_hovered || _copied) ...[
             const SizedBox(width: 4),
-            Tooltip(
+            AppTooltip(
               message: _copied ? 'Copied' : 'Copy',
               child: InkWell(
                 borderRadius: BorderRadius.circular(4),

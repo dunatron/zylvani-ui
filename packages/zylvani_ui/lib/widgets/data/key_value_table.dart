@@ -15,6 +15,7 @@ import '../layout/side_split_geometry.dart';
 import '../layout/zylvani_layout.dart';
 import '../typography/app_text.dart';
 import 'copy_icon_button.dart';
+import '../overlays/app_tooltip.dart';
 
 @Deprecated('Use AppKeyValueList instead; will be removed in v1.0.0.')
 class KeyValueTable extends StatelessWidget {
@@ -406,7 +407,7 @@ class _KeyValueRowState extends State<_KeyValueRow> {
         ? value
         : null;
     if (tooltip == null) return text;
-    return Tooltip(message: tooltip, child: text);
+    return AppTooltip(message: tooltip, child: text);
   }
 
   /// Identifiers and URLs are monospaced so a long token wraps in even runs.

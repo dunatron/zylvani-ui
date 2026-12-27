@@ -10,6 +10,7 @@ import '../../theme/tokens/measure.dart';
 import '../inputs/app_text_field.dart';
 import '../typography/mono_text.dart';
 import 'form_field_frame.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Form kit text field: [FormFieldFrame] chrome around [AppTextField].
 ///
@@ -287,10 +288,7 @@ class _FormTextFieldState extends State<FormTextField> {
     );
 
     if (disabled && widget.disabledTooltip != null) {
-      framed = Tooltip(
-        message: widget.disabledTooltip!,
-        child: framed,
-      );
+      framed = AppTooltip(message: widget.disabledTooltip!, child: framed);
     }
 
     return framed;
@@ -344,10 +342,7 @@ class _FormTextFieldState extends State<FormTextField> {
     }
 
     if (parts.isEmpty) return null;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: parts,
-    );
+    return Row(mainAxisSize: MainAxisSize.min, children: parts);
   }
 }
 
