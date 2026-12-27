@@ -363,7 +363,7 @@ class _StatesMotionShowcaseSectionState
                             size: AppButtonSize.sm,
                             variant: AppButtonVariant.secondary,
                             onPressed: () {
-                              showAppDialog<void>(
+                              showAppModalDialog<void>(
                                 context: context,
                                 title: 'Smooth Dialog Transition',
                                 body: const Text(
@@ -387,7 +387,7 @@ class _StatesMotionShowcaseSectionState
                             size: AppButtonSize.sm,
                             variant: AppButtonVariant.secondary,
                             onPressed: () {
-                              showZylvaniDrawer<void>(
+                              showAppSideDrawer<void>(
                                 context: context,
                                 title: 'Smooth Drawer Transition',
                                 subtitle: 'Slide + fade + Escape dismiss',
@@ -401,9 +401,9 @@ class _StatesMotionShowcaseSectionState
                             label: 'Show Toast',
                             size: AppButtonSize.sm,
                             variant: AppButtonVariant.ghost,
-                            onPressed: () => showZylvaniToast(
-                              context,
-                              message:
+                            onPressed: () => showAppToast(
+                              context: context,
+                              title:
                                   'Motion tokens active (fast 100ms / base 160ms / moderate 240ms)',
                             ),
                           ),

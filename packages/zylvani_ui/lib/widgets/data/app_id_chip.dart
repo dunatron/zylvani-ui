@@ -6,6 +6,7 @@ import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import 'copy_icon_button.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Shortens [value] in the middle with an ellipsis so both ends stay
 /// recognisable (commit SHAs, snapshot IDs, key prefixes).
@@ -162,7 +163,7 @@ class _AppIdChipState extends State<AppIdChip> {
         ),
       );
       if (widget.tapTooltip != null) {
-        body = Tooltip(message: widget.tapTooltip!, child: body);
+        body = AppTooltip(message: widget.tapTooltip!, child: body);
       }
     } else {
       body = ZylvaniTestSemantics(

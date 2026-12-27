@@ -9,6 +9,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../../theme/zylvani_tokens.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Semantic category for a recorded event on a session replay timeline.
 enum AppReplayEventKind {
@@ -116,10 +117,7 @@ class AppReplayEvent {
 /// optionally skipped during playback.
 @immutable
 class AppReplayInactivityRange {
-  const AppReplayInactivityRange({
-    required this.start,
-    required this.end,
-  });
+  const AppReplayInactivityRange({required this.start, required this.end});
 
   /// Inclusive start offset of the inactive period.
   final Duration start;
@@ -356,7 +354,9 @@ class AppSessionReplayController extends ChangeNotifier {
     for (final range in _inactivityRanges) {
       if (range.duration <= Duration.zero) continue;
       if (range.contains(current) ||
-          (prev <= range.start && current > range.start && current < range.end)) {
+          (prev <= range.start &&
+              current > range.start &&
+              current < range.end)) {
         current = _clampDuration(range.end, Duration.zero, _duration);
       }
     }
@@ -734,12 +734,17 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
                               widget.eventRailWidth,
                             ),
                           );
-                          final vpW = (constraints.maxWidth - railW - 1 - spacing.s3 * 2)
-                              .clamp(120.0, double.infinity);
-                          final idealVpH = (vpW / widget.viewportAspectRatio).clamp(
-                            widget.viewportMinHeight,
-                            widget.viewportMaxHeight,
-                          );
+                          final vpW =
+                              (constraints.maxWidth -
+                                      railW -
+                                      1 -
+                                      spacing.s3 * 2)
+                                  .clamp(120.0, double.infinity);
+                          final idealVpH = (vpW / widget.viewportAspectRatio)
+                              .clamp(
+                                widget.viewportMinHeight,
+                                widget.viewportMaxHeight,
+                              );
                           final splitHeight = idealVpH + spacing.s3 * 2;
                           return SizedBox(
                             height: splitHeight,
@@ -858,10 +863,14 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
                   vertical: spacing.s1,
                 ),
                 decoration: BoxDecoration(
-                  color: _railVisible ? colors.accent.withValues(alpha: 0.14) : colors.surface,
+                  color: _railVisible
+                      ? colors.accent.withValues(alpha: 0.14)
+                      : colors.surface,
                   borderRadius: radii.smBr,
                   border: Border.all(
-                    color: _railVisible ? colors.accent.withValues(alpha: 0.45) : colors.border,
+                    color: _railVisible
+                        ? colors.accent.withValues(alpha: 0.45)
+                        : colors.border,
                   ),
                 ),
                 child: Row(
@@ -1089,11 +1098,12 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
                               progress: _controller.progress,
                               duration: duration,
                               inactivityRanges: _controller.inactivityRanges,
-                              hoverProgress: _hoverPosition != null &&
+                              hoverProgress:
+                                  _hoverPosition != null &&
                                       duration.inMicroseconds > 0
                                   ? (_hoverPosition!.inMicroseconds /
-                                          duration.inMicroseconds)
-                                      .clamp(0.0, 1.0)
+                                            duration.inMicroseconds)
+                                        .clamp(0.0, 1.0)
                                   : null,
                               trackColor: colors.muted,
                               progressColor: colors.accent,
@@ -1155,7 +1165,7 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
     return Positioned(
       left: left,
       top: 1,
-      child: Tooltip(
+      child: AppTooltip(
         message: '${_formatDuration(event.offset)} · ${event.title}',
         child: ZylvaniTestSemantics(
           identifier: 'replay-marker-${event.id}',
@@ -1189,8 +1199,8 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
     required Duration duration,
   }) {
     final stepSeconds = widget.stepDuration.inSeconds;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         _TransportIconButton(
           identifier: 'replay-step-back',
@@ -1206,7 +1216,7 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
           label: _controller.isPlaying ? 'Pause' : 'Play',
           button: true,
           attachKey: true,
-          child: Tooltip(
+          child: AppTooltip(
             message: _controller.isPlaying ? 'Pause (Space)' : 'Play (Space)',
             child: InkWell(
               onTap: _controller.togglePlay,
@@ -1303,7 +1313,9 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
             vertical: spacing.s1,
           ),
           decoration: BoxDecoration(
-            color: active ? colors.accent.withValues(alpha: 0.14) : Colors.transparent,
+            color: active
+                ? colors.accent.withValues(alpha: 0.14)
+                : Colors.transparent,
             borderRadius: radii.xsBr,
           ),
           child: Text(
@@ -1340,10 +1352,14 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
             vertical: spacing.s1,
           ),
           decoration: BoxDecoration(
-            color: active ? colors.accent.withValues(alpha: 0.14) : colors.raised,
+            color: active
+                ? colors.accent.withValues(alpha: 0.14)
+                : colors.raised,
             borderRadius: radii.smBr,
             border: Border.all(
-              color: active ? colors.accent.withValues(alpha: 0.45) : colors.borderSubtle,
+              color: active
+                  ? colors.accent.withValues(alpha: 0.45)
+                  : colors.borderSubtle,
             ),
           ),
           child: Row(
@@ -1355,10 +1371,14 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
                 color: active ? colors.accent : colors.textMuted,
               ),
               SizedBox(width: spacing.s1),
-              Text(
-                'Skip inactivity',
-                style: type.captionStrong.copyWith(
-                  color: active ? colors.accent : colors.textMuted,
+              Flexible(
+                child: Text(
+                  'Skip inactivity',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.captionStrong.copyWith(
+                    color: active ? colors.accent : colors.textMuted,
+                  ),
                 ),
               ),
             ],
@@ -1421,10 +1441,14 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
             vertical: spacing.s1,
           ),
           decoration: BoxDecoration(
-            color: selected ? colors.accent.withValues(alpha: 0.14) : colors.raised,
+            color: selected
+                ? colors.accent.withValues(alpha: 0.14)
+                : colors.raised,
             borderRadius: radii.fullBr,
             border: Border.all(
-              color: selected ? colors.accent.withValues(alpha: 0.45) : colors.borderSubtle,
+              color: selected
+                  ? colors.accent.withValues(alpha: 0.45)
+                  : colors.borderSubtle,
             ),
           ),
           child: Row(
@@ -1609,7 +1633,8 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
                                                         TextOverflow.ellipsis,
                                                     style: type.caption
                                                         .copyWith(
-                                                          color: colors.textMuted,
+                                                          color:
+                                                              colors.textMuted,
                                                         ),
                                                   ),
                                                 ),
@@ -1752,7 +1777,7 @@ class _TransportIconButton extends StatelessWidget {
       label: tooltip,
       button: true,
       attachKey: true,
-      child: Tooltip(
+      child: AppTooltip(
         message: tooltip,
         child: InkWell(
           onTap: onPressed,

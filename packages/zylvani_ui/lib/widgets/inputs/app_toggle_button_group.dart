@@ -6,6 +6,7 @@ import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import '../../foundation/zylvani_reduce_motion.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Single toggle option inside [AppToggleButtonGroup].
 @immutable
@@ -339,7 +340,7 @@ class _TogglePillState<T> extends State<_TogglePill<T>> {
     );
 
     if (widget.option.tooltip != null) {
-      pill = Tooltip(message: widget.option.tooltip!, child: pill);
+      pill = AppTooltip(message: widget.option.tooltip!, child: pill);
     }
     return pill;
   }

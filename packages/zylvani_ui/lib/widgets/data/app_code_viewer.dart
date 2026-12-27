@@ -224,7 +224,8 @@ class _AppCodeViewerState extends State<AppCodeViewer> {
       if (m.start > cursor) {
         children.add(TextSpan(text: code.substring(cursor, m.start)));
       }
-      final isActive = activeMatch != null &&
+      final isActive =
+          activeMatch != null &&
           m.start == activeMatch.start &&
           m.end == activeMatch.end;
       children.add(
@@ -257,13 +258,22 @@ class _AppCodeViewerState extends State<AppCodeViewer> {
     switch (language) {
       case AppCodeLanguage.log:
         if (RegExp(r'(ERROR|FATAL|CRITICAL)').hasMatch(line)) {
-          return TextSpan(text: line, style: style.copyWith(color: colors.error));
+          return TextSpan(
+            text: line,
+            style: style.copyWith(color: colors.error),
+          );
         }
         if (RegExp(r'(WARN|WARNING)').hasMatch(line)) {
-          return TextSpan(text: line, style: style.copyWith(color: colors.warn));
+          return TextSpan(
+            text: line,
+            style: style.copyWith(color: colors.warn),
+          );
         }
         if (RegExp(r'(INFO)').hasMatch(line)) {
-          return TextSpan(text: line, style: style.copyWith(color: colors.info));
+          return TextSpan(
+            text: line,
+            style: style.copyWith(color: colors.info),
+          );
         }
         return TextSpan(text: line, style: style);
       case AppCodeLanguage.httpHeaders:
@@ -332,9 +342,12 @@ class _AppCodeViewerState extends State<AppCodeViewer> {
     final code = _displayCode;
     final lines = code.split('\n');
     final query = _searchController.text;
-    final matches = _searchOpen ? _findMatches(code, query) : const <_MatchRange>[];
-    final clampedIndex =
-        matches.isEmpty ? 0 : _activeMatchIndex.clamp(0, matches.length - 1);
+    final matches = _searchOpen
+        ? _findMatches(code, query)
+        : const <_MatchRange>[];
+    final clampedIndex = matches.isEmpty
+        ? 0
+        : _activeMatchIndex.clamp(0, matches.length - 1);
 
     final monoStyle = typography.mono.copyWith(
       fontSize: 12.5,
@@ -373,8 +386,10 @@ class _AppCodeViewerState extends State<AppCodeViewer> {
                         Text(
                           '${widget.startLineNumber + i}',
                           style: monoStyle.copyWith(
-                            color: widget.highlightedLines
-                                    .contains(widget.startLineNumber + i)
+                            color:
+                                widget.highlightedLines.contains(
+                                  widget.startLineNumber + i,
+                                )
                                 ? colors.accent
                                 : colors.textSubtle,
                           ),
@@ -424,7 +439,13 @@ class _AppCodeViewerState extends State<AppCodeViewer> {
           children: [
             _buildHeader(context, colors, typography, duration),
             if (_searchOpen)
-              _buildSearchBar(context, colors, typography, matches.length, clampedIndex),
+              _buildSearchBar(
+                context,
+                colors,
+                typography,
+                matches.length,
+                clampedIndex,
+              ),
             codeBody,
           ],
         ),
@@ -448,7 +469,11 @@ class _AppCodeViewerState extends State<AppCodeViewer> {
         color: c.muted,
         border: Border(bottom: BorderSide(color: c.borderSubtle)),
       ),
-      child: Row(
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        alignment: WrapAlignment.spaceBetween,
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -462,7 +487,6 @@ class _AppCodeViewerState extends State<AppCodeViewer> {
               style: t.monoSm.copyWith(color: c.textMuted),
             ),
           ),
-          const Spacer(),
           if (widget.searchable)
             _ToolbarButton(
               icon: Icons.search_rounded,
@@ -484,13 +508,9 @@ class _AppCodeViewerState extends State<AppCodeViewer> {
             AnimatedContainer(
               duration: duration,
               decoration: BoxDecoration(
-                color: _copied
-                    ? c.success.withValues(alpha: 0.14)
-                    : c.surface,
+                color: _copied ? c.success.withValues(alpha: 0.14) : c.surface,
                 borderRadius: theme.radii.smAll,
-                border: Border.all(
-                  color: _copied ? c.success : c.borderSubtle,
-                ),
+                border: Border.all(color: _copied ? c.success : c.borderSubtle),
               ),
               child: InkWell(
                 borderRadius: theme.radii.smAll,
@@ -570,9 +590,7 @@ class _AppCodeViewerState extends State<AppCodeViewer> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
-                matchCount == 0
-                    ? '0 / 0'
-                    : '${activeIndex + 1} / $matchCount',
+                matchCount == 0 ? '0 / 0' : '${activeIndex + 1} / $matchCount',
                 style: t.monoSm.copyWith(
                   color: matchCount == 0 ? c.error : c.textMuted,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -642,9 +660,7 @@ class _ToolbarButton extends StatelessWidget {
         color: active ? colors.accent.withValues(alpha: 0.12) : colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: theme.radii.smAll,
-          side: BorderSide(
-            color: active ? colors.accent : colors.borderSubtle,
-          ),
+          side: BorderSide(color: active ? colors.accent : colors.borderSubtle),
         ),
         child: InkWell(
           borderRadius: theme.radii.smAll,

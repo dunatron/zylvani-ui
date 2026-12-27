@@ -10,6 +10,7 @@ import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/tokens/elevation.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import 'side_split_geometry.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Side-by-side start|end split with a 0–100% vertical divider.
 ///
@@ -96,7 +97,11 @@ class _AppSideSplitState extends State<AppSideSplit> {
     );
   }
 
-  void _applyKey(SideSplitKey key, {required bool shift, required double width}) {
+  void _applyKey(
+    SideSplitKey key, {
+    required bool shift,
+    required double width,
+  }) {
     final geometry = SideSplitGeometry(paneArea: width);
     final next = geometry.step(
       widget.ratio,
@@ -180,8 +185,8 @@ class _AppSideSplitState extends State<AppSideSplit> {
         final dividerLeft = collapsedStart
             ? 0.0
             : collapsedEnd
-                ? startW
-                : startW - SideSplitGeometry.hit / 2;
+            ? startW
+            : startW - SideSplitGeometry.hit / 2;
         final dividerWidth = collapsedStart || collapsedEnd
             ? SideSplitGeometry.strip
             : SideSplitGeometry.hit;
@@ -305,8 +310,9 @@ class _GlidePane extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           OverflowBox(
-            alignment:
-                alignStart ? Alignment.centerLeft : Alignment.centerRight,
+            alignment: alignStart
+                ? Alignment.centerLeft
+                : Alignment.centerRight,
             minWidth: contentW,
             maxWidth: contentW,
             minHeight: finiteH ? height : 0,
@@ -329,14 +335,8 @@ class _GlidePane extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: alignStart
-                          ? [
-                              shadow.withValues(alpha: 0),
-                              shadow,
-                            ]
-                          : [
-                              shadow,
-                              shadow.withValues(alpha: 0),
-                            ],
+                          ? [shadow.withValues(alpha: 0), shadow]
+                          : [shadow, shadow.withValues(alpha: 0)],
                     ),
                   ),
                 ),
@@ -392,10 +392,8 @@ class _Divider extends StatelessWidget {
     final percent = (ratio * 100).round();
     final collapsed = collapsedStart || collapsedEnd;
     final stepFrac = SideSplitGeometry.arrowStep / paneArea;
-    final increased =
-        ((ratio + stepFrac) * 100).round().clamp(0, 100);
-    final decreased =
-        ((ratio - stepFrac) * 100).round().clamp(0, 100);
+    final increased = ((ratio + stepFrac) * 100).round().clamp(0, 100);
+    final decreased = ((ratio - stepFrac) * 100).round().clamp(0, 100);
 
     final line = Center(
       child: SizedBox(
@@ -415,8 +413,7 @@ class _Divider extends StatelessWidget {
         dragStartBehavior: DragStartBehavior.down,
         onHorizontalDragStart: (details) =>
             onDragStart(details.globalPosition.dx),
-        onHorizontalDragUpdate: (details) =>
-            onDrag(details.globalPosition.dx),
+        onHorizontalDragUpdate: (details) => onDrag(details.globalPosition.dx),
         onHorizontalDragEnd: (_) => onDragEnd(),
         // Collapsed strip: no double-tap arena so restore fires on first tap.
         onDoubleTap: collapsed ? null : onReset,
@@ -437,8 +434,7 @@ class _Divider extends StatelessWidget {
                             icon: collapsedStart
                                 ? AppIcons.chevronRight
                                 : AppIcons.chevronLeft,
-                            tooltip:
-                                collapsedStart ? startLabel : endLabel,
+                            tooltip: collapsedStart ? startLabel : endLabel,
                             onPressed: onRestore,
                           ),
                         ),
@@ -511,7 +507,7 @@ class _StripRestoreButtonState extends State<_StripRestoreButton> {
     // Fill on Material — never foregroundDecoration.
     final fill = _hovered ? colors.stateHover : Colors.transparent;
 
-    return Tooltip(
+    return AppTooltip(
       message: widget.tooltip,
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),
@@ -530,11 +526,7 @@ class _StripRestoreButtonState extends State<_StripRestoreButton> {
                 child: SizedBox(
                   width: 24,
                   height: 24,
-                  child: Icon(
-                    widget.icon,
-                    size: 16,
-                    color: colors.fgMuted,
-                  ),
+                  child: Icon(widget.icon, size: 16, color: colors.fgMuted),
                 ),
               ),
             ),

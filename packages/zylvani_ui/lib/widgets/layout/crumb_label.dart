@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../theme/zylvani_tokens.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Turns the browser's own context menu off while a pointer is down on
 /// [child], so a long-press on a phone (or touch emulation) reaches Flutter
@@ -87,13 +88,12 @@ class CrumbLabel extends StatefulWidget {
 }
 
 class CrumbLabelState extends State<CrumbLabel> {
-  final _tooltip = GlobalKey<TooltipState>();
+  final _tooltip = AppTooltipController();
 
   /// Shows the full label if it is truncated. Returns whether it did.
   bool showFull() {
-    final state = _tooltip.currentState;
-    if (state == null) return false;
-    state.ensureTooltipVisible();
+    if (!_tooltip.isAttached) return false;
+    _tooltip.show();
     widget.onLongPressShown?.call();
     return true;
   }
@@ -118,14 +118,12 @@ class CrumbLabelState extends State<CrumbLabel> {
         final truncated = painter.didExceedMaxLines;
         painter.dispose();
         if (!truncated) return text;
-        return Tooltip(
-          key: _tooltip,
+        return AppTooltip(
+          controller: _tooltip,
           message: widget.text,
           // Hover on desktop, long-press on touch. The crumb's detector also
           // claims the long-press (showFull), so it never counts as a tap.
-          triggerMode: TooltipTriggerMode.longPress,
           waitDuration: ZylvaniMotion.standardMotion.tooltipWait,
-          showDuration: const Duration(seconds: 3),
           child: text,
         );
       },

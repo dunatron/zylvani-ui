@@ -8,6 +8,7 @@ import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/zylvani_interactive_surface.dart';
+import '../overlays/app_tooltip.dart';
 
 /// A named color swatch option for [AppColorPicker].
 @immutable
@@ -216,27 +217,29 @@ class _AppColorPickerState extends State<AppColorPicker> {
                     const SizedBox(width: 10),
                     Flexible(
                       child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (widget.label != null)
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.label != null)
+                            Text(
+                              widget.label!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.label.copyWith(color: colors.text),
+                            ),
                           Text(
-                            widget.label!,
+                            hexText,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: type.label.copyWith(color: colors.text),
+                            style: type.monoSm.copyWith(
+                              color: colors.textMuted,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                           ),
-                        Text(
-                          hexText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: type.monoSm.copyWith(
-                            color: colors.textMuted,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -274,8 +277,7 @@ class _AppColorPickerState extends State<AppColorPicker> {
                 for (final swatch in swatches)
                   _SwatchTile(
                     swatch: swatch,
-                    selected:
-                        AppColorPicker.formatHex(swatch.color) == hexText,
+                    selected: AppColorPicker.formatHex(swatch.color) == hexText,
                     onTap: () => widget.onChanged(swatch.color),
                   ),
               ],
@@ -377,7 +379,7 @@ class _SwatchTile extends StatelessWidget {
         ? ZylvaniPrimitiveColors.neutral1000
         : ZylvaniPrimitiveColors.neutral0;
 
-    return Tooltip(
+    return AppTooltip(
       message: '${swatch.name} (${AppColorPicker.formatHex(swatch.color)})',
       child: ZylvaniInteractiveSurface(
         onTap: onTap,
@@ -449,20 +451,20 @@ class _CopyHexButton extends StatelessWidget {
           const SizedBox(width: 6),
           Flexible(
             child: Stack(
-            alignment: Alignment.centerLeft,
-            children: [
-              Opacity(
-                opacity: 0,
-                child: Text('Copied Hex', style: labelStyle),
-              ),
-              Text(
-                copied ? 'Copied Hex' : 'Copy Hex',
-                style: labelStyle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
+              alignment: Alignment.centerLeft,
+              children: [
+                Opacity(
+                  opacity: 0,
+                  child: Text('Copied Hex', style: labelStyle),
+                ),
+                Text(
+                  copied ? 'Copied Hex' : 'Copy Hex',
+                  style: labelStyle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
         ],
       ),

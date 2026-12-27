@@ -6,6 +6,7 @@ import '../buttons/app_button.dart';
 import '../buttons/app_button_variant.dart';
 import '../inputs/app_checkbox.dart';
 import 'form_models.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Wrapping row of [AppCheckbox] options with a ghost Select all control.
 ///
@@ -37,10 +38,12 @@ class FormCheckboxGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final spacing = context.zylvaniSpacing;
     final interactive = enabled && onChanged != null;
-    final enabledOptions =
-        options.where((o) => o.enabled).map((o) => o.id).toSet();
-    final allSelected = enabledOptions.isNotEmpty &&
-        enabledOptions.every(values.contains);
+    final enabledOptions = options
+        .where((o) => o.enabled)
+        .map((o) => o.id)
+        .toSet();
+    final allSelected =
+        enabledOptions.isNotEmpty && enabledOptions.every(values.contains);
 
     final boxes = <Widget>[
       for (final option in options)
@@ -77,11 +80,7 @@ class FormCheckboxGroup extends StatelessWidget {
           ),
           SizedBox(height: ZylvaniSpace.xs),
         ],
-        Wrap(
-          spacing: spacing.s3,
-          runSpacing: ZylvaniSpace.xs,
-          children: boxes,
-        ),
+        Wrap(spacing: spacing.s3, runSpacing: ZylvaniSpace.xs, children: boxes),
       ],
     );
   }
@@ -111,7 +110,7 @@ class _CheckboxItem extends StatelessWidget {
 
     final reason = option.disabledReason;
     if (!option.enabled && reason != null && reason.isNotEmpty) {
-      box = Tooltip(message: reason, child: box);
+      box = AppTooltip(message: reason, child: box);
     }
 
     return box;

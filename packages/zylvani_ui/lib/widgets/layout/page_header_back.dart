@@ -5,6 +5,7 @@ import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_spacing.dart';
 import '../../theme/extensions/zylvani_typography.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Quiet parent-list link above a detail [PageHeader] title.
 class PageHeaderBack extends StatelessWidget {
@@ -28,7 +29,7 @@ class PageHeaderBack extends StatelessWidget {
     final spacing = context.zylvaniSpacing;
     final radii = context.zylvaniRadii;
 
-    return Tooltip(
+    return AppTooltip(
       message: 'Back to $label',
       child: InkWell(
         onTap: onPressed,

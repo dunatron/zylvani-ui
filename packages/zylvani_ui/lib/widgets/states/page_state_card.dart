@@ -11,6 +11,7 @@ import '../buttons/app_button_variant.dart';
 import '../layout/v_gap.dart';
 import '../typography/app_text.dart';
 import 'feedback_models.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Page-level empty / filtered / error / permission-denied archetype.
 ///
@@ -103,11 +104,11 @@ class PageStateCard extends StatelessWidget {
     final actionHeight = desktop ? spacing.controlMd : spacing.hitTarget;
     final target = forcedStatesTarget ?? _defaultTarget;
     final tileSize = spacing.controlLg;
-    final iconColor =
-        kind == PageStateKind.error ? colors.dangerFg : colors.fgMuted;
+    final iconColor = kind == PageStateKind.error
+        ? colors.dangerFg
+        : colors.fgMuted;
 
-    final hasLeadingAction =
-        primaryLabel != null || secondaryLabel != null;
+    final hasLeadingAction = primaryLabel != null || secondaryLabel != null;
 
     Widget action({
       required String label,
@@ -118,7 +119,8 @@ class PageStateCard extends StatelessWidget {
     }) {
       final forced = id == target ? forcedStates : null;
       final forcedSet = forced ?? const <WidgetState>{};
-      final disabled = forcedSet.contains(WidgetState.disabled) ||
+      final disabled =
+          forcedSet.contains(WidgetState.disabled) ||
           (onPressed == null && !actionLoading);
       Widget button = AppButton(
         label: label,
@@ -133,7 +135,7 @@ class PageStateCard extends StatelessWidget {
           id == target &&
           disabledReason != null &&
           disabledReason!.isNotEmpty) {
-        button = Tooltip(message: disabledReason!, child: button);
+        button = AppTooltip(message: disabledReason!, child: button);
       }
       return button;
     }
@@ -182,11 +184,7 @@ class PageStateCard extends StatelessWidget {
                 borderRadius: radii.mdAll,
               ),
               child: Center(
-                child: Icon(
-                  _resolvedIcon,
-                  size: 20,
-                  color: iconColor,
-                ),
+                child: Icon(_resolvedIcon, size: 20, color: iconColor),
               ),
             ),
           ),

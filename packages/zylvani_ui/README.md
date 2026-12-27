@@ -13,7 +13,7 @@ Zylvani's shared Flutter design system: canonical design tokens compiled from W3
 
 ```yaml
 dependencies:
-  zylvani_ui: ^0.20.0
+  zylvani_ui: ^0.26.0
 ```
 
 ## Usage
@@ -38,6 +38,16 @@ MaterialApp(
     ),
   ),
 );
+```
+
+## Example
+
+See [`example/`](example/) for a runnable app that switches between light and dark themes and shows buttons, inputs, metric tiles, and tooltips.
+
+```bash
+cd example
+flutter pub get
+flutter run -d chrome
 ```
 
 ## Source

@@ -9,6 +9,7 @@ import '../feedback/app_help_content.dart';
 import '../feedback/app_help_tip.dart';
 import '../layout/zylvani_layout.dart';
 import '../../theme/zylvani_tokens.dart' as v22;
+import '../overlays/app_tooltip.dart';
 
 enum MetricDeltaTone { up, down, neutral }
 
@@ -76,9 +77,7 @@ class MetricStat extends StatelessWidget {
     final phone = context.zylvaniLayout.preferPhoneLayout;
     final pad = spacing.s3;
     final valueStyle = (phone ? typography.metricSm : typography.metric)
-        .copyWith(
-          fontFeatures: const [FontFeature.tabularFigures()],
-        );
+        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
     final derived = polarity != null && current != null;
     final hasPriorWindow = previous != null && previous != 0;
@@ -140,10 +139,7 @@ class MetricStat extends StatelessWidget {
             deltaColor: deltaColor,
             deltaLabel: deltaLabel,
           ),
-          if (footnote != null) ...[
-            SizedBox(height: spacing.s1),
-            footnote!,
-          ],
+          if (footnote != null) ...[SizedBox(height: spacing.s1), footnote!],
         ],
       ),
     );
@@ -211,6 +207,6 @@ class MetricStat extends StatelessWidget {
     );
     final message = hintTooltip ?? hint;
     if (message == null) return valueAndHint;
-    return Tooltip(message: message, child: valueAndHint);
+    return AppTooltip(message: message, child: valueAndHint);
   }
 }

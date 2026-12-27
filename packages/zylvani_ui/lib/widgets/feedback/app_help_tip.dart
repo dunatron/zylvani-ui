@@ -4,6 +4,7 @@ import '../../foundation/app_icons.dart';
 import '../../theme/extensions/zylvani_colors.dart';
 import '../buttons/app_button.dart';
 import '../buttons/app_button_variant.dart';
+import '../overlays/app_tooltip.dart';
 import '../typography/app_text.dart';
 import 'app_dialog.dart';
 import 'app_help_content.dart';
@@ -44,14 +45,11 @@ class AppHelpTip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.zylvaniColors;
-    return Tooltip(
+    return AppTooltip(
       message: _tooltip,
       waitDuration: waitDuration,
-      showDuration: showDuration,
       preferBelow: true,
-      padding: const EdgeInsets.all(12),
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      constraints: const BoxConstraints(maxWidth: maxTooltipWidth),
+      maxWidth: maxTooltipWidth,
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: () => _showDialog(context),

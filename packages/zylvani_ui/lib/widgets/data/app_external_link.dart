@@ -6,6 +6,7 @@ import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_typography.dart';
 import '../buttons/keyboard_focus_ring.dart';
 import 'copy_icon_button.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Inline external link: a crisp label (or the URL itself), a subtle
 /// open-in-new-tab glyph, and an optional inline [CopyIconButton] that copies
@@ -111,7 +112,7 @@ class _AppExternalLinkState extends State<AppExternalLink> {
         button: false,
         child: Semantics(
           link: true,
-          child: Tooltip(
+          child: AppTooltip(
             message: widget.openTooltip ?? 'Open $_label in a new tab',
             child: FocusableActionDetector(
               mouseCursor: SystemMouseCursors.click,

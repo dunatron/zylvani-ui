@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../src/theme/zylvani_theme.dart';
 import '../../src/theme/zylvani_tokens.g.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Discrete status for a single cell in [AppCheckInStrip].
 enum AppCheckInStatus {
@@ -169,7 +170,7 @@ class _AppCheckInStripState extends State<AppCheckInStrip> {
             for (var i = 0; i < widget.cells.length; i++) ...[
               if (i > 0) SizedBox(width: widget.cellGap),
               Expanded(
-                child: Tooltip(
+                child: AppTooltip(
                   message: _tooltipFor(widget.cells[i]),
                   waitDuration: const Duration(milliseconds: 150),
                   child: MouseRegion(
@@ -193,7 +194,8 @@ class _AppCheckInStripState extends State<AppCheckInStrip> {
                         decoration: BoxDecoration(
                           color: _colorFor(widget.cells[i].status, colors)
                               .withValues(
-                                alpha: _hoveredIndex == null || _hoveredIndex == i
+                                alpha:
+                                    _hoveredIndex == null || _hoveredIndex == i
                                     ? 1.0
                                     : 0.55,
                               ),

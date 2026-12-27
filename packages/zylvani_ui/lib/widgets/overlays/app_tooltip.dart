@@ -10,6 +10,24 @@ import '../../foundation/zylvani_reduce_motion.dart';
 
 /// Crisp Warm Obsidian floating tooltip with optional [shortcutKeys] pill,
 /// smooth fade + subtle scale entry on motion tokens, and zero Material visual noise.
+/// Imperative handle for [AppTooltip], used when a parent gesture (for
+/// example a breadcrumb long-press) owns the trigger instead of the tooltip.
+class AppTooltipController {
+  _AppTooltipState? _state;
+
+  /// Shows the tooltip immediately. No-op when the tooltip is not mounted.
+  void show() => _state?._showNow();
+
+  /// Hides the tooltip.
+  void hide() => _state?._hide();
+
+  /// Whether the tooltip overlay is currently visible.
+  bool get isShowing => _state?._portal.isShowing ?? false;
+
+  /// Whether this controller is attached to a mounted [AppTooltip].
+  bool get isAttached => _state != null;
+}
+
 class AppTooltip extends StatefulWidget {
   const AppTooltip({
     super.key,
@@ -20,6 +38,8 @@ class AppTooltip extends StatefulWidget {
     this.preferBelow = true,
     this.verticalOffset = 8.0,
     this.semanticsIdentifier,
+    this.controller,
+    this.maxWidth = 360,
   });
 
   final String message;
@@ -30,6 +50,12 @@ class AppTooltip extends StatefulWidget {
   final double verticalOffset;
   final String? semanticsIdentifier;
 
+  /// Optional imperative handle so a parent can show or hide this tooltip.
+  final AppTooltipController? controller;
+
+  /// Upper bound on the bubble width, before the viewport clamp.
+  final double maxWidth;
+
   @override
   State<AppTooltip> createState() => _AppTooltipState();
 }
@@ -37,13 +63,14 @@ class AppTooltip extends StatefulWidget {
 class _AppTooltipState extends State<AppTooltip>
     with SingleTickerProviderStateMixin {
   final OverlayPortalController _portal = OverlayPortalController();
-  final LayerLink _link = LayerLink();
+  static const double _viewportMargin = 8.0;
   late final AnimationController _anim;
   Timer? _delayTimer;
 
   @override
   void initState() {
     super.initState();
+    widget.controller?._state = this;
     _anim = AnimationController(
       vsync: this,
       duration: ZylvaniPrimitiveMotion.fast,
@@ -51,7 +78,21 @@ class _AppTooltipState extends State<AppTooltip>
   }
 
   @override
+  void didUpdateWidget(AppTooltip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      if (oldWidget.controller?._state == this) {
+        oldWidget.controller?._state = null;
+      }
+      widget.controller?._state = this;
+    }
+  }
+
+  @override
   void dispose() {
+    if (widget.controller?._state == this) {
+      widget.controller?._state = null;
+    }
     _delayTimer?.cancel();
     _anim.dispose();
     super.dispose();
@@ -97,7 +138,7 @@ class _AppTooltipState extends State<AppTooltip>
     });
   }
 
-  Widget _buildOverlay(BuildContext context) {
+  Widget _buildOverlay(BuildContext context, OverlayChildLayoutInfo info) {
     final theme = ZylvaniTheme.of(context);
     final colors = theme.colors;
     final isDark = theme.isDark;
@@ -106,36 +147,38 @@ class _AppTooltipState extends State<AppTooltip>
       curve: ZylvaniPrimitiveMotion.emphasizedCurve,
     );
 
-    final targetAnchor = widget.preferBelow
-        ? Alignment.bottomCenter
-        : Alignment.topCenter;
-    final followerAnchor = widget.preferBelow
-        ? Alignment.topCenter
-        : Alignment.bottomCenter;
-    final dy = widget.preferBelow
-        ? widget.verticalOffset
-        : -widget.verticalOffset;
-
-    return CompositedTransformFollower(
-      link: _link,
-      showWhenUnlinked: false,
-      targetAnchor: targetAnchor,
-      followerAnchor: followerAnchor,
-      offset: Offset(0, dy),
+    final viewportCap = info.overlaySize.width - _viewportMargin * 2;
+    final maxWidth = viewportCap < widget.maxWidth
+        ? viewportCap
+        : widget.maxWidth;
+    final targetRect = MatrixUtils.transformRect(
+      info.childPaintTransform,
+      Offset.zero & info.childSize,
+    );
+    return CustomSingleChildLayout(
+      delegate: _AppTooltipPositionDelegate(
+        target: targetRect,
+        preferBelow: widget.preferBelow,
+        verticalOffset: widget.verticalOffset,
+        margin: _viewportMargin,
+      ),
       child: IgnorePointer(
         child: FadeTransition(
           opacity: curved,
           child: ScaleTransition(
             scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
-            alignment: followerAnchor,
+            alignment: widget.preferBelow
+                ? Alignment.topCenter
+                : Alignment.bottomCenter,
             child: Material(
               type: MaterialType.transparency,
               child: ZylvaniTestSemantics(
                 identifier: widget.semanticsIdentifier != null
                     ? '${widget.semanticsIdentifier}-overlay'
                     : null,
-                label: widget.message,
+                tooltip: widget.message,
                 child: Container(
+                  constraints: BoxConstraints(maxWidth: maxWidth),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 6,
@@ -159,11 +202,13 @@ class _AppTooltipState extends State<AppTooltip>
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        widget.message,
-                        style: theme.typography.caption.copyWith(
-                          color: colors.text,
-                          fontWeight: FontWeight.w500,
+                      Flexible(
+                        child: Text(
+                          widget.message,
+                          style: theme.typography.caption.copyWith(
+                            color: colors.text,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                       if (widget.shortcutKeys != null &&
@@ -184,26 +229,79 @@ class _AppTooltipState extends State<AppTooltip>
 
   @override
   Widget build(BuildContext context) {
-    return OverlayPortal(
+    return OverlayPortal.overlayChildLayoutBuilder(
       controller: _portal,
       overlayChildBuilder: _buildOverlay,
-      child: CompositedTransformTarget(
-        link: _link,
-        child: ZylvaniTestSemantics(
-          identifier: widget.semanticsIdentifier,
-          label: widget.message,
-          child: MouseRegion(
-            onEnter: (_) => _scheduleShow(),
-            onExit: (_) => _hide(),
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onLongPress: _showNow,
-              onLongPressUp: _hide,
-              child: widget.child,
-            ),
+      child: ZylvaniTestSemantics(
+        identifier: widget.semanticsIdentifier,
+        tooltip: widget.message,
+        child: MouseRegion(
+          onEnter: (_) => _scheduleShow(),
+          onExit: (_) => _hide(),
+          child: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onLongPress: _showNow,
+            onLongPressUp: _hide,
+            child: widget.child,
           ),
         ),
       ),
     );
+  }
+}
+
+/// Positions the tooltip centred on its target, flipping to the other side
+/// when the preferred side does not fit, and clamping it inside the overlay
+/// with a small viewport margin so it never spills
+/// past the viewport edges.
+class _AppTooltipPositionDelegate extends SingleChildLayoutDelegate {
+  const _AppTooltipPositionDelegate({
+    required this.target,
+    required this.preferBelow,
+    required this.verticalOffset,
+    required this.margin,
+  });
+
+  final Rect target;
+  final bool preferBelow;
+  final double verticalOffset;
+  final double margin;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    return BoxConstraints.loose(
+      constraints.biggest,
+    ).deflate(EdgeInsets.all(margin));
+  }
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final maxX = size.width - margin - childSize.width;
+    final x = (target.center.dx - childSize.width / 2).clamp(
+      margin,
+      maxX < margin ? margin : maxX,
+    );
+
+    final below = target.bottom + verticalOffset;
+    final above = target.top - verticalOffset - childSize.height;
+    final fitsBelow = below + childSize.height <= size.height - margin;
+    final fitsAbove = above >= margin;
+    double y;
+    if (preferBelow) {
+      y = fitsBelow || !fitsAbove ? below : above;
+    } else {
+      y = fitsAbove || !fitsBelow ? above : below;
+    }
+    final maxY = size.height - margin - childSize.height;
+    y = y.clamp(margin, maxY < margin ? margin : maxY);
+    return Offset(x.toDouble(), y);
+  }
+
+  @override
+  bool shouldRelayout(_AppTooltipPositionDelegate oldDelegate) {
+    return target != oldDelegate.target ||
+        preferBelow != oldDelegate.preferBelow ||
+        verticalOffset != oldDelegate.verticalOffset ||
+        margin != oldDelegate.margin;
   }
 }

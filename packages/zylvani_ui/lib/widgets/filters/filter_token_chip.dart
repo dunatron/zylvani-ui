@@ -4,6 +4,7 @@ import '../../foundation/app_icons.dart';
 import '../../theme/extensions/zylvani_colors.dart';
 import '../../theme/extensions/zylvani_radii.dart';
 import '../../theme/extensions/zylvani_typography.dart';
+import '../overlays/app_tooltip.dart';
 
 /// Active filter shown as key and value, with a remove control.
 class FilterTokenChip extends StatelessWidget {
@@ -39,9 +40,7 @@ class FilterTokenChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: active ? colors.stateSelected : colors.bgSurface,
         borderRadius: radii.smAll,
-        border: Border.all(
-          color: active ? colors.border : colors.borderStrong,
-        ),
+        border: Border.all(color: active ? colors.border : colors.borderStrong),
       ),
       child: SizedBox(
         height: 28,
@@ -49,10 +48,7 @@ class FilterTokenChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(width: 8),
-            if (leading != null) ...[
-              leading!,
-              const SizedBox(width: 6),
-            ],
+            if (leading != null) ...[leading!, const SizedBox(width: 6)],
             Text(
               labelKey,
               style: type.caption.copyWith(
@@ -74,15 +70,13 @@ class FilterTokenChip extends StatelessWidget {
               ),
             ),
             if (onRemoved != null)
-              Tooltip(
+              AppTooltip(
                 message: 'Remove $labelKey',
                 child: InkWell(
                   onTap: onRemoved,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      border: Border(
-                        left: BorderSide(color: colors.border),
-                      ),
+                      border: Border(left: BorderSide(color: colors.border)),
                     ),
                     child: SizedBox(
                       width: 26,
@@ -116,26 +110,28 @@ class AddFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.zylvaniColors;
     final type = context.zylvaniTypography;
-    final chip = RepaintBoundary(child: CustomPaint(
-      painter: _DashedRRectPainter(color: colors.borderStrong),
-      child: SizedBox(
-        height: 28,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(AppIcons.add, size: 14, color: colors.fgMuted),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: type.caption.copyWith(color: colors.fgMuted),
-              ),
-            ],
+    final chip = RepaintBoundary(
+      child: CustomPaint(
+        painter: _DashedRRectPainter(color: colors.borderStrong),
+        child: SizedBox(
+          height: 28,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(AppIcons.add, size: 14, color: colors.fgMuted),
+                const SizedBox(width: 4),
+                Text(
+                  label,
+                  style: type.caption.copyWith(color: colors.fgMuted),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ));
+    );
     if (onPressed == null) return chip;
     return InkWell(
       onTap: onPressed,
@@ -154,10 +150,7 @@ class _DashedRRectPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final path = Path()
       ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          const Radius.circular(6),
-        ),
+        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(6)),
       );
     final paint = Paint()
       ..color = color

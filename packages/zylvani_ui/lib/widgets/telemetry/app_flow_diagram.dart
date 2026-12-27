@@ -209,7 +209,10 @@ class _AppFlowDiagramState extends State<AppFlowDiagram> {
     final nodeValues = <String, double>{};
     for (final n in widget.nodes) {
       final derived = math.max(inSum[n.id] ?? 0, outSum[n.id] ?? 0);
-      nodeValues[n.id] = math.max(0.001, n.value ?? (derived > 0 ? derived : 1));
+      nodeValues[n.id] = math.max(
+        0.001,
+        n.value ?? (derived > 0 ? derived : 1),
+      );
     }
 
     const padX = 12.0;
@@ -423,10 +426,14 @@ class _AppFlowDiagramState extends State<AppFlowDiagram> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     for (final label in widget.stepLabels!)
-                      Text(
-                        label,
-                        style: typography.captionStrong.copyWith(
-                          color: colors.textMuted,
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: typography.captionStrong.copyWith(
+                            color: colors.textMuted,
+                          ),
                         ),
                       ),
                   ],
@@ -459,15 +466,17 @@ class _AppFlowDiagramState extends State<AppFlowDiagram> {
                     final match = layout.links[_hoveredLinkIndex!];
                     final pct = match.source.computedValue > 0
                         ? (match.link.value / match.source.computedValue * 100)
-                            .toStringAsFixed(1)
+                              .toStringAsFixed(1)
                         : '0.0';
-                    tooltipTitle = match.link.label ??
+                    tooltipTitle =
+                        match.link.label ??
                         '${match.source.node.label} → ${match.target.node.label}';
                     tooltipDetail = '${_fmt(match.link.value)} ($pct%)';
                   }
 
                   return MouseRegion(
-                    cursor: (_hoveredNodeId != null || _hoveredLinkIndex != null)
+                    cursor:
+                        (_hoveredNodeId != null || _hoveredLinkIndex != null)
                         ? SystemMouseCursors.click
                         : SystemMouseCursors.basic,
                     onHover: (e) => _updateHover(e.localPosition, layout),
@@ -523,27 +532,38 @@ class _AppFlowDiagramState extends State<AppFlowDiagram> {
                           ),
                           if (tooltipTitle != null && _hoverPos != null)
                             Positioned(
-                              left: (_hoverPos!.dx + 12)
-                                  .clamp(4.0, math.max(4.0, canvasSize.width - 190)),
-                              top: (_hoverPos!.dy - 40)
-                                  .clamp(4.0, math.max(4.0, canvasSize.height - 52)),
+                              left: (_hoverPos!.dx + 12).clamp(
+                                4.0,
+                                math.max(4.0, canvasSize.width - 190),
+                              ),
+                              top: (_hoverPos!.dy - 40).clamp(
+                                4.0,
+                                math.max(4.0, canvasSize.height - 52),
+                              ),
                               child: IgnorePointer(
                                 child: Container(
-                                  key: const ValueKey('app_flow_diagram_tooltip'),
-                                  constraints: const BoxConstraints(maxWidth: 184),
+                                  key: const ValueKey(
+                                    'app_flow_diagram_tooltip',
+                                  ),
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 184,
+                                  ),
                                   padding: EdgeInsets.symmetric(
                                     horizontal: spacing.s2,
                                     vertical: spacing.s1 + 2,
                                   ),
                                   decoration: BoxDecoration(
                                     color: colors.raised,
-                                    borderRadius: BorderRadius.circular(radii.sm),
+                                    borderRadius: BorderRadius.circular(
+                                      radii.sm,
+                                    ),
                                     border: Border.all(
                                       color: colors.borderStrong,
                                     ),
                                   ),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
@@ -618,13 +638,12 @@ class _FlowDiagramPainter extends CustomPainter {
     // Draw links first
     for (var i = 0; i < layout.links.length; i++) {
       final l = layout.links[i];
-      final isHighlighted = hoveredLinkIndex == i ||
+      final isHighlighted =
+          hoveredLinkIndex == i ||
           (hoveredNodeId != null &&
               (l.source.node.id == hoveredNodeId ||
                   l.target.node.id == hoveredNodeId));
-      final alpha = !hasHover
-          ? 0.28
-          : (isHighlighted ? 0.62 : 0.08);
+      final alpha = !hasHover ? 0.28 : (isHighlighted ? 0.62 : 0.08);
       final paint = Paint()
         ..color = l.color.withValues(alpha: alpha)
         ..style = PaintingStyle.fill;
@@ -633,7 +652,8 @@ class _FlowDiagramPainter extends CustomPainter {
 
     // Draw nodes and labels
     for (final n in layout.nodes) {
-      final isHighlighted = hoveredNodeId == n.node.id ||
+      final isHighlighted =
+          hoveredNodeId == n.node.id ||
           (hoveredLinkIndex != null &&
               hoveredLinkIndex! < layout.links.length &&
               (layout.links[hoveredLinkIndex!].source.node.id == n.node.id ||
@@ -665,7 +685,13 @@ class _FlowDiagramPainter extends CustomPainter {
       final dy = (n.rect.center.dy - tp.height / 2)
           .clamp(0.0, math.max(0.0, size.height - tp.height))
           .toDouble();
-      tp.paint(canvas, Offset(dx.clamp(4.0, math.max(4.0, size.width - tp.width - 4)).toDouble(), dy));
+      tp.paint(
+        canvas,
+        Offset(
+          dx.clamp(4.0, math.max(4.0, size.width - tp.width - 4)).toDouble(),
+          dy,
+        ),
+      );
     }
   }
 
