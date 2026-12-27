@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.26.1
+
+- Fixed `AppTooltip` overlay sizing under `OverlayPortal` so tooltip bubbles hug their text and stay clamped inside the viewport. This fixes oversized `AppIconButton` and `AppPopoverMenu` tooltips on desktop and mobile.
+- Migrated `AppHelpTip` and `CrumbLabel` to `AppTooltip`, and exported `AppTooltipController`.
+- Fixed narrow-viewport overflows in `AppDataTable`, `AppTimeRangePicker`, `AppFlowDiagram`, `AppCodeViewer`, `AppSessionReplayPlayer`, and `AppWorkbenchLayout`.
+- Added an `example/` app, updated `README.md`, and upgraded `zylvani_ui_showcase` to `^0.26.0` with coverage of the 0.21–0.26 components.
+
 ## 0.26.0
 
 - **Legacy duplicate consolidation (pre-1.0.0):** Marked the remaining overlapping legacy widget families as deprecated. Every deprecated API stays exported with its behaviour unchanged until 1.0.0, so existing callers keep compiling; migrate to the canonical replacement below.
