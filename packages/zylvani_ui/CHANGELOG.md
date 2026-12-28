@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.27.1
+
+- Fixed the `AppProgressMetricBar` single-line header readout (`valueLabel` or percentage) sitting near the middle of the bar. The label now takes the leading space and the readout is pinned to the trailing edge of the bar, while long readouts still ellipsize and the header still stacks the readout below the label at large text scales when both no longer fit on one line.
+
 ## 0.27.0
 
 - Added `AppDropdownField<T>`, a responsive dropdown form and filter-bar field built on `DropdownButtonFormField`. `isExpanded` defaults to `true`, and plain `Text` item labels are ellipsized on one line, so long labels truncate instead of overflowing compact filter rows or 320 px / 390 px viewports, including at 2x text. Supports `items` or the typed `AppDropdownField.options` constructor with `AppDropdownOption<T>`, plus `value`, `onChanged`, `label`, `hint`, `prefixIcon`, `validator`, `onSaved`, `helperText`, `errorText`, `enabled`, `dense`, `semanticLabel`, `semanticsIdentifier`, `focusNode`, and `autovalidateMode`. A value that matches no item shows the hint instead of throwing, and the field falls back to a fixed width in unbounded slots. Colours, borders, focus ring, and menu surface follow the active theme in light and dark.

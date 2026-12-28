@@ -592,6 +592,83 @@ void main() {
       }
     }
 
+    testWidgets('single-line readout is pinned to the trailing edge at 600px', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _wrap(
+          const Column(
+            children: [
+              AppProgressMetricBar(
+                label: 'Services',
+                value: 1,
+                valueLabel: '6 / 6 healthy',
+              ),
+              AppProgressMetricBar(
+                label: 'Backups',
+                value: 1,
+                valueLabel: '4 / 4 verified',
+              ),
+              AppProgressMetricBar(label: 'Rollout', value: 0.42),
+            ],
+          ),
+          width: 600,
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final readout in ['6 / 6 healthy', '4 / 4 verified', '42%']) {
+        final text = find.text(readout);
+        final bar = find.ancestor(
+          of: text,
+          matching: find.byType(AppProgressMetricBar),
+        );
+        final barRect = tester.getRect(bar);
+        final textRect = tester.getRect(text);
+        expect(barRect.width, 600);
+        expect(
+          barRect.right - textRect.right,
+          lessThan(1.0),
+          reason: '"$readout" should end at the trailing edge of the bar',
+        );
+        // The label stays on the leading edge, on the same line.
+        final label = find.descendant(
+          of: bar,
+          matching: find.byType(Text),
+        );
+        final labelRect = tester.getRect(label.first);
+        expect(labelRect.left - barRect.left, lessThan(1.0));
+        expect((labelRect.center.dy - textRect.center.dy).abs(), lessThan(4.0));
+      }
+    });
+
+    testWidgets('header still stacks the readout below the label at 2x text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _wrap(
+          const AppProgressMetricBar(
+            label: _longLabel,
+            value: 0.9,
+            valueLabel: '1,240 of 1,380 hectares delivered this season',
+          ),
+          width: 320,
+          scale: 2,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final labelRect = tester.getRect(find.text(_longLabel));
+      final readoutRect = tester.getRect(
+        find.text('1,240 of 1,380 hectares delivered this season'),
+      );
+      expect(readoutRect.top, greaterThanOrEqualTo(labelRect.bottom));
+    });
+
     testWidgets('exposes semantics label and percentage value', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
