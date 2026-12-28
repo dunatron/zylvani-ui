@@ -119,8 +119,7 @@ class AppFilterState {
   Map<String, dynamic> toJson() => <String, dynamic>{
     if (query.isNotEmpty) 'q': query,
     if (savedViewId != null) 'view': savedViewId,
-    if (filters.isNotEmpty)
-      'filters': [for (final f in filters) f.toJson()],
+    if (filters.isNotEmpty) 'filters': [for (final f in filters) f.toJson()],
   };
 
   /// Restores an [AppFilterState] from [toJson] output.
@@ -205,8 +204,7 @@ class AppFilterState {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(query, savedViewId, Object.hashAll(filters));
+  int get hashCode => Object.hash(query, savedViewId, Object.hashAll(filters));
 }
 
 /// Named preset view selectable inside [AppFilterBar].
@@ -441,7 +439,11 @@ class _AppFilterBarState extends State<AppFilterBar> {
             value: '__save_view__',
             child: Row(
               children: [
-                Icon(Icons.bookmark_add_outlined, size: 15, color: colors.accent),
+                Icon(
+                  Icons.bookmark_add_outlined,
+                  size: 15,
+                  color: colors.accent,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Save current view',
@@ -471,10 +473,14 @@ class _AppFilterBarState extends State<AppFilterBar> {
               color: active != null ? colors.accent : colors.textMuted,
             ),
             const SizedBox(width: 6),
-            Text(
-              active?.label ?? 'Views',
-              style: typography.labelSm.copyWith(
-                color: active != null ? colors.text : colors.textMuted,
+            Flexible(
+              child: Text(
+                active?.label ?? 'Views',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: typography.labelSm.copyWith(
+                  color: active != null ? colors.text : colors.textMuted,
+                ),
               ),
             ),
             const SizedBox(width: 4),
@@ -600,7 +606,8 @@ class _AppFilterBarState extends State<AppFilterBar> {
                 for (final item in widget.activeFilters)
                   _ActiveFilterPill(
                     item: item,
-                    onRemove: (widget.onRemoveFilter != null ||
+                    onRemove:
+                        (widget.onRemoveFilter != null ||
                             widget.onStateChanged != null)
                         ? () => _handleRemoveFilter(item)
                         : null,

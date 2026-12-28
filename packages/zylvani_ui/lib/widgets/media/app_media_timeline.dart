@@ -192,7 +192,10 @@ class _AppMediaTimelineState extends State<AppMediaTimeline> {
         AppMediaTimeline.defaultFormatDuration(d);
   }
 
-  Color _markerColor(AppMediaTimelineMarkerKind kind, ZylvaniSemanticColors colors) {
+  Color _markerColor(
+    AppMediaTimelineMarkerKind kind,
+    ZylvaniSemanticColors colors,
+  ) {
     switch (kind) {
       case AppMediaTimelineMarkerKind.error:
         return colors.error;
@@ -293,7 +296,9 @@ class _AppMediaTimelineState extends State<AppMediaTimeline> {
               : SystemMouseCursors.basic,
           onHover: (event) {
             if (!widget.showHoverPreview) return;
-            setState(() => _hoverFraction = localFraction(event.localPosition.dx));
+            setState(
+              () => _hoverFraction = localFraction(event.localPosition.dx),
+            );
           },
           onExit: (_) {
             if (_hoverFraction != null) {
@@ -345,11 +350,15 @@ class _AppMediaTimelineState extends State<AppMediaTimeline> {
                       hoverDuration != null)
                     Positioned(
                       top: 0,
-                      left: (_hoverFraction! * trackWidth - 48)
-                          .clamp(0.0, math.max(0.0, trackWidth - 96)),
+                      left: (_hoverFraction! * trackWidth - 48).clamp(
+                        0.0,
+                        math.max(0.0, trackWidth - 96),
+                      ),
                       child: IgnorePointer(
                         child: Container(
-                          key: const ValueKey('app_media_timeline_hover_preview'),
+                          key: const ValueKey(
+                            'app_media_timeline_hover_preview',
+                          ),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,
                             vertical: 2,
@@ -425,8 +434,9 @@ class _AppMediaTimelineState extends State<AppMediaTimeline> {
                                 decoration: BoxDecoration(
                                   color: (range.color ?? colors.info)
                                       .withValues(alpha: 0.35),
-                                  borderRadius:
-                                      BorderRadius.circular(radii.full),
+                                  borderRadius: BorderRadius.circular(
+                                    radii.full,
+                                  ),
                                 ),
                               ),
                             ),
@@ -447,10 +457,11 @@ class _AppMediaTimelineState extends State<AppMediaTimeline> {
                         // Typed marker pins
                         for (var i = 0; i < widget.markers.length; i++)
                           Positioned(
-                            left: (_fractionFor(widget.markers[i].timestamp) *
-                                        trackWidth -
-                                    4)
-                                .clamp(0.0, math.max(0.0, trackWidth - 8)),
+                            left:
+                                (_fractionFor(widget.markers[i].timestamp) *
+                                            trackWidth -
+                                        4)
+                                    .clamp(0.0, math.max(0.0, trackWidth - 8)),
                             child: GestureDetector(
                               behavior: HitTestBehavior.opaque,
                               onTap: () {
@@ -466,13 +477,15 @@ class _AppMediaTimelineState extends State<AppMediaTimeline> {
                                   width: 4,
                                   height: 10,
                                   decoration: BoxDecoration(
-                                    color: widget.markers[i].color ??
+                                    color:
+                                        widget.markers[i].color ??
                                         _markerColor(
                                           widget.markers[i].kind,
                                           colors,
                                         ),
-                                    borderRadius:
-                                        BorderRadius.circular(radii.full),
+                                    borderRadius: BorderRadius.circular(
+                                      radii.full,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -481,18 +494,17 @@ class _AppMediaTimelineState extends State<AppMediaTimeline> {
 
                         // Playhead thumb
                         Positioned(
-                          left: (activeFraction * trackWidth - 6)
-                              .clamp(0.0, math.max(0.0, trackWidth - 12)),
+                          left: (activeFraction * trackWidth - 6).clamp(
+                            0.0,
+                            math.max(0.0, trackWidth - 12),
+                          ),
                           child: Container(
                             width: 12,
                             height: 12,
                             decoration: BoxDecoration(
                               color: colors.accent,
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: colors.bg,
-                                width: 2,
-                              ),
+                              border: Border.all(color: colors.bg, width: 2),
                             ),
                           ),
                         ),
@@ -539,31 +551,96 @@ class _AppMediaTimelineState extends State<AppMediaTimeline> {
         onDecrease: _totalMs > 0
             ? () => _seekTo(widget.position - widget.keyboardStep)
             : null,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            if (widget.showTimestamps) ...[
-              Padding(
-                padding: const EdgeInsets.only(bottom: 7),
-                child: Text(
-                  _format(displayPosition),
-                  style: typography.monoSm.copyWith(color: colors.text),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final positionStyle = typography.monoSm.copyWith(
+              color: colors.text,
+            );
+            final durationStyle = typography.monoSm.copyWith(
+              color: colors.textMuted,
+            );
+            final positionText = _format(displayPosition);
+            final durationText = _format(widget.duration);
+
+            double measure(String text, TextStyle style) {
+              final painter = TextPainter(
+                text: TextSpan(text: text, style: style),
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+                maxLines: 1,
+              )..layout();
+              final width = painter.width;
+              painter.dispose();
+              return width;
+            }
+
+            // Keep the timestamps beside the track while a usable stretch of
+            // track remains; otherwise move them onto a line below the track
+            // so large text on narrow viewports cannot overflow the row.
+            const minTrackWidth = 48.0;
+            final inlineTimestamps =
+                !widget.showTimestamps ||
+                !constraints.maxWidth.isFinite ||
+                measure(positionText, positionStyle) +
+                        measure(durationText, durationStyle) +
+                        spacing.s3 * 2 +
+                        minTrackWidth <=
+                    constraints.maxWidth;
+
+            if (inlineTimestamps) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (widget.showTimestamps) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 7),
+                      child: Text(positionText, style: positionStyle),
+                    ),
+                    SizedBox(width: spacing.s3),
+                  ],
+                  Expanded(child: track),
+                  if (widget.showTimestamps) ...[
+                    SizedBox(width: spacing.s3),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 7),
+                      child: Text(durationText, style: durationStyle),
+                    ),
+                  ],
+                ],
+              );
+            }
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                track,
+                SizedBox(height: spacing.s1),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        positionText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: positionStyle,
+                      ),
+                    ),
+                    SizedBox(width: spacing.s2),
+                    Flexible(
+                      child: Text(
+                        durationText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: durationStyle,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              SizedBox(width: spacing.s3),
-            ],
-            Expanded(child: track),
-            if (widget.showTimestamps) ...[
-              SizedBox(width: spacing.s3),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 7),
-                child: Text(
-                  _format(widget.duration),
-                  style: typography.monoSm.copyWith(color: colors.textMuted),
-                ),
-              ),
-            ],
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
