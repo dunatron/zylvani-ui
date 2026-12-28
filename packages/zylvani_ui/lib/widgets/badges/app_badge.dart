@@ -86,8 +86,10 @@ class AppBadge extends StatelessWidget {
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: large ? padXLarge : padX),
-        child: SizedBox(
-          height: height,
+        // Minimum height rather than a fixed height, so the label grows
+        // instead of being clipped vertically at large text scales.
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: height),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
