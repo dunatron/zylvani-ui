@@ -225,18 +225,28 @@ class AppMetricTile extends StatelessWidget {
             ),
             if (freshness != null && freshness!.isNotEmpty) ...[
               SizedBox(width: spacing.s2),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: colors.muted,
-                  borderRadius: radii.smAll,
-                  border: Border.all(color: colors.borderSubtle),
-                ),
-                child: Text(
-                  freshness!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: typography.caption.copyWith(color: colors.textMuted),
+              Flexible(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.muted,
+                      borderRadius: radii.smAll,
+                      border: Border.all(color: colors.borderSubtle),
+                    ),
+                    child: Text(
+                      freshness!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: typography.caption.copyWith(
+                        color: colors.textMuted,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -283,22 +293,24 @@ class AppMetricTile extends StatelessWidget {
           Row(
             children: [
               if (delta != null && delta!.isNotEmpty) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: deltaBg,
-                    borderRadius: radii.smAll,
-                  ),
-                  child: Text(
-                    trendGlyph.isEmpty ? delta! : '$trendGlyph $delta',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: typography.captionStrong.copyWith(
-                      color: deltaFg,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: deltaBg,
+                      borderRadius: radii.smAll,
+                    ),
+                    child: Text(
+                      trendGlyph.isEmpty ? delta! : '$trendGlyph $delta',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: typography.captionStrong.copyWith(
+                        color: deltaFg,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ),

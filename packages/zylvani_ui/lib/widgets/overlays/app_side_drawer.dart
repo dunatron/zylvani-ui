@@ -42,7 +42,14 @@ class AppSideDrawer extends StatelessWidget {
     final colors = theme.colors;
     final isDark = theme.isDark;
     final screenW = MediaQuery.sizeOf(context).width;
-    final effectiveWidth = width.clamp(280.0, screenW * 0.92);
+    // Below ~304 px, 92% of the screen is narrower than the 280 px minimum,
+    // and clamp() throws when its lower bound exceeds its upper bound.
+    // Compact phones use the full width so footer actions and titles keep
+    // room; wider screens keep a 92% drawer with a peek of the page behind.
+    final preferredMax = screenW < 480.0 ? screenW : screenW * 0.92;
+    final effectiveWidth = preferredMax < 280.0
+        ? screenW
+        : width.clamp(280.0, preferredMax).toDouble();
     final isRight = side == AppSideDrawerSide.right;
 
     final radius = isRight

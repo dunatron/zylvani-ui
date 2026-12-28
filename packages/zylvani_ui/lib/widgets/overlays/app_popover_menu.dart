@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -78,6 +80,7 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
     with SingleTickerProviderStateMixin {
   final OverlayPortalController _portal = OverlayPortalController();
   final LayerLink _link = LayerLink();
+  final GlobalKey _targetKey = GlobalKey();
   final FocusScopeNode _menuScopeNode = FocusScopeNode();
   final FocusNode _menuFocus = FocusNode();
   late final AnimationController _anim;
@@ -205,9 +208,40 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
     return KeyEventResult.ignored;
   }
 
+  /// Horizontal correction that keeps the menu inside the viewport.
+  ///
+  /// [CompositedTransformFollower] anchors the menu to its trigger, so a
+  /// right-aligned trigger near the screen edge can push a fixed-width menu
+  /// past the edge. This shifts it back by the overflow amount.
+  double _horizontalViewportShift(
+    BuildContext overlayContext,
+    double menuWidth,
+  ) {
+    final targetBox =
+        _targetKey.currentContext?.findRenderObject() as RenderBox?;
+    if (targetBox == null || !targetBox.hasSize || !targetBox.attached) {
+      return 0;
+    }
+    const edgeMargin = 8.0;
+    final viewportWidth = MediaQuery.sizeOf(overlayContext).width;
+    final targetOrigin = targetBox.localToGlobal(Offset.zero);
+    final targetPoint = widget.targetAnchor.alongSize(targetBox.size);
+    // The follower's own width is [menuWidth]; its height does not affect x.
+    final followerPoint = widget.followerAnchor.alongSize(Size(menuWidth, 0));
+    final desiredLeft =
+        targetOrigin.dx + targetPoint.dx + widget.offset.dx - followerPoint.dx;
+    final maxLeft = math.max(
+      edgeMargin,
+      viewportWidth - menuWidth - edgeMargin,
+    );
+    final clampedLeft = desiredLeft.clamp(edgeMargin, maxLeft);
+    return clampedLeft - desiredLeft;
+  }
+
   @override
   Widget build(BuildContext context) {
     return CompositedTransformTarget(
+      key: _targetKey,
       link: _link,
       child: OverlayPortal(
         controller: _portal,
@@ -221,6 +255,13 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
               ? enabledItems[_activeEnabledIdx]
               : null;
 
+          final viewportWidth = MediaQuery.sizeOf(overlayContext).width;
+          const edgeMargin = 8.0;
+          final menuWidth = math.min(
+            widget.width,
+            math.max(0.0, viewportWidth - edgeMargin * 2),
+          );
+
           return Stack(
             children: [
               Positioned.fill(
@@ -233,7 +274,12 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
                 link: _link,
                 targetAnchor: widget.targetAnchor,
                 followerAnchor: widget.followerAnchor,
-                offset: widget.offset,
+                offset:
+                    widget.offset +
+                    Offset(
+                      _horizontalViewportShift(overlayContext, menuWidth),
+                      0,
+                    ),
                 showWhenUnlinked: false,
                 child: FocusScope(
                   node: _menuScopeNode,
@@ -259,7 +305,7 @@ class _AppPopoverMenuState extends State<AppPopoverMenu>
                             child: Material(
                               color: Colors.transparent,
                               child: Container(
-                                width: widget.width,
+                                width: menuWidth,
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
                                   color: colors.raised,
