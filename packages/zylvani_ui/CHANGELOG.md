@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.27.3
+
+- Fixed `AppBadge` clipping the bottom of its label at large text scales. The badge treated its 20 px height (24 px when `large`) as a fixed height, which cut off descenders and the lower part of the text at 2x text. That height is now a minimum, so the badge grows with its label while keeping its previous size at the default text scale.
+
 ## 0.27.2
 
 - `AppEmptyState` descriptions now wrap onto as many lines as they need. Compact empty states clamped the body to two lines (and regular ones to three), which cut off the end of longer descriptions on 390 px phones and at 2x text.
