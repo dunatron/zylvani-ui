@@ -816,85 +816,115 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
         color: colors.raised,
         border: Border(bottom: BorderSide(color: colors.borderSubtle)),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (widget.title != null)
-                  Text(
-                    widget.title!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.bodyStrong.copyWith(color: colors.text),
-                  ),
-                if (widget.subtitle != null)
-                  Padding(
-                    padding: EdgeInsets.only(top: spacing.s0_5),
-                    child: Text(
-                      widget.subtitle!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.caption.copyWith(color: colors.textMuted),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          if (widget.trailing != null) ...[
-            SizedBox(width: spacing.s2),
-            widget.trailing!,
-          ],
-          SizedBox(width: spacing.s2),
-          ZylvaniTestSemantics(
-            identifier: 'replay-toggle-events-rail',
-            label: _railVisible ? 'Hide event stream' : 'Show event stream',
-            button: true,
-            toggled: _railVisible,
-            attachKey: true,
-            child: InkWell(
-              onTap: () => setState(() => _railVisible = !_railVisible),
-              borderRadius: radii.smBr,
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: spacing.s2,
-                  vertical: spacing.s1,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Keep the trailing slot and events toggle within the header width;
+          // their labels ellipsize instead of overflowing at large text scales.
+          final actionsMaxWidth = constraints.maxWidth;
+          return Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.title != null)
+                      Text(
+                        widget.title!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.bodyStrong.copyWith(color: colors.text),
+                      ),
+                    if (widget.subtitle != null)
+                      Padding(
+                        padding: EdgeInsets.only(top: spacing.s0_5),
+                        child: Text(
+                          widget.subtitle!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.caption.copyWith(color: colors.textMuted),
+                        ),
+                      ),
+                  ],
                 ),
-                decoration: BoxDecoration(
-                  color: _railVisible
-                      ? colors.accent.withValues(alpha: 0.14)
-                      : colors.surface,
-                  borderRadius: radii.smBr,
-                  border: Border.all(
-                    color: _railVisible
-                        ? colors.accent.withValues(alpha: 0.45)
-                        : colors.border,
-                  ),
-                ),
+              ),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: actionsMaxWidth),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.view_sidebar_outlined,
-                      size: 14,
-                      color: _railVisible ? colors.accent : colors.textMuted,
-                    ),
-                    SizedBox(width: spacing.s1),
-                    Text(
-                      'Events ($totalEvents)',
-                      style: type.captionStrong.copyWith(
-                        color: _railVisible ? colors.accent : colors.textMuted,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    if (widget.trailing != null) ...[
+                      SizedBox(width: spacing.s2),
+                      Flexible(child: widget.trailing!),
+                    ],
+                    SizedBox(width: spacing.s2),
+                    Flexible(
+                      child: ZylvaniTestSemantics(
+                        identifier: 'replay-toggle-events-rail',
+                        label: _railVisible
+                            ? 'Hide event stream'
+                            : 'Show event stream',
+                        button: true,
+                        toggled: _railVisible,
+                        attachKey: true,
+                        child: InkWell(
+                          onTap: () =>
+                              setState(() => _railVisible = !_railVisible),
+                          borderRadius: radii.smBr,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: spacing.s2,
+                              vertical: spacing.s1,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _railVisible
+                                  ? colors.accent.withValues(alpha: 0.14)
+                                  : colors.surface,
+                              borderRadius: radii.smBr,
+                              border: Border.all(
+                                color: _railVisible
+                                    ? colors.accent.withValues(alpha: 0.45)
+                                    : colors.border,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.view_sidebar_outlined,
+                                  size: 14,
+                                  color: _railVisible
+                                      ? colors.accent
+                                      : colors.textMuted,
+                                ),
+                                SizedBox(width: spacing.s1),
+                                Flexible(
+                                  child: Text(
+                                    'Events ($totalEvents)',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: type.captionStrong.copyWith(
+                                      color: _railVisible
+                                          ? colors.accent
+                                          : colors.textMuted,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -1273,8 +1303,7 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
         border: Border.all(color: colors.borderSubtle),
       ),
       padding: const EdgeInsets.all(2),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Wrap(
         children: [
           for (final speed in AppSessionReplayController.supportedSpeeds)
             _buildSpeedOption(
@@ -1454,10 +1483,14 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                filter.label,
-                style: type.captionStrong.copyWith(
-                  color: selected ? colors.accent : colors.textMuted,
+              Flexible(
+                child: Text(
+                  filter.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.captionStrong.copyWith(
+                    color: selected ? colors.accent : colors.textMuted,
+                  ),
                 ),
               ),
               SizedBox(width: spacing.s1),
@@ -1596,13 +1629,17 @@ class _AppSessionReplayPlayerState extends State<AppSessionReplayPlayer> {
                                             ),
                                           ),
                                           SizedBox(width: spacing.s2),
-                                          Text(
-                                            _formatDuration(event.offset),
-                                            style: type.monoSm.copyWith(
-                                              color: colors.textSubtle,
-                                              fontFeatures: const [
-                                                FontFeature.tabularFigures(),
-                                              ],
+                                          Flexible(
+                                            child: Text(
+                                              _formatDuration(event.offset),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: type.monoSm.copyWith(
+                                                color: colors.textSubtle,
+                                                fontFeatures: const [
+                                                  FontFeature.tabularFigures(),
+                                                ],
+                                              ),
                                             ),
                                           ),
                                         ],

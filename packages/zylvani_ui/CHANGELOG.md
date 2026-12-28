@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.26.3
+
+- Fixed `AppFilterBar` saved-view control overflowing on narrow viewports at large text scales. The active view label now shrinks and ellipsizes inside the control.
+- Fixed the compact `AppCollapsibleFilterBar` header overflowing at 2x text. The toggle, clear action, and trailing slot share the available width, and the toggle content scales down only when it cannot fit.
+- Fixed `AppCheckInStrip` axis labels overflowing at 320 px with 2x text. The leading and trailing labels now shrink and ellipsize while staying at opposite ends.
+- Fixed `AppMediaTimeline` overflowing when timestamps at large text scales leave no room for the track. The timestamps move onto a line below the track only when they no longer fit beside it, so desktop layout is unchanged.
+- Fixed `AppSessionReplayPlayer` header, playback-speed selector, event filter chips, and event-rail timestamps overflowing on narrow viewports at 2x text. The events toggle and trailing slot stay within the header, speed options wrap, and chip and timestamp labels ellipsize.
+
 ## 0.26.2
 
 - Fixed the `AppCommandPalette` keyboard-hint footer overflowing on narrow viewports. The hints and result count now share an `OverflowBar`, and the hint cluster scales down only when it is wider than the footer, so 360×780 and 390×844 stay free of `RenderFlex` overflow.

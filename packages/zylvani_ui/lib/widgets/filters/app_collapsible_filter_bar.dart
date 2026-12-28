@@ -128,103 +128,136 @@ class _AppCollapsibleFilterBarState extends State<AppCollapsibleFilterBar> {
             children: [
               Row(
                 children: [
-                  Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: _toggle,
-                      borderRadius: BorderRadius.circular(radii.full),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: spacing.s3,
-                          vertical: spacing.s1 + 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: expanded || hasActive
-                              ? colors.raised
-                              : colors.surface,
-                          borderRadius: BorderRadius.circular(radii.full),
-                          border: Border.all(
-                            color: hasActive ? colors.accent : colors.border,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              widget.icon,
-                              size: 14,
-                              color: hasActive ? colors.accent : colors.textMuted,
-                            ),
-                            SizedBox(width: spacing.s1 + 2),
-                            Text(
-                              widget.label,
-                              style: typography.labelSm.copyWith(
-                                color: colors.text,
-                              ),
-                            ),
-                            if (hasActive) ...[
-                              SizedBox(width: spacing.s1 + 2),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 1,
+                  // The toggle and clear action share the space left of
+                  // [trailing]; the toggle shrinks (and its label ellipsizes)
+                  // when large text would otherwise overflow a narrow bar.
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              onTap: _toggle,
+                              borderRadius: BorderRadius.circular(radii.full),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: spacing.s3,
+                                  vertical: spacing.s1 + 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: colors.accent,
-                                  borderRadius:
-                                      BorderRadius.circular(radii.full),
+                                  color: expanded || hasActive
+                                      ? colors.raised
+                                      : colors.surface,
+                                  borderRadius: BorderRadius.circular(
+                                    radii.full,
+                                  ),
+                                  border: Border.all(
+                                    color: hasActive
+                                        ? colors.accent
+                                        : colors.border,
+                                  ),
                                 ),
-                                child: Text(
-                                  '${widget.activeFilterCount}',
-                                  style: typography.captionStrong.copyWith(
-                                    color: colors.accentInk,
-                                    fontSize: 11,
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        widget.icon,
+                                        size: 14,
+                                        color: hasActive
+                                            ? colors.accent
+                                            : colors.textMuted,
+                                      ),
+                                      SizedBox(width: spacing.s1 + 2),
+                                      Text(
+                                        widget.label,
+                                        maxLines: 1,
+                                        style: typography.labelSm.copyWith(
+                                          color: colors.text,
+                                        ),
+                                      ),
+                                      if (hasActive) ...[
+                                        SizedBox(width: spacing.s1 + 2),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 1,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: colors.accent,
+                                            borderRadius: BorderRadius.circular(
+                                              radii.full,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            '${widget.activeFilterCount}',
+                                            style: typography.captionStrong
+                                                .copyWith(
+                                                  color: colors.accentInk,
+                                                  fontSize: 11,
+                                                ),
+                                          ),
+                                        ),
+                                      ],
+                                      SizedBox(width: spacing.s1),
+                                      Icon(
+                                        expanded
+                                            ? Icons.keyboard_arrow_up_rounded
+                                            : Icons.keyboard_arrow_down_rounded,
+                                        size: 16,
+                                        color: colors.textMuted,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
-                            ],
-                            SizedBox(width: spacing.s1),
-                            Icon(
-                              expanded
-                                  ? Icons.keyboard_arrow_up_rounded
-                                  : Icons.keyboard_arrow_down_rounded,
-                              size: 16,
-                              color: colors.textMuted,
                             ),
-                          ],
+                          ),
                         ),
-                      ),
+                        if (hasActive && widget.onClearAll != null) ...[
+                          SizedBox(width: spacing.s2),
+                          Flexible(
+                            child: TextButton(
+                              onPressed: widget.onClearAll,
+                              style: TextButton.styleFrom(
+                                foregroundColor: colors.textMuted,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: spacing.s2,
+                                  vertical: spacing.s1,
+                                ),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: Text(
+                                widget.clearLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: typography.captionStrong.copyWith(
+                                  color: colors.textMuted,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                  if (hasActive && widget.onClearAll != null) ...[
+                  if (widget.trailing != null) ...[
                     SizedBox(width: spacing.s2),
-                    TextButton(
-                      onPressed: widget.onClearAll,
-                      style: TextButton.styleFrom(
-                        foregroundColor: colors.textMuted,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: spacing.s2,
-                          vertical: spacing.s1,
-                        ),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: Text(
-                        widget.clearLabel,
-                        style: typography.captionStrong.copyWith(
-                          color: colors.textMuted,
-                        ),
+                    Flexible(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: widget.trailing!,
                       ),
                     ),
                   ],
-                  const Spacer(),
-                  if (widget.trailing != null) widget.trailing!,
                 ],
               ),
               AnimatedSize(
-                duration: reduceMotion
-                    ? Duration.zero
-                    : theme.motion.fast,
+                duration: reduceMotion ? Duration.zero : theme.motion.fast,
                 curve: theme.motion.standard,
                 alignment: Alignment.topCenter,
                 child: expanded

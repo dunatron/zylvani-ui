@@ -237,15 +237,24 @@ class _AppCheckInStripState extends State<AppCheckInStrip> {
           Padding(
             padding: EdgeInsets.only(top: spacing.s1),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  widget.leadingLabel ?? '',
-                  style: typography.caption.copyWith(color: colors.textMuted),
+                Expanded(
+                  child: Text(
+                    widget.leadingLabel ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: typography.caption.copyWith(color: colors.textMuted),
+                  ),
                 ),
-                Text(
-                  widget.trailingLabel ?? '',
-                  style: typography.caption.copyWith(color: colors.textMuted),
+                SizedBox(width: spacing.s2),
+                Flexible(
+                  child: Text(
+                    widget.trailingLabel ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: typography.caption.copyWith(color: colors.textMuted),
+                  ),
                 ),
               ],
             ),
