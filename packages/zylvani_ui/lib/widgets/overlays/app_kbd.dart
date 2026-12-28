@@ -13,9 +13,15 @@ class AppKbd extends StatelessWidget {
     super.key,
     this.size = AppKbdSize.sm,
     this.semanticsIdentifier,
+    this.icon,
   });
 
   final String label;
+
+  /// Optional glyph drawn instead of [label]. Use this for symbols such as
+  /// arrows and return that some platform fonts render as a missing-glyph box.
+  /// [label] is still used as the semantics label.
+  final IconData? icon;
   final AppKbdSize size;
   final String? semanticsIdentifier;
 
@@ -31,13 +37,14 @@ class AppKbd extends StatelessWidget {
     final hPad = size == AppKbdSize.sm ? 5.5 : 7.5;
     final radius = size == AppKbdSize.sm ? 6.0 : 7.0;
 
-    final textStyle = (size == AppKbdSize.sm ? type.monoSm : type.mono).copyWith(
-      fontSize: size == AppKbdSize.sm ? 11 : 12,
-      fontWeight: FontWeight.w500,
-      height: 1.0,
-      color: colors.textMuted,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final textStyle = (size == AppKbdSize.sm ? type.monoSm : type.mono)
+        .copyWith(
+          fontSize: size == AppKbdSize.sm ? 11 : 12,
+          fontWeight: FontWeight.w500,
+          height: 1.0,
+          color: colors.textMuted,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        );
 
     return ZylvaniTestSemantics(
       identifier: semanticsIdentifier,
@@ -60,7 +67,13 @@ class AppKbd extends StatelessWidget {
               ),
             ],
           ),
-          child: Text(label, style: textStyle),
+          child: icon == null
+              ? Text(label, style: textStyle)
+              : Icon(
+                  icon,
+                  size: size == AppKbdSize.sm ? 12 : 13,
+                  color: colors.textMuted,
+                ),
         ),
       ),
     );

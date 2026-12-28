@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.26.4
+
+- Fixed `TagChip` overflowing on narrow viewports at large text scales. When the key and value do not fit the available width they now shrink and ellipsize, the chip grows taller instead of clipping its labels at 2x text, and chips that fit keep their previous size.
+- Fixed the `AppCommandPalette` footer keycaps showing missing-glyph boxes for the arrow and return symbols on platforms whose fonts lack those characters. The navigate and select hints now draw Material icons (`Icons.arrow_upward`, `Icons.arrow_downward`, `Icons.keyboard_return`).
+- Added an optional `icon` to `AppKbd` so a keycap can draw an icon glyph while keeping its text label for semantics.
+
 ## 0.26.3
 
 - Fixed `AppFilterBar` saved-view control overflowing on narrow viewports at large text scales. The active view label now shrinks and ellipsizes inside the control.
