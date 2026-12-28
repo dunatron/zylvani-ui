@@ -59,11 +59,7 @@ class AppCommandItem {
 /// Named group of [AppCommandItem] entries returned by [AppCommandDataSource].
 @immutable
 class AppCommandGroup {
-  const AppCommandGroup({
-    required this.title,
-    required this.items,
-    this.id,
-  });
+  const AppCommandGroup({required this.title, required this.items, this.id});
 
   final String? id;
   final String title;
@@ -128,9 +124,7 @@ class StaticAppCommandDataSource extends AppCommandDataSource {
         byGroup.putIfAbsent(key, () => []).add(item);
       }
       for (final entry in byGroup.entries) {
-        result.add(
-          AppCommandGroup(title: entry.key, items: entry.value),
-        );
+        result.add(AppCommandGroup(title: entry.key, items: entry.value));
       }
     }
 
@@ -435,7 +429,9 @@ class _AppCommandPaletteState extends State<AppCommandPalette> {
     final colors = theme.colors;
     final type = theme.typography;
     final flat = _flatItems;
-    final safeActive = flat.isEmpty ? -1 : _activeIndex.clamp(0, flat.length - 1);
+    final safeActive = flat.isEmpty
+        ? -1
+        : _activeIndex.clamp(0, flat.length - 1);
     final isLoading = widget.loading || _asyncLoading;
     final effectiveErrorTitle =
         widget.errorTitle ?? (_asyncError != null ? 'Search failed' : null);
@@ -597,12 +593,7 @@ class _AppCommandPaletteState extends State<AppCommandPalette> {
                             )
                           : ListView(
                               shrinkWrap: true,
-                              padding: const EdgeInsets.fromLTRB(
-                                10,
-                                8,
-                                10,
-                                10,
-                              ),
+                              padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
                               children: [
                                 for (final group in _groups) ...[
                                   if (group.title.isNotEmpty)
@@ -657,26 +648,38 @@ class _AppCommandPaletteState extends State<AppCommandPalette> {
                         horizontal: 16,
                         vertical: 10,
                       ),
-                      child: Row(
+                      child: OverflowBar(
+                        alignment: MainAxisAlignment.spaceBetween,
+                        overflowAlignment: OverflowBarAlignment.start,
+                        spacing: 12,
+                        overflowSpacing: 6,
                         children: [
-                          const AppShortcutHint(keys: ['↑', '↓']),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Navigate',
-                            style: type.caption.copyWith(
-                              color: colors.textSubtle,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const AppShortcutHint(keys: ['↑', '↓']),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'Navigate',
+                                  style: type.caption.copyWith(
+                                    color: colors.textSubtle,
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                const AppKbd('⏎'),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'Select',
+                                  style: type.caption.copyWith(
+                                    color: colors.textSubtle,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 14),
-                          const AppKbd('⏎'),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Select',
-                            style: type.caption.copyWith(
-                              color: colors.textSubtle,
-                            ),
-                          ),
-                          const Spacer(),
                           Text(
                             '${flat.length} ${flat.length == 1 ? 'result' : 'results'}',
                             style: type.caption.copyWith(

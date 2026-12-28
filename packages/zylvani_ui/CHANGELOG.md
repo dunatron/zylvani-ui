@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.26.2
+
+- Fixed the `AppCommandPalette` keyboard-hint footer overflowing on narrow viewports. The hints and result count now share an `OverflowBar`, and the hint cluster scales down only when it is wider than the footer, so 360×780 and 390×844 stay free of `RenderFlex` overflow.
+- Kept `AppPopoverMenu` inside the viewport. A menu anchored to a trigger near the right edge now shifts left instead of clipping off-screen, and its width shrinks when the viewport is narrower than the requested menu width.
+- Fixed `AppMetricTile` overflowing when the freshness pill or delta is wider than a narrow tile. The freshness pill, delta badge, and subtitle now shrink and ellipsize on one line, so narrow tiles no longer overflow and the tile height stays unchanged.
+- Fixed `AppSideDrawer` throwing `Invalid argument(s): 280.0` on screens narrower than about 304 px, where 92% of the width fell below the 280 px minimum. Compact phones below 480 px now use the full screen width so titles and footer actions have more room.
+
 ## 0.26.1
 
 - Fixed `AppTooltip` overlay sizing under `OverlayPortal` so tooltip bubbles hug their text and stay clamped inside the viewport. This fixes oversized `AppIconButton` and `AppPopoverMenu` tooltips on desktop and mobile.
