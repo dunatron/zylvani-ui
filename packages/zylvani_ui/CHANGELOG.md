@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.2
+
+- `AppEmptyState` descriptions now wrap onto as many lines as they need. Compact empty states clamped the body to two lines (and regular ones to three), which cut off the end of longer descriptions on 390 px phones and at 2x text.
+- `AppMetricTile` subtitles now wrap instead of ellipsizing on one line, so metadata such as paid and open amounts stays readable on narrow tiles and at large text scales.
+
 ## 0.27.1
 
 - Fixed the `AppProgressMetricBar` single-line header readout (`valueLabel` or percentage) sitting near the middle of the bar. The label now takes the leading space and the readout is pinned to the trailing edge of the bar, while long readouts still ellipsize and the header still stacks the readout below the label at large text scales when both no longer fit on one line.
