@@ -321,8 +321,6 @@ class AppMetricTile extends StatelessWidget {
                 Expanded(
                   child: Text(
                     subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: typography.caption.copyWith(
                       color: colors.textSubtle,
                     ),

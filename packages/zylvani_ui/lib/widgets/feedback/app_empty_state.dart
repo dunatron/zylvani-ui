@@ -41,7 +41,9 @@ class AppEmptyState extends StatelessWidget {
 
   final String title;
 
-  /// Supporting copy; writers keep it to one sentence (up to 3 lines).
+  /// Supporting copy; writers keep it to one or two sentences. It wraps onto
+  /// as many lines as it needs, so the full description stays readable on
+  /// narrow viewports and at large text scales.
   final String body;
 
   final IconData icon;
@@ -148,8 +150,6 @@ class AppEmptyState extends StatelessWidget {
             body,
             color: colors.fgMuted,
             textAlign: centered ? TextAlign.center : TextAlign.start,
-            maxLines: compact ? 2 : 3,
-            overflow: TextOverflow.visible,
           ),
         ),
         if (actions.isNotEmpty) ...[
