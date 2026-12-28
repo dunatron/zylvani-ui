@@ -4,6 +4,7 @@ export 'app_date_picker_field.dart';
 export 'app_date_range_picker.dart';
 export 'app_month_calendar.dart';
 export 'app_dropdown.dart';
+export 'app_dropdown_field.dart';
 export 'app_grouped_search_select.dart';
 export 'app_inline_edit.dart';
 export 'app_number_input.dart';

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.0
+
+- Added `AppDropdownField<T>`, a responsive dropdown form and filter-bar field built on `DropdownButtonFormField`. `isExpanded` defaults to `true`, and plain `Text` item labels are ellipsized on one line, so long labels truncate instead of overflowing compact filter rows or 320 px / 390 px viewports, including at 2x text. Supports `items` or the typed `AppDropdownField.options` constructor with `AppDropdownOption<T>`, plus `value`, `onChanged`, `label`, `hint`, `prefixIcon`, `validator`, `onSaved`, `helperText`, `errorText`, `enabled`, `dense`, `semanticLabel`, `semanticsIdentifier`, `focusNode`, and `autovalidateMode`. A value that matches no item shows the hint instead of throwing, and the field falls back to a fixed width in unbounded slots. Colours, borders, focus ring, and menu surface follow the active theme in light and dark.
+- Added `AppProgressMetricBar` for delivery, fulfilment, completion, and quota progress. It takes a `label` and a `value` fraction in `0.0..1.0` (clamped, with `NaN` and infinite values rendered as 0), plus optional `valueLabel`, `subtitle`, `trailingNote`, `tone` (`AppProgressBarTone`), `barHeight`, `showPercentage`, `compact`, `semanticLabel`, and `semanticsIdentifier`. `AppProgressMetricBar.fraction` builds the bar from a current amount out of a total. The header keeps the label and readout on one line with ellipsis and stacks them at large text scales when they no longer fit. The bar exposes a single semantics node with its label and percentage.
+
 ## 0.26.4
 
 - Fixed `TagChip` overflowing on narrow viewports at large text scales. When the key and value do not fit the available width they now shrink and ellipsize, the chip grows taller instead of clipping its labels at 2x text, and chips that fit keep their previous size.
