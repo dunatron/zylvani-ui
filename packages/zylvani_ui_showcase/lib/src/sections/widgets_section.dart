@@ -5,6 +5,7 @@ import 'telemetry_showcase_card.dart';
 import 'ops_analytics_showcase_card.dart';
 import 'deferred_widgets_showcase.dart';
 import 'primitives_021_026_showcase.dart';
+import 'primitives_027_showcase.dart';
 import 'tracing_telemetry_showcase_card.dart';
 
 /// Dedicated v0.8.0 High-Craft Widgets showcase section.
@@ -2626,6 +2627,8 @@ Shipped **Tier 2** product widgets with *Warm Obsidian* parity:
               const DeferredWidgetsShowcase(),
               const SizedBox(height: 24),
               const Primitives021To026Showcase(),
+              const SizedBox(height: 24),
+              const Primitives027Showcase(),
             ],
           ),
         ),
