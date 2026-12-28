@@ -218,13 +218,28 @@ class AppProgressMetricBar extends StatelessWidget {
                     ],
                   );
                 }
+                // The label takes the leading space and the readout is a
+                // non-flex child, so the readout always ends at the trailing
+                // edge. The readout is capped at the full width so a very long
+                // value ellipsizes instead of overflowing.
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(child: labelText),
                     const SizedBox(width: ZylvaniSpace.xs),
-                    Flexible(child: readoutText),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: constraints.hasBoundedWidth
+                            ? (constraints.maxWidth - ZylvaniSpace.xs).clamp(
+                                0.0,
+                                double.infinity,
+                              )
+                            : double.infinity,
+                      ),
+                      child: readoutText,
+                    ),
                   ],
                 );
               },
