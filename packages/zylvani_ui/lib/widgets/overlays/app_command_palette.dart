@@ -660,7 +660,14 @@ class _AppCommandPaletteState extends State<AppCommandPalette> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const AppShortcutHint(keys: ['↑', '↓']),
+                                const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AppKbd('Up', icon: Icons.arrow_upward),
+                                    SizedBox(width: 4),
+                                    AppKbd('Down', icon: Icons.arrow_downward),
+                                  ],
+                                ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Navigate',
@@ -669,7 +676,10 @@ class _AppCommandPaletteState extends State<AppCommandPalette> {
                                   ),
                                 ),
                                 const SizedBox(width: 14),
-                                const AppKbd('⏎'),
+                                const AppKbd(
+                                  'Enter',
+                                  icon: Icons.keyboard_return,
+                                ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Select',
