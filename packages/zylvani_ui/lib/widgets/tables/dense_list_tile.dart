@@ -54,7 +54,7 @@ class DenseListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              ?trailing,
+              if (trailing != null) ...[SizedBox(width: spacing.s3), trailing!],
             ],
           ),
         ),

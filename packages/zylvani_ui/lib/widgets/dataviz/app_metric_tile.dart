@@ -218,8 +218,6 @@ class AppMetricTile extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: typography.labelSm.copyWith(color: colors.textMuted),
               ),
             ),
@@ -253,31 +251,53 @@ class AppMetricTile extends StatelessWidget {
           ],
         ),
         SizedBox(height: spacing.s2),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Flexible(
-              child: Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: typography.metric.copyWith(
-                  color: colors.text,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+        Builder(
+          builder: (context) {
+            final valueStyle = typography.metric.copyWith(
+              color: colors.text,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            );
+            final unitText = unit != null && unit!.isNotEmpty
+                ? Text(
+                    unit!,
+                    style: typography.labelSm.copyWith(color: colors.textMuted),
+                  )
+                : null;
+            if (RegExp(r'[0-9]').hasMatch(value)) {
+              // Keep numbers, especially money, together and fully visible.
+              return FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart.resolve(
+                  Directionality.of(context),
                 ),
-              ),
-            ),
-            if (unit != null && unit!.isNotEmpty) ...[
-              const SizedBox(width: 4),
-              Text(
-                unit!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: typography.labelSm.copyWith(color: colors.textMuted),
-              ),
-            ],
-          ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      value,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: valueStyle,
+                    ),
+                    if (unitText != null) ...[
+                      const SizedBox(width: 4),
+                      unitText,
+                    ],
+                  ],
+                ),
+              );
+            }
+            return Wrap(
+              spacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(value, style: valueStyle),
+                ?unitText,
+              ],
+            );
+          },
         ),
         if (hasSparkline) ...[
           SizedBox(height: spacing.s3),
