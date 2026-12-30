@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.5
+
+- Added a 12 px gap between the details and trailing content of `DenseListTile`, matching the gap after leading content.
+- `AppMetricTile` no longer truncates its value. Numeric values scale down only when needed to fit the tile, text values wrap, and labels wrap onto additional lines.
+
 ## 0.27.4
 
 - `AppTabs` and `AppTabBar` now scroll the selected tab into view on first layout, so a deep link that opens a later tab on a narrow phone (390 px, including 2x text) shows that tab instead of leaving it off-screen. Selecting another tab still brings it into view. Only the tab bar's own horizontal viewport scrolls, so surrounding vertical scroll views no longer move. When the selected tab is wider than the bar at large text, its start stays visible. The reveal jumps instead of animating on first layout and when reduced motion is requested, and does nothing when the tabs already fit.
