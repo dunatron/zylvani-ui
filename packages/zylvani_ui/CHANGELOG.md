@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.27.4
+
+- `AppTabs` and `AppTabBar` now scroll the selected tab into view on first layout, so a deep link that opens a later tab on a narrow phone (390 px, including 2x text) shows that tab instead of leaving it off-screen. Selecting another tab still brings it into view. Only the tab bar's own horizontal viewport scrolls, so surrounding vertical scroll views no longer move. When the selected tab is wider than the bar at large text, its start stays visible. The reveal jumps instead of animating on first layout and when reduced motion is requested, and does nothing when the tabs already fit.
+
 ## 0.27.3
 
 - Fixed `AppBadge` clipping the bottom of its label at large text scales. The badge treated its 20 px height (24 px when `large`) as a fixed height, which cut off descenders and the lower part of the text at 2x text. That height is now a minimum, so the badge grows with its label while keeping its previous size at the default text scale.

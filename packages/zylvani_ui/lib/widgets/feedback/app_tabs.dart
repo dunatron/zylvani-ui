@@ -1,6 +1,5 @@
-import 'dart:ui' show SemanticsRole;
-
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../../src/theme/zylvani_theme.dart';
@@ -180,6 +179,9 @@ class _SingleRowTabBarState extends State<_SingleRowTabBar> {
     super.initState();
     _syncKeysAndNodes();
     _scheduleMeasure();
+    // Deep links can open with a late tab already selected; bring it into
+    // view on first layout without animating.
+    _ensureSelectedVisible(animate: false);
   }
 
   @override
@@ -191,6 +193,7 @@ class _SingleRowTabBarState extends State<_SingleRowTabBar> {
       _pillLeft = null;
       _pillWidth = null;
       _scheduleMeasure();
+      _ensureSelectedVisible();
     } else if (old.selectedIndex != widget.selectedIndex ||
         _labelsChanged(old.tabs, widget.tabs)) {
       _scheduleMeasure();
@@ -269,21 +272,71 @@ class _SingleRowTabBarState extends State<_SingleRowTabBar> {
     }
   }
 
-  void _ensureSelectedVisible() {
-    final idx = widget.selectedIndex;
-    if (idx < 0 || idx >= _tabKeys.length) return;
+  bool _revealScheduled = false;
+  bool _revealAnimate = true;
+
+  /// Scrolls only this bar's own horizontal viewport so the selected tab is
+  /// visible. Outer (vertical) scroll views are never moved.
+  void _ensureSelectedVisible({bool animate = true}) {
+    if (_revealScheduled) {
+      _revealAnimate = _revealAnimate && animate;
+      return;
+    }
+    _revealScheduled = true;
+    _revealAnimate = animate;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _revealScheduled = false;
+      final animateNow = _revealAnimate;
+      _revealAnimate = true;
       if (!mounted) return;
-      final ctx = _tabKeys[idx].currentContext;
-      if (ctx == null) return;
-      Scrollable.ensureVisible(
-        ctx,
-        duration: zylvaniReduceMotionOf(context)
-            ? Duration.zero
-            : ZylvaniPrimitiveMotion.normal,
-        curve: ZylvaniPrimitiveMotion.emphasizedCurve,
-        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-      );
+      final idx = widget.selectedIndex;
+      if (idx < 0 || idx >= _tabKeys.length) return;
+      if (!_scrollController.hasClients) return;
+      final position = _scrollController.position;
+      if (!position.hasContentDimensions || !position.hasViewportDimension) {
+        return;
+      }
+      // Not scrollable: nothing to do.
+      if (position.maxScrollExtent <= position.minScrollExtent) return;
+      final object = _tabKeys[idx].currentContext?.findRenderObject();
+      if (object == null || !object.attached) return;
+      final viewport = RenderAbstractViewport.maybeOf(object);
+      if (viewport == null) return;
+      final pixels = position.pixels;
+      double reveal(double alignment) => viewport
+          .getOffsetToReveal(object, alignment, axis: position.axis)
+          .offset
+          .clamp(position.minScrollExtent, position.maxScrollExtent);
+      final startAligned = reveal(0.0);
+      final endAligned = reveal(1.0);
+      final double target;
+      final objectExtent = object is RenderBox && object.hasSize
+          ? (position.axis == Axis.horizontal
+                ? object.size.width
+                : object.size.height)
+          : 0.0;
+      if (objectExtent > position.viewportDimension) {
+        // The tab is wider than the bar (large text): show its start.
+        target = startAligned;
+      } else if (pixels < endAligned) {
+        // Selected tab ends after the visible area: align it to the end.
+        target = endAligned;
+      } else if (pixels > startAligned) {
+        // Selected tab starts before the visible area: align it to the start.
+        target = startAligned;
+      } else {
+        target = pixels;
+      }
+      if ((target - pixels).abs() < 0.5) return;
+      if (!animateNow || zylvaniReduceMotionOf(context)) {
+        position.jumpTo(target);
+      } else {
+        position.animateTo(
+          target,
+          duration: ZylvaniPrimitiveMotion.normal,
+          curve: ZylvaniPrimitiveMotion.emphasizedCurve,
+        );
+      }
     });
   }
 
@@ -342,8 +395,12 @@ class _SingleRowTabBarState extends State<_SingleRowTabBar> {
           child: LayoutBuilder(
             builder: (context, constraints) {
               if (_lastConstraints != constraints) {
+                final resized = _lastConstraints != null;
                 _lastConstraints = constraints;
                 _scheduleMeasure();
+                // Keep the selected tab visible after a resize or text-scale
+                // change alters tab widths.
+                if (resized) _ensureSelectedVisible(animate: false);
               }
               return Semantics(
                 container: true,
