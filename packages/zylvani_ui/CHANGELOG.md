@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.27.6
+
+- ShellBottomNav shows ShellNavItem.count as a numeric badge when the count is greater than zero. A count takes precedence over badgeDot.
+
 ## 0.27.5
 
 - Added a 12 px gap between the details and trailing content of `DenseListTile`, matching the gap after leading content.
