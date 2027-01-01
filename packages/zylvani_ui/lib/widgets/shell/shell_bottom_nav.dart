@@ -136,7 +136,31 @@ class _BottomItem extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Icon(item.icon, size: 20, color: fg),
-            if (item.badgeDot)
+            if ((item.count ?? 0) > 0)
+              Positioned(
+                top: -spacing.s1,
+                right: -spacing.s2,
+                child: Container(
+                  key: ValueKey('shell-bottom-nav-badge-count-${item.id}'),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: spacing.s1,
+                    vertical: 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.dangerFg,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    item.count! > 99 ? '99+' : '${item.count}',
+                    style: typography.caption.copyWith(
+                      color: colors.fgOnAccent,
+                      fontSize: 10,
+                      height: 1.1,
+                    ),
+                  ),
+                ),
+              )
+            else if (item.badgeDot)
               Positioned(
                 top: -spacing.s0_5,
                 right: -spacing.s1,
