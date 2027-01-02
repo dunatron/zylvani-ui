@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../foundation/fuzzy_match.dart';
 import '../../foundation/zylvani_reduce_motion.dart';
 import '../../foundation/zylvani_semantics.dart';
 import '../../src/theme/zylvani_theme.dart';
@@ -10,6 +11,7 @@ import '../../src/theme/zylvani_tokens.g.dart';
 import '../buttons/app_link.dart';
 import '../feedback/app_error_state.dart';
 import '../states/top_progress_bar.dart';
+import '../typography/app_highlighted_text.dart';
 import 'app_kbd.dart';
 
 /// Single actionable entry inside [AppCommandPalette].
@@ -27,6 +29,8 @@ class AppCommandItem {
     this.destructive = false,
     this.onSelected,
     this.semanticsIdentifier,
+    this.labelMatchRanges,
+    this.subtitleMatchRanges,
   });
 
   final String id;
@@ -45,6 +49,40 @@ class AppCommandItem {
   final bool destructive;
   final VoidCallback? onSelected;
   final String? semanticsIdentifier;
+
+  /// Ranges of [label] to highlight, usually from [fuzzyMatch].
+  ///
+  /// When null or empty, the label renders as plain text.
+  final List<FuzzyMatchRange>? labelMatchRanges;
+
+  /// Ranges of [subtitle] to highlight, usually from [fuzzyMatch].
+  ///
+  /// When null or empty, the subtitle renders as plain text.
+  final List<FuzzyMatchRange>? subtitleMatchRanges;
+
+  /// Returns a copy of this item with highlight ranges for [query].
+  ///
+  /// A field that [query] does not match, or an empty query, gets no
+  /// highlights. All other properties, including [onSelected], are kept.
+  AppCommandItem withFuzzyMatch(String query) {
+    return AppCommandItem(
+      id: id,
+      label: label,
+      subtitle: subtitle,
+      group: group,
+      icon: icon,
+      href: href,
+      shortcutKeys: shortcutKeys,
+      keywords: keywords,
+      destructive: destructive,
+      onSelected: onSelected,
+      semanticsIdentifier: semanticsIdentifier,
+      labelMatchRanges: fuzzyMatch(query, label)?.ranges,
+      subtitleMatchRanges: subtitle == null
+          ? null
+          : fuzzyMatch(query, subtitle!)?.ranges,
+    );
+  }
 
   bool matches(String query) {
     final q = query.trim().toLowerCase();
@@ -804,19 +842,31 @@ class _CommandRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                AppHighlightedText(
                   item.label,
+                  ranges: item.labelMatchRanges ?? const <FuzzyMatchRange>[],
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: type.body.copyWith(
                     color: item.destructive ? colors.error : colors.text,
                     fontWeight: FontWeight.w500,
                   ),
+                  // Keep destructive actions recognisable as errors.
+                  highlightStyle: item.destructive
+                      ? TextStyle(
+                          color: colors.error,
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                          decorationColor: colors.error,
+                        )
+                      : null,
                 ),
                 if (item.subtitle != null) ...[
                   const SizedBox(height: 1),
-                  Text(
+                  AppHighlightedText(
                     item.subtitle!,
+                    ranges:
+                        item.subtitleMatchRanges ?? const <FuzzyMatchRange>[],
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: type.caption.copyWith(color: colors.textSubtle),

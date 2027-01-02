@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.28.1
+
+- AppCommandPalette renders result labels and subtitles with AppHighlightedText, using the optional AppCommandItem.labelMatchRanges and AppCommandItem.subtitleMatchRanges. AppCommandItem.withFuzzyMatch returns a copy with ranges from the fuzzy matcher. Items without ranges render as plain text, as before. First published release of the features added in 0.28.0.
+
 ## 0.28.0
 
 - Added a fuzzy matcher in `foundation/fuzzy_match.dart`, moved from the Zylvani Build command palette with identical scoring: `fuzzyMatch` returns the score, the match kind (`FuzzyMatchKind`) and the matched `FuzzyMatchRange`s in the original text; `fuzzyScore`, `bestFuzzyScore`, `commandItemScore` (with `labelMatchBonus`) and a generic `fuzzyRank` helper cover scoring and ranking.
