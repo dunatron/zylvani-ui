@@ -13,6 +13,7 @@ export 'src/theme/zylvani_tokens.g.dart';
 export 'foundation/app_icons.dart';
 export 'foundation/byte_size.dart';
 export 'foundation/compact_number.dart';
+export 'foundation/fuzzy_match.dart';
 export 'foundation/format_short_time_zone.dart';
 export 'foundation/iec_byte_size.dart';
 export 'foundation/iso_continents.dart';
