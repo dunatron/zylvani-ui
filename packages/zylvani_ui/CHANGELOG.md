@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.28.0
+
+- Added a fuzzy matcher in `foundation/fuzzy_match.dart`, moved from the Zylvani Build command palette with identical scoring: `fuzzyMatch` returns the score, the match kind (`FuzzyMatchKind`) and the matched `FuzzyMatchRange`s in the original text; `fuzzyScore`, `bestFuzzyScore`, `commandItemScore` (with `labelMatchBonus`) and a generic `fuzzyRank` helper cover scoring and ranking.
+- Added `AppHighlightedText`, which highlights the characters a fuzzy query (or explicit ranges) matched, using the theme accent colour and a semibold weight by default. Screen readers read the plain text.
+
 ## 0.27.6
 
 - ShellBottomNav shows ShellNavItem.count as a numeric badge when the count is greater than zero. A count takes precedence over badgeDot.
